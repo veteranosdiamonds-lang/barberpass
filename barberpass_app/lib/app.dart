@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-const ink = Color(0xFF2C241B), dark = Color(0xFF191510), cream = Color(0xFFF6F0E6), paper = Color(0xFFECE2D2), gold = Color(0xFFB88A4F), muted = Color(0xFF786A57);
+const ink = Color(0xFFF3F0E9), dark = Color(0xFF151618), cream = Color(0xFF090A0C), paper = Color(0xE61C1E21), gold = Color(0xFFD8B77A), muted = Color(0xFFAAA39A);
 
 Future<void> launchBarberPass() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -19,15 +19,60 @@ class BarberPass extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     title: 'STYLO', debugShowCheckedModeBanner: false,
     theme: ThemeData(
-      useMaterial3: true, scaffoldBackgroundColor: cream,
-      colorScheme: ColorScheme.fromSeed(seedColor: gold, brightness: Brightness.light, surface: paper),
-      appBarTheme: const AppBarTheme(backgroundColor: cream, foregroundColor: ink, elevation: 0),
-      navigationBarTheme: NavigationBarThemeData(backgroundColor: paper, indicatorColor: gold.withValues(alpha: .18)),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true, fillColor: const Color(0xFFFCFAF6),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide.none),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide(color: gold.withValues(alpha: .18))),
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      scaffoldBackgroundColor: cream,
+      colorScheme: ColorScheme.fromSeed(seedColor: gold, brightness: Brightness.dark, surface: paper),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: cream, foregroundColor: ink, elevation: 0,
+        centerTitle: false, scrolledUnderElevation: 0,
       ),
+      navigationBarTheme: NavigationBarThemeData(
+        height: 70,
+        backgroundColor: const Color(0xE6121315),
+        indicatorColor: gold.withValues(alpha: .16),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
+          color: states.contains(WidgetState.selected) ? gold : muted,
+          fontSize: 11, fontWeight: FontWeight.w600,
+        )),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true, fillColor: const Color(0xFF17191B),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 17),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide(color: Colors.white.withValues(alpha: .08))),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide(color: gold.withValues(alpha: .75), width: 1.2)),
+        labelStyle: const TextStyle(color: muted),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: gold, foregroundColor: const Color(0xFF17130D),
+          elevation: 0, padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+          textStyle: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: .3),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: ink, side: BorderSide(color: Colors.white.withValues(alpha: .14)),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        ),
+      ),
+      cardTheme: CardThemeData(
+        color: paper, elevation: 0, margin: const EdgeInsets.symmetric(vertical: 6),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: BorderSide(color: Colors.white.withValues(alpha: .06)),
+        ),
+      ),
+      pageTransitionsTheme: const PageTransitionsTheme(builders: {
+        TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.linux: CupertinoPageTransitionsBuilder(),
+      }),
     ),
     home: enableAuthentication ? const AuthGate() : const MainShell(preview: true),
   );
