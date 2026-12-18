@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:barberpass_app/push_notifications.dart';
 
 const ink = Color(0xFFFFF7EE), dark = Color(0xFF2B211D), cream = Color(0xFF100F10), paper = Color(0xE625201E), gold = Color(0xFFE8AE76), muted = Color(0xFFC0ADA0);
 
@@ -11,6 +12,7 @@ Future<void> launchBarberPass() async {
   const url = String.fromEnvironment('SUPABASE_URL', defaultValue: 'https://wfffkfnrlvxlwhbfvwrr.supabase.co');
   const key = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY', defaultValue: 'sb_publishable_6h_fXHAJBk5FiB03x5470w_QpehiZl7');
   await Supabase.initialize(url: url, publishableKey: key);
+  await StyloPushNotifications.instance.initialize();
   runApp(const BarberPass());
 }
 
