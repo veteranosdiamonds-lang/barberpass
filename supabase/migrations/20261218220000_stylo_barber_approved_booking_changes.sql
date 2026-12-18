@@ -285,11 +285,10 @@ set search_path = ''
 as $$
 declare
   v_customer uuid;
-  v_owner uuid;
   v_barber_user uuid;
 begin
-  select b.customer_id, s.owner_id, br.user_id
-    into v_customer, v_owner, v_barber_user
+  select b.customer_id, br.user_id
+    into v_customer, v_barber_user
   from public.bookings b
   join public.barbershops s on s.id = b.shop_id
   join public.barbers br on br.id = b.barber_id
