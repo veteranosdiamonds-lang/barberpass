@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:image_picker/image_picker.dart';
 
 const ink = Color(0xFFF3F0E9), dark = Color(0xFF151618), cream = Color(0xFF090A0C), paper = Color(0xE61C1E21), gold = Color(0xFFD8B77A), muted = Color(0xFFAAA39A);
 
@@ -410,6 +411,12 @@ class _ProfessionalHomePageState extends State<ProfessionalHomePage> {
               ]),
             ),
             const SizedBox(height: 14),
+            OutlinedButton.icon(
+              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ShopGalleryPage(shop: currentShop))),
+              icon: const Icon(Icons.photo_library_outlined),
+              label: const Text('FOTOS DE MI BARBERÍA'),
+            ),
+            const SizedBox(height: 8),
             FilledButton.icon(
               onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ManageServicesPage())),
               icon: const Icon(Icons.content_cut),
@@ -791,6 +798,7 @@ class _ShopDetailsPageState extends State<ShopDetailsPage> {
         const SizedBox(height: 15), Text(widget.shop['name']?.toString() ?? 'Barbería', style: const TextStyle(color: ink, fontSize: 24, fontWeight: FontWeight.w900)),
         Text([widget.shop['address'], widget.shop['city'], widget.shop['country']].where((v) => v != null && v.toString().isNotEmpty).join(' · '), style: const TextStyle(color: muted)),
         if ((widget.shop['description'] ?? '').toString().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(widget.shop['description'].toString())),
+        ShopGalleryStrip(shopId: widget.shop['id'].toString()),
         const SizedBox(height: 22), const Text('Servicios disponibles', style: TextStyle(color: ink, fontSize: 20, fontWeight: FontWeight.w900)),
         if (services.isEmpty) const EmptyPanel(title: 'Todavía no hay servicios', detail: 'Esta barbería aún no ha publicado sus servicios.'),
         for (final service in services) buildServiceCard(service, barbers),
@@ -1335,6 +1343,181 @@ class _ManageServicesPageState extends State<ManageServicesPage> {
         ]));
       },
     ),
+  );
+}
+
+
+class ShopGalleryStrip extends StatefulWidget {
+  final String shopId;
+  const ShopGalleryStrip({super.key, required this.shopId});
+  @override
+  State<ShopGalleryStrip> createState() => _ShopGalleryStripState();
+}
+class _ShopGalleryStripState extends State<ShopGalleryStrip> {
+  late Future<List<Map<String, dynamic>>> photos;
+  @override
+  void initState() { super.initState(); photos = loadPhotos(); }
+  Future<List<Map<String, dynamic>>> loadPhotos() async {
+    final rows = await Supabase.instance.client.from('shop_photos')
+        .select('id, storage_path, sort_order').eq('shop_id', widget.shopId)
+        .order('sort_order').order('created_at');
+    return List<Map<String, dynamic>>.from(rows);
+  }
+  @override
+  Widget build(BuildContext context) => FutureBuilder<List<Map<String, dynamic>>>(
+    future: photos,
+    builder: (context, snapshot) {
+      final rows = snapshot.data ?? [];
+      if (rows.isEmpty) return const SizedBox.shrink();
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const SizedBox(height: 22),
+        const Text('Fotos de la barbería', style: TextStyle(color: ink, fontSize: 20, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 12),
+        SizedBox(height: 164, child: ListView.separated(
+          scrollDirection: Axis.horizontal, itemCount: rows.length,
+          separatorBuilder: (_, _) => const SizedBox(width: 11),
+          itemBuilder: (context, index) {
+            final url = Supabase.instance.client.storage.from('shop-gallery').getPublicUrl(rows[index]['storage_path'].toString());
+            return ClipRRect(borderRadius: BorderRadius.circular(22), child: Image.network(url, width: 230, height: 164, fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => Container(width: 230, height: 164, color: dark, child: const Icon(Icons.photo_outlined, color: muted))));
+          },
+        )),
+      ]);
+    },
+  );
+}
+
+class ShopGalleryPage extends StatefulWidget {
+  final Map<String, dynamic> shop;
+  const ShopGalleryPage({super.key, required this.shop});
+  @override
+  State<ShopGalleryPage> createState() => _ShopGalleryPageState();
+}
+class _ShopGalleryPageState extends State<ShopGalleryPage> {
+  final picker = ImagePicker();
+  List<Map<String, dynamic>> photos = [];
+  bool loading = true, uploading = false;
+  String? error;
+  @override
+  void initState() { super.initState(); loadPhotos(); }
+
+  Future<void> loadPhotos() async {
+    try {
+      final client = Supabase.instance.client;
+      final user = client.auth.currentUser;
+      if (user == null) throw Exception('Inicia sesión para administrar tus fotos.');
+      final owned = await client.from('barbershops').select('id')
+          .eq('id', widget.shop['id']).eq('owner_id', user.id).maybeSingle();
+      if (owned == null) throw Exception('Solo el dueño puede administrar esta galería.');
+      final rows = await client.from('shop_photos').select('id, storage_path, sort_order, created_at')
+          .eq('shop_id', widget.shop['id']).order('sort_order').order('created_at');
+      if (!mounted) return;
+      setState(() { photos = List<Map<String, dynamic>>.from(rows); loading = false; error = null; });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() { loading = false; error = e.toString(); });
+    }
+  }
+
+  Future<void> addPhotos() async {
+    if (uploading) return;
+    try {
+      final selected = await picker.pickMultiImage(imageQuality: 85, maxWidth: 2000, maxHeight: 2000);
+      if (selected.isEmpty || !mounted) return;
+      setState(() => uploading = true);
+      final client = Supabase.instance.client;
+      final user = client.auth.currentUser!;
+      for (var i = 0; i < selected.length; i++) {
+        final file = selected[i];
+        final rawExtension = file.name.split('.').last.toLowerCase();
+        final extension = ['jpg', 'jpeg', 'png', 'webp', 'heic'].contains(rawExtension) ? rawExtension : 'jpg';
+        final contentType = switch (extension) {
+          'png' => 'image/png', 'webp' => 'image/webp', 'heic' => 'image/heic', _ => 'image/jpeg',
+        };
+        final path = '${widget.shop['id']}/${user.id}_${DateTime.now().microsecondsSinceEpoch}_$i.$extension';
+        await client.storage.from('shop-gallery').uploadBinary(path, await file.readAsBytes(),
+          fileOptions: FileOptions(contentType: contentType));
+        await client.from('shop_photos').insert({
+          'shop_id': widget.shop['id'], 'storage_path': path, 'sort_order': photos.length + i,
+        });
+      }
+      if (mounted) showMessage(context, selected.length == 1 ? 'Foto agregada.' : 'Fotos agregadas.');
+      await loadPhotos();
+    } catch (_) {
+      if (mounted) showMessage(context, 'No se pudieron subir las fotos. Inténtalo de nuevo.');
+    } finally {
+      if (mounted) setState(() => uploading = false);
+    }
+  }
+
+  Future<void> deletePhoto(Map<String, dynamic> photo) async {
+    try {
+      final client = Supabase.instance.client;
+      final path = photo['storage_path'].toString();
+      await client.storage.from('shop-gallery').remove([path]);
+      await client.from('shop_photos').delete().eq('id', photo['id']);
+      if (mounted) {
+        setState(() => photos.removeWhere((item) => item['id'] == photo['id']));
+        showMessage(context, 'Foto eliminada.');
+      }
+    } catch (_) {
+      if (mounted) showMessage(context, 'No se pudo eliminar la foto.');
+    }
+  }
+
+  Future<void> reorderPhotos(int oldIndex, int newIndex) async {
+    if (newIndex > oldIndex) newIndex--;
+    setState(() { final item = photos.removeAt(oldIndex); photos.insert(newIndex, item); });
+    try {
+      for (var i = 0; i < photos.length; i++) {
+        await Supabase.instance.client.from('shop_photos').update({'sort_order': i}).eq('id', photos[i]['id']);
+      }
+    } catch (_) {
+      if (mounted) showMessage(context, 'No se pudo guardar el nuevo orden.');
+      await loadPhotos();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Fotos de mi barbería')),
+    body: loading ? const Center(child: CircularProgressIndicator(color: gold))
+      : error != null ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(error!, textAlign: TextAlign.center)))
+      : ListView(padding: const EdgeInsets.all(20), children: [
+        Text(widget.shop['name']?.toString() ?? 'Mi barbería', style: const TextStyle(color: ink, fontSize: 23, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 6),
+        const Text('Comparte la entrada, el local, el ambiente y tus trabajos. Solo tú puedes administrar estas fotos.', style: TextStyle(color: muted)),
+        const SizedBox(height: 18),
+        FilledButton.icon(
+          onPressed: uploading ? null : addPhotos,
+          icon: uploading ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: dark)) : const Icon(Icons.add_photo_alternate_outlined),
+          label: Text(uploading ? 'SUBIENDO FOTOS...' : 'AGREGAR FOTOS'),
+        ),
+        const SizedBox(height: 18),
+        if (photos.isEmpty) const EmptyPanel(title: 'Tu galería está vacía', detail: 'Agrega fotos para que los clientes conozcan tu barbería antes de reservar.'),
+        if (photos.isNotEmpty) ...[
+          const Text('Mantén presionada una foto para cambiar su orden.', style: TextStyle(color: muted, fontSize: 12)),
+          const SizedBox(height: 10),
+          ReorderableListView.builder(
+            shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), buildDefaultDragHandles: false,
+            itemCount: photos.length, onReorder: reorderPhotos,
+            itemBuilder: (context, index) {
+              final photo = photos[index];
+              final url = Supabase.instance.client.storage.from('shop-gallery').getPublicUrl(photo['storage_path'].toString());
+              return Card(key: ValueKey(photo['id']), color: paper, child: ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                leading: ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.network(url, width: 76, height: 68, fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => Container(width: 76, height: 68, color: dark, child: const Icon(Icons.photo_outlined, color: muted)))),
+                title: Text('Foto ${index + 1}', style: const TextStyle(color: ink, fontWeight: FontWeight.w700)),
+                trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                  IconButton(tooltip: 'Eliminar foto', onPressed: () => deletePhoto(photo), icon: const Icon(Icons.delete_outline, color: muted)),
+                  ReorderableDragStartListener(index: index, child: const Padding(padding: EdgeInsets.all(10), child: Icon(Icons.drag_handle_rounded, color: gold))),
+                ]),
+              ));
+            },
+          ),
+        ],
+      ]),
   );
 }
 
