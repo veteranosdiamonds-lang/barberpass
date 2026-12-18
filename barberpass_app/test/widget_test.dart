@@ -33,10 +33,10 @@ void main() {
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(MaterialApp(
-      home: ProfilePage(
+      home: Scaffold(body: ProfilePage(
         professionalMode: false,
         onModeChanged: (_) {},
-      ),
+      )),
     ));
     await tester.pumpAndSettle();
 
@@ -50,10 +50,10 @@ void main() {
   ) async {
     var switchedToClient = false;
     await tester.pumpWidget(MaterialApp(
-      home: ProfilePage(
+      home: Scaffold(body: ProfilePage(
         professionalMode: true,
         onModeChanged: (value) => switchedToClient = !value,
-      ),
+      )),
     ));
     await tester.pumpAndSettle();
 
