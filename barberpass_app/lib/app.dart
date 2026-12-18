@@ -418,7 +418,7 @@ class _BookingPageState extends State<BookingPage> {
                     FilledButton(onPressed: () => updateStatus(b['id'].toString(), 'confirmed'), style: FilledButton.styleFrom(backgroundColor: ink, foregroundColor: gold), child: const Text('CONFIRMAR')),
                   if (isStaff && state == 'confirmed')
                     FilledButton(onPressed: () => updateStatus(b['id'].toString(), 'completed'), style: FilledButton.styleFrom(backgroundColor: ink, foregroundColor: gold), child: const Text('COMPLETAR')),
-                  if ((isCustomer && state == 'pending') || isStaff)
+                  if ((isCustomer || isStaff) && state == 'pending')
                     OutlinedButton(onPressed: () => updateStatus(b['id'].toString(), 'cancelled'), child: const Text('CANCELAR')),
                 ]),
               ],
