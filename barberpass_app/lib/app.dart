@@ -161,6 +161,28 @@ class _AuthScreenState extends State<AuthScreen> {
     }
     finally { if (mounted) setState(() => loading = false); }
   }
+  Future<void> signInWithGoogle() async {
+    setState(() { loading = true; message = null; messageSuccess = false; });
+    try {
+      await Supabase.instance.client.auth.signInWithOAuth(
+        OAuthProvider.google,
+        redirectTo: 'com.barberpass.barberpass_app://login-callback',
+        queryParams: {'prompt': 'select_account'},
+      );
+    } on AuthException catch (e) {
+      if (mounted) setState(() => message = e.message);
+    } catch (e) {
+      if (!mounted) return;
+      final details = e.toString();
+      final networkFailure = details.contains('Failed host lookup') || details.contains('SocketException') || details.contains('Network is unreachable');
+      setState(() => message = networkFailure
+          ? 'No se puede conectar con Stylo. Revisa tu conexión e inténtalo de nuevo.'
+          : 'No pudimos iniciar sesión con Google. Verifica la configuración e inténtalo otra vez.');
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
   Future<void> resetPassword() async {
     final address = email.text.trim();
     if (!address.contains('@')) { setState(() => message = 'Escribe tu correo para enviarte el enlace.'); return; }
@@ -204,6 +226,33 @@ class _AuthScreenState extends State<AuthScreen> {
       if (message != null) Padding(padding: const EdgeInsets.only(top: 14), child: Text(message!, style: TextStyle(color: messageSuccess ? Colors.greenAccent : Colors.redAccent))),
       const SizedBox(height: 20),
       FilledButton(onPressed: loading ? null : submit, style: FilledButton.styleFrom(backgroundColor: dark, foregroundColor: gold, padding: const EdgeInsets.symmetric(vertical: 16)), child: Text(loading ? 'UN MOMENTO...' : registering ? 'CREAR CUENTA' : 'INICIAR SESIÓN')),
+      if (!registering) ...[
+        const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: Row(children: [
+          Expanded(child: Divider(color: paper)),
+          Padding(padding: EdgeInsets.symmetric(horizontal: 12), child: Text('O CONTINÚA CON', style: TextStyle(color: muted, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1))),
+          Expanded(child: Divider(color: paper)),
+        ])),
+        OutlinedButton(
+          onPressed: loading ? null : signInWithGoogle,
+          style: OutlinedButton.styleFrom(
+            foregroundColor: ink,
+            side: BorderSide(color: gold.withValues(alpha: .35)),
+            backgroundColor: const Color(0xFFFCFAF6),
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+          ),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Container(
+              width: 25, height: 25,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: paper)),
+              child: const Text('G', style: TextStyle(color: Color(0xFF4285F4), fontSize: 17, fontWeight: FontWeight.w900)),
+            ),
+            const SizedBox(width: 12),
+            const Text('Continuar con Google', style: TextStyle(fontWeight: FontWeight.w700)),
+          ]),
+        ),
+      ],
       TextButton(onPressed: loading ? null : () => setState(() { registering = !registering; message = null; }), child: Text(registering ? 'Ya tengo cuenta · Iniciar sesión' : '¿Eres nuevo? · Crear cuenta', style: const TextStyle(color: ink))),
     ]))),
   ))));
