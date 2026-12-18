@@ -502,7 +502,8 @@ class _CreateShopPageState extends State<CreateShopPage> {
       // Reuse the owner's existing shop instead of creating duplicate listings.
       final existingShops = await client.from('barbershops').select('id')
           .eq('owner_id', user.id).order('created_at').limit(1);
-      final shop = existingShops.isEmpty
+      final isUpdate = existingShops.isNotEmpty;
+      final shop = !isUpdate
           ? await client.from('barbershops').insert(shopData).select().single()
           : await client.from('barbershops').update(shopData)
               .eq('id', existingShops.first['id']).select().single();
@@ -513,7 +514,7 @@ class _CreateShopPageState extends State<CreateShopPage> {
         await Supabase.instance.client.from('barbers').update({'shop_id': shop['id'], 'display_name': name.text.trim(), 'is_active': true}).eq('user_id', user.id);
       }
       if (!mounted) return;
-      showMessage(context, 'Barbería creada. Ahora agrega servicios.');
+      showMessage(context, isUpdate ? 'Barbería actualizada. Ahora puedes agregar servicios.' : 'Barbería creada. Ahora agrega servicios.');
       Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => CreateServicePage(shop: shop)));
     } on PostgrestException catch (e) { if (mounted) showMessage(context, 'No se pudo registrar: ${e.message}'); }
     catch (_) { if (mounted) showMessage(context, 'No se pudo registrar la barbería.'); }
@@ -530,7 +531,7 @@ class _CreateShopPageState extends State<CreateShopPage> {
     const SizedBox(height: 10), TextFormField(controller: city, decoration: const InputDecoration(labelText: 'Ciudad'), validator: (v) => v == null || v.trim().isEmpty ? 'Escribe la ciudad' : null),
     const SizedBox(height: 10), TextFormField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Teléfono')),
     const SizedBox(height: 10), TextFormField(controller: image, keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'URL de foto (opcional)')),
-    const SizedBox(height: 18), FilledButton(onPressed: loading ? null : create, style: FilledButton.styleFrom(backgroundColor: ink, foregroundColor: gold), child: Text(loading ? 'REGISTRANDO...' : 'CREAR BARBERÍA')),
+    const SizedBox(height: 18), FilledButton(onPressed: loading ? null : create, style: FilledButton.styleFrom(backgroundColor: ink, foregroundColor: gold), child: Text(loading ? 'GUARDANDO...' : 'GUARDAR BARBERÍA')),
   ])));
 }
 
