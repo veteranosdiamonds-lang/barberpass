@@ -411,7 +411,11 @@ class _CreateBookingPageState extends State<CreateBookingPage> {
       showMessage(context, 'Solicitud enviada. Tu cita está pendiente de confirmación.');
       Navigator.pop(context);
     } on PostgrestException catch (e) {
-      if (mounted) showMessage(context, e.code == '23P01' ? 'Ese horario ya está ocupado. Elige otro.' : 'No se pudo crear la reserva.');
+      if (mounted) showMessage(context, e.code == '23P01'
+        ? 'Ese horario ya está ocupado. Elige otro.'
+        : e.code == '23514'
+            ? 'El servicio o su precio cambió. Vuelve a elegir el servicio.'
+            : 'No se pudo crear la reserva.');
     } catch (_) { if (mounted) showMessage(context, 'No pudimos completar la reserva.'); }
     finally { if (mounted) setState(() => loading = false); }
   }
