@@ -32,6 +32,9 @@ void main() {
   testWidgets('El perfil de cliente no muestra herramientas profesionales', (
     WidgetTester tester,
   ) async {
+    tester.view.physicalSize = const Size(800, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(body: ProfilePage(
         professionalMode: false,
@@ -39,7 +42,6 @@ void main() {
       )),
     ));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Cambiar a modo profesional'), 350, scrollable: find.byType(Scrollable).first);
 
     expect(find.text('Cambiar a modo profesional'), findsOneWidget);
     expect(find.text('HERRAMIENTAS'), findsNothing);
@@ -49,6 +51,9 @@ void main() {
   testWidgets('El perfil profesional muestra sus herramientas y permite volver a cliente', (
     WidgetTester tester,
   ) async {
+    tester.view.physicalSize = const Size(800, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
     var switchedToClient = false;
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(body: ProfilePage(
@@ -57,13 +62,10 @@ void main() {
       )),
     ));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('HERRAMIENTAS'), 350, scrollable: find.byType(Scrollable).first);
 
     expect(find.text('HERRAMIENTAS'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Gestionar mis servicios'), 250, scrollable: find.byType(Scrollable).first);
-    expect(find.text('Gestionar mis servicios'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Cambiar a modo cliente'), 350, scrollable: find.byType(Scrollable).first);
-    expect(find.text('Cambiar a modo cliente'), findsOneWidget);
+        expect(find.text('Gestionar mis servicios'), findsOneWidget);
+        expect(find.text('Cambiar a modo cliente'), findsOneWidget);
 
     await tester.tap(find.text('Cambiar a modo cliente'));
     expect(switchedToClient, isTrue);
