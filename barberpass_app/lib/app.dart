@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:barberpass_app/push_notifications.dart';
 
+// Stylo signature palette: obsidian black, graphite surfaces and polished metallic gold.
 const ink = Color(0xFFF7F4EA), dark = Color(0xFF08090B), cream = Color(0xFF070809), paper = Color(0xF0181A1E), gold = Color(0xFFD6B34A), muted = Color(0xFFA7A9AE);
 
 Future<void> launchBarberPass() async {
@@ -745,7 +746,7 @@ class _AgendaMetric extends StatelessWidget {
   final String value, label; final IconData icon;
   const _AgendaMetric({required this.value, required this.label, required this.icon});
   @override
-  Widget build(BuildContext context) => Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.white.withValues(alpha: .045), borderRadius: BorderRadius.circular(16)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(icon, color: gold, size: 17), const SizedBox(height: 8), Text(value, style: const TextStyle(color: ink, fontSize: 24, fontWeight: FontWeight.w900)), Text(label, style: const TextStyle(color: muted, fontSize: 10))]));
+  Widget build(BuildContext context) => Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF292B2F), Color(0xFF17191D)]), borderRadius: BorderRadius.circular(16), border: Border.all(color: gold.withValues(alpha: .20)), boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .24), blurRadius: 12, offset: const Offset(0, 5)), BoxShadow(color: gold.withValues(alpha: .045), blurRadius: 14, spreadRadius: -3)]), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(icon, color: gold, size: 17), const SizedBox(height: 8), Text(value, style: const TextStyle(color: ink, fontSize: 24, fontWeight: FontWeight.w900, decoration: TextDecoration.none)), Text(label, style: const TextStyle(color: muted, fontSize: 10, decoration: TextDecoration.none))]));
 }
 
 class _ProfessionalActionTile extends StatelessWidget {
@@ -1659,7 +1660,7 @@ class _BookingPageState extends State<BookingPage> {
                           selected: statusFilter == label,
                           onSelected: (_) => setState(() => statusFilter = label),
                           showCheckmark: false,
-                          labelStyle: TextStyle(color: statusFilter == label ? dark : muted, fontSize: 10, fontWeight: FontWeight.w800),
+                          labelStyle: TextStyle(color: statusFilter == label ? dark : muted, fontSize: 10, fontWeight: FontWeight.w800, decoration: TextDecoration.none),
                           selectedColor: gold,
                           backgroundColor: const Color(0xFF17191D),
                           side: BorderSide(color: statusFilter == label ? gold : Colors.white.withValues(alpha: .10)),
