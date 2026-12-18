@@ -841,11 +841,11 @@ class CreateBookingPage extends StatefulWidget {
 }
 class _CreateBookingPageState extends State<CreateBookingPage> {
   String? barberId;
+  String? selectedSlot;
   DateTime? date;
-  TimeOfDay? time;
   bool loading = false, loadingPaymentInfo = true, loadingSlots = false;
   Map<String, dynamic>? paymentInfo;
-  List<TimeOfDay> availableSlots = [];
+  List<Map<String, dynamic>> availableSlots = [];
 
   @override
   void initState() {
@@ -863,68 +863,39 @@ class _CreateBookingPageState extends State<CreateBookingPage> {
     if (mounted) setState(() => loadingPaymentInfo = false);
   }
 
-  int _minutes(String value) {
-    final parts = value.split(':');
-    return int.parse(parts[0]) * 60 + int.parse(parts[1]);
-  }
-
-  DateTime _caracasDayStartUtc(DateTime day) =>
-      DateTime.utc(day.year, day.month, day.day, 4);
+  String _dateParameter(DateTime value) =>
+      value.year.toString().padLeft(4, '0') + '-' +
+      value.month.toString().padLeft(2, '0') + '-' +
+      value.day.toString().padLeft(2, '0');
 
   Future<void> loadAvailableSlots() async {
     final selectedBarber = barberId;
     final selectedDate = date;
     if (selectedBarber == null || selectedDate == null) {
-      if (mounted) setState(() { availableSlots = []; time = null; });
+      if (mounted) setState(() { availableSlots = []; selectedSlot = null; });
       return;
     }
 
-    setState(() { loadingSlots = true; availableSlots = []; time = null; });
+    setState(() {
+      loadingSlots = true;
+      availableSlots = [];
+      selectedSlot = null;
+    });
     try {
-      final client = Supabase.instance.client;
-      final weekday = selectedDate.weekday % 7;
-      final opening = await client.from('shop_opening_hours')
-          .select('is_closed, opens_at, closes_at')
-          .eq('shop_id', widget.shop['id'])
-          .eq('weekday', weekday)
-          .maybeSingle();
-
-      if (opening == null || opening['is_closed'] == true) {
-        if (mounted) setState(() { availableSlots = []; loadingSlots = false; });
-        return;
-      }
-
-      final openMinute = _minutes(opening['opens_at'].toString());
-      final closeMinute = _minutes(opening['closes_at'].toString());
-      final dayStart = _caracasDayStartUtc(selectedDate);
-      final dayEnd = dayStart.add(const Duration(days: 1));
-      final bookedRows = await client.from('bookings')
-          .select('starts_at, ends_at')
-          .eq('barber_id', selectedBarber)
-          .inFilter('status', ['pending', 'confirmed'])
-          .lt('starts_at', dayEnd.toIso8601String())
-          .gt('ends_at', dayStart.toIso8601String());
-
-      final booked = List<Map<String, dynamic>>.from(bookedRows);
-      final duration = (widget.service['duration_minutes'] as num?)?.toInt() ?? 30;
-      final slots = <TimeOfDay>[];
-
-      for (var minute = openMinute; minute + duration <= closeMinute; minute += 30) {
-        final start = dayStart.add(Duration(minutes: minute));
-        final end = start.add(Duration(minutes: duration));
-        if (!start.isAfter(DateTime.now().toUtc())) continue;
-
-        final overlaps = booked.any((row) {
-          final bookedStart = DateTime.parse(row['starts_at'].toString()).toUtc();
-          final bookedEnd = DateTime.parse(row['ends_at'].toString()).toUtc();
-          return start.isBefore(bookedEnd) && end.isAfter(bookedStart);
-        });
-        if (!overlaps) {
-          slots.add(TimeOfDay(hour: minute ~/ 60, minute: minute % 60));
-        }
-      }
-
-      if (mounted) setState(() { availableSlots = slots; loadingSlots = false; });
+      final rows = await Supabase.instance.client.rpc(
+        'get_available_booking_slots',
+        params: {
+          'p_shop_id': widget.shop['id'],
+          'p_barber_id': selectedBarber,
+          'p_service_id': widget.service['id'],
+          'p_date': _dateParameter(selectedDate),
+        },
+      );
+      if (!mounted) return;
+      setState(() {
+        availableSlots = List<Map<String, dynamic>>.from(rows as List);
+        loadingSlots = false;
+      });
     } catch (_) {
       if (mounted) {
         setState(() { availableSlots = []; loadingSlots = false; });
@@ -934,17 +905,13 @@ class _CreateBookingPageState extends State<CreateBookingPage> {
   }
 
   Future<void> reserve() async {
-    if (barberId == null || date == null || time == null) {
+    if (barberId == null || date == null || selectedSlot == null) {
       showMessage(context, 'Selecciona profesional, fecha y una hora disponible.');
       return;
     }
-
-    // The business-hours rules currently use America/Caracas in the database.
-    final start = _caracasDayStartUtc(date!).add(
-      Duration(minutes: time!.hour * 60 + time!.minute),
-    );
+    final start = DateTime.parse(selectedSlot!).toUtc();
     if (!start.isAfter(DateTime.now().toUtc())) {
-      showMessage(context, 'Elige una fecha y hora futuras.');
+      showMessage(context, 'Ese horario ya pasó. Elige otro.');
       await loadAvailableSlots();
       return;
     }
@@ -1000,7 +967,7 @@ class _CreateBookingPageState extends State<CreateBookingPage> {
           child: Text(b['display_name']?.toString() ?? 'Profesional'),
         )).toList(),
         onChanged: (v) {
-          setState(() { barberId = v; time = null; });
+          setState(() { barberId = v; selectedSlot = null; });
           loadAvailableSlots();
         },
       ),
@@ -1043,7 +1010,7 @@ class _CreateBookingPageState extends State<CreateBookingPage> {
             lastDate: DateTime.now().add(const Duration(days: 90)),
           );
           if (selected != null) {
-            setState(() { date = selected; time = null; });
+            setState(() { date = selected; selectedSlot = null; });
             await loadAvailableSlots();
           }
         },
@@ -1067,14 +1034,14 @@ class _CreateBookingPageState extends State<CreateBookingPage> {
                 style: TextStyle(color: muted)),
           )
         else
-          DropdownButtonFormField<TimeOfDay>(
-            initialValue: time,
+          DropdownButtonFormField<String>(
+            initialValue: selectedSlot,
             decoration: const InputDecoration(labelText: 'Hora disponible de la barbería'),
             items: availableSlots.map((slot) => DropdownMenuItem(
-              value: slot,
-              child: Text(slot.format(context)),
+              value: slot['starts_at'].toString(),
+              child: Text(slot['local_time'].toString()),
             )).toList(),
-            onChanged: (value) => setState(() => time = value),
+            onChanged: (value) => setState(() => selectedSlot = value),
           ),
       ] else
         const Text('Elige un profesional y una fecha para ver las horas disponibles.',
@@ -1086,7 +1053,7 @@ class _CreateBookingPageState extends State<CreateBookingPage> {
         child: Text(loading ? 'ENVIANDO...' : 'SOLICITAR RESERVA'),
       ),
       const SizedBox(height: 8),
-      const Text('Las horas se muestran según el horario del establecimiento. El negocio debe confirmar la cita.',
+      const Text('Las horas se muestran según el horario local del establecimiento. El negocio debe confirmar la cita.',
           textAlign: TextAlign.center, style: TextStyle(color: muted, fontSize: 11)),
     ]),
   );
