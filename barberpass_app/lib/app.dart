@@ -17,7 +17,7 @@ class BarberPass extends StatelessWidget {
   const BarberPass({super.key, this.enableAuthentication = true});
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'BARBERPASS', debugShowCheckedModeBanner: false,
+    title: 'STYLO', debugShowCheckedModeBanner: false,
     theme: ThemeData(
       useMaterial3: true, scaffoldBackgroundColor: cream,
       colorScheme: ColorScheme.fromSeed(seedColor: gold, brightness: Brightness.light, surface: paper),
@@ -179,7 +179,7 @@ class _AuthScreenState extends State<AuthScreen> {
     child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 460), child: Form(key: form, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Container(width: 66, height: 66, decoration: BoxDecoration(color: dark, borderRadius: BorderRadius.circular(20)), child: const Icon(Icons.content_cut, color: gold, size: 34)),
       const SizedBox(height: 20),
-      const Text('BARBERPASS', style: TextStyle(color: ink, fontSize: 27, fontWeight: FontWeight.w900, letterSpacing: 2)),
+      const Text('STYLO', style: TextStyle(color: ink, fontSize: 27, fontWeight: FontWeight.w900, letterSpacing: 2)),
       const Text('Tu estilo. Tu barbería. Tu momento.', style: TextStyle(color: muted)),
       const SizedBox(height: 30),
       Text(registering ? 'Crea tu cuenta' : 'Bienvenido de nuevo', style: const TextStyle(color: ink, fontSize: 23, fontWeight: FontWeight.w900)),
@@ -230,7 +230,7 @@ class HomePage extends StatelessWidget {
   const HomePage({super.key, required this.onExplore});
   @override
   Widget build(BuildContext context) => SafeArea(child: ListView(padding: const EdgeInsets.all(20), children: [
-    const Text('BARBERPASS', style: TextStyle(color: ink, fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+    const Text('STYLO', style: TextStyle(color: ink, fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
     const SizedBox(height: 15),
     ClipRRect(borderRadius: BorderRadius.circular(24), child: Stack(children: [
       SizedBox(height: 270, width: double.infinity, child: Image.network('https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=1200&q=85', fit: BoxFit.cover, errorBuilder: (_, _, _) => Container(color: dark, child: const Icon(Icons.content_cut, color: gold, size: 65)))),
@@ -281,7 +281,7 @@ class _ExplorePageState extends State<ExplorePage> {
   @override
   Widget build(BuildContext context) => SafeArea(child: RefreshIndicator(onRefresh: refresh, child: ListView(padding: const EdgeInsets.all(20), children: [
     const Text('Descubre tu barbería', style: TextStyle(color: ink, fontSize: 27, fontWeight: FontWeight.w900)),
-    const SizedBox(height: 6), const Text('Negocios registrados en BarberPass.', style: TextStyle(color: muted)),
+    const SizedBox(height: 6), const Text('Negocios registrados en Stylo.', style: TextStyle(color: muted)),
     const SizedBox(height: 16),
     TextField(controller: search, onChanged: (v) => setState(() => query = v.toLowerCase().trim()), decoration: const InputDecoration(prefixIcon: Icon(Icons.search, color: gold), hintText: 'Buscar por nombre o ciudad...')),
     const SizedBox(height: 15),
