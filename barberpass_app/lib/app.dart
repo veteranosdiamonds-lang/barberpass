@@ -626,15 +626,21 @@ class CategoryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Expanded(
     child: Container(
-      padding: const EdgeInsets.symmetric(vertical: 17, horizontal: 5),
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 5),
       decoration: BoxDecoration(
-        color: paper, borderRadius: BorderRadius.circular(21),
-        border: Border.all(color: Colors.white.withValues(alpha: .07)),
+        gradient: const LinearGradient(colors: [Color(0xFF30241F), Color(0xFF1E1917)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: gold.withValues(alpha: .16)),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .16), blurRadius: 14, offset: const Offset(0, 6))],
       ),
       child: Column(children: [
-        Icon(icon, color: gold, size: 23),
+        Container(
+          width: 39, height: 39,
+          decoration: BoxDecoration(color: gold.withValues(alpha: .14), borderRadius: BorderRadius.circular(14)),
+          child: Icon(icon, color: const Color(0xFFFFC995), size: 21),
+        ),
         const SizedBox(height: 9),
-        Text(label, style: const TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w700)),
+        Text(label, style: const TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w800)),
       ]),
     ),
   );
