@@ -112,7 +112,7 @@ class _AuthScreenState extends State<AuthScreen> {
   Widget build(BuildContext context) => Scaffold(body: SafeArea(child: Center(child: SingleChildScrollView(
     padding: const EdgeInsets.all(24),
     child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 460), child: Form(key: form, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Container(width: 66, height: 66, decoration: BoxDecoration(color: ink, borderRadius: BorderRadius.circular(20)), child: const Icon(Icons.content_cut, color: gold, size: 34)),
+      Container(width: 66, height: 66, decoration: BoxDecoration(color: dark, borderRadius: BorderRadius.circular(20)), child: const Icon(Icons.content_cut, color: gold, size: 34)),
       const SizedBox(height: 20),
       const Text('BARBERPASS', style: TextStyle(color: ink, fontSize: 27, fontWeight: FontWeight.w900, letterSpacing: 2)),
       const Text('Tu estilo. Tu barbería. Tu momento.', style: TextStyle(color: muted)),
