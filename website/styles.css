@@ -133,3 +133,27 @@ body{background:#100e0b;color:#c5ad83}
 @media(prefers-reduced-motion:reduce){
   html.js-enabled .reveal{opacity:1;transform:none;transition:none}
 }
+
+
+/* Warm editorial contrast: alternate light sand sections with the dark hero */
+.intro{
+  background:radial-gradient(ellipse at 82% 18%,rgba(184,138,79,.12),transparent 40%),#f4ecdf;
+  color:#2d261d;
+}
+.intro h2,.intro-copy .lead{color:#2d261d}
+.intro-copy p:not(.lead){color:#756653}
+.intro-copy .arrow-link{color:#2d261d;border-color:rgba(118,94,60,.38)}
+.steps{
+  background:radial-gradient(ellipse at 50% 0%,rgba(184,138,79,.10),transparent 48%),#ece2d2;
+  color:#2d261d;
+}
+.steps h2,.step-card h3{color:#2d261d}
+.steps-heading>p,.step-card p{color:#756653}
+.step-grid,.step-card{border-color:rgba(118,94,60,.22)}
+.barber-section{background:#f4ecdf;color:#2d261d}
+.barber-copy h2{color:#2d261d}
+.barber-copy>p:not(.section-kicker){color:#756653}
+.barber-copy .arrow-link{color:#2d261d;border-color:rgba(118,94,60,.38)}
+@media(max-width:800px){
+  .intro-photo{margin-left:0}
+}
