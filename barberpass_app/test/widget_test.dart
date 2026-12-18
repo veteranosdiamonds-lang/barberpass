@@ -22,7 +22,7 @@ void main() {
     expect(app.theme?.scaffoldBackgroundColor, const Color(0xFF100F10));
 
     expect(find.text('STYLO'), findsOneWidget);
-    expect(find.text('Tu mejor versión\\nempieza aquí.'), findsOneWidget);
+    expect(find.text('Tu mejor versión\nempieza aquí.'), findsOneWidget);
     expect(find.text('Explorar'), findsOneWidget);
     expect(find.text('Reservas'), findsOneWidget);
   });
