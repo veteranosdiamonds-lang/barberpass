@@ -127,19 +127,19 @@ class AuthScreen extends StatefulWidget {
 class _AuthScreenState extends State<AuthScreen> {
   final form = GlobalKey<FormState>();
   final name = TextEditingController(), phone = TextEditingController(), email = TextEditingController(), password = TextEditingController();
-  bool registering = false, loading = false, obscure = true;
+  bool registering = false, loading = false, obscure = true, messageSuccess = false;
   String? message;
   @override
   void dispose() { name.dispose(); phone.dispose(); email.dispose(); password.dispose(); super.dispose(); }
   Future<void> submit() async {
     if (!form.currentState!.validate()) return;
-    setState(() { loading = true; message = null; });
+    setState(() { loading = true; message = null; messageSuccess = false; });
     try {
       final auth = Supabase.instance.client.auth;
       if (registering) {
         final result = await auth.signUp(email: email.text.trim(), password: password.text, data: {'full_name': name.text.trim(), 'phone': phone.text.trim()});
         if (result.session == null) {
-          setState(() => message = 'Cuenta creada. Confirma tu correo y luego inicia sesión.');
+          setState(() { message = 'Cuenta creada. Confirma tu correo y luego inicia sesión.'; messageSuccess = true; });
         } else if (result.user != null) {
           await profileUpsert(result.user!.id, name.text.trim(), phone.text.trim());
         }
@@ -157,10 +157,10 @@ class _AuthScreenState extends State<AuthScreen> {
   Future<void> resetPassword() async {
     final address = email.text.trim();
     if (!address.contains('@')) { setState(() => message = 'Escribe tu correo para enviarte el enlace.'); return; }
-    setState(() { loading = true; message = null; });
+    setState(() { loading = true; message = null; messageSuccess = false; });
     try {
       await Supabase.instance.client.auth.resetPasswordForEmail(address, redirectTo: 'com.barberpass.barberpass_app://login-callback');
-      if (mounted) setState(() => message = 'Si el correo está registrado, recibirás un enlace para cambiar tu contraseña.');
+      if (mounted) setState(() { message = 'Si el correo está registrado, recibirás un enlace para cambiar tu contraseña.'; messageSuccess = true; });
     } on AuthException catch (e) { if (mounted) setState(() => message = e.message); }
     catch (_) { if (mounted) setState(() => message = 'No pudimos enviar el enlace. Inténtalo más tarde.'); }
     finally { if (mounted) setState(() => loading = false); }
@@ -194,7 +194,7 @@ class _AuthScreenState extends State<AuthScreen> {
       const SizedBox(height: 12),
       TextFormField(controller: password, obscureText: obscure, decoration: InputDecoration(labelText: 'Contraseña', suffixIcon: IconButton(onPressed: () => setState(() => obscure = !obscure), icon: Icon(obscure ? Icons.visibility : Icons.visibility_off))), validator: (v) => v == null || v.length < 8 ? 'Usa al menos 8 caracteres' : null),
       if (!registering) Align(alignment: Alignment.centerRight, child: TextButton(onPressed: loading ? null : resetPassword, child: const Text('¿Olvidaste tu contraseña?'))),
-      if (message != null) Padding(padding: const EdgeInsets.only(top: 14), child: Text(message!, style: const TextStyle(color: Colors.redAccent))),
+      if (message != null) Padding(padding: const EdgeInsets.only(top: 14), child: Text(message!, style: TextStyle(color: messageSuccess ? Colors.greenAccent : Colors.redAccent))),
       const SizedBox(height: 20),
       FilledButton(onPressed: loading ? null : submit, style: FilledButton.styleFrom(backgroundColor: dark, foregroundColor: gold, padding: const EdgeInsets.symmetric(vertical: 16)), child: Text(loading ? 'UN MOMENTO...' : registering ? 'CREAR CUENTA' : 'INICIAR SESIÓN')),
       TextButton(onPressed: loading ? null : () => setState(() { registering = !registering; message = null; }), child: Text(registering ? 'Ya tengo cuenta · Iniciar sesión' : '¿Eres nuevo? · Crear cuenta', style: const TextStyle(color: ink))),
