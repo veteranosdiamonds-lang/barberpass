@@ -54,8 +54,9 @@ window.addEventListener("scroll",requestPaint,{passive:true});
 window.addEventListener("resize",requestPaint,{passive:true});
 paintScroll();
 
-/* One absolute UTC deadline keeps every visitor synchronized worldwide. */
-const launchDeadline=Date.parse("2026-12-25T19:29:42Z");
+/* Absolute UTC deadline: midnight on Jan 1, 2027 in Miami (EST),
+   so every visitor reaches zero at the exact same global instant. */
+const launchDeadline=Date.parse("2027-01-01T05:00:00Z");
 const countdownParts={
   days:document.getElementById("countDays"),
   hours:document.getElementById("countHours"),
