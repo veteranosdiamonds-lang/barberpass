@@ -35,7 +35,7 @@ class BarberPass extends StatelessWidget {
         backgroundColor: cream, foregroundColor: ink, elevation: 0,
         centerTitle: false, scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        titleTextStyle: TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: -.2),
+        titleTextStyle: TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: -.2, decoration: TextDecoration.none),
       ),
       textSelectionTheme: TextSelectionThemeData(cursorColor: gold, selectionColor: gold.withValues(alpha: .28), selectionHandleColor: gold),
       textButtonTheme: TextButtonThemeData(
@@ -1575,7 +1575,7 @@ class _BookingPageState extends State<BookingPage> {
                     const SizedBox(height: 7),
                     ShaderMask(
                       shaderCallback: (bounds) => const LinearGradient(colors: [Color(0xFFFFF0B8), Color(0xFFD6B34A), Color(0xFF9B762A)]).createShader(bounds),
-                      child: Text(widget.professionalMode ? 'Mi agenda' : 'Mis citas', style: const TextStyle(color: Colors.white, fontSize: 34, height: 1, fontWeight: FontWeight.w900, letterSpacing: -.9)),
+                      child: Text(widget.professionalMode ? 'Mi agenda' : 'Mis citas', style: const TextStyle(color: Colors.white, fontSize: 34, height: 1, fontWeight: FontWeight.w900, letterSpacing: -.9, decoration: TextDecoration.none)),
                     ),
                     const SizedBox(height: 7),
                     Text(widget.professionalMode ? 'Cada detalle de tu jornada, en un solo lugar.' : 'Tus próximos momentos de estilo, siempre a mano.', style: const TextStyle(color: muted, fontSize: 11, height: 1.4)),
@@ -1604,7 +1604,7 @@ class _BookingPageState extends State<BookingPage> {
                     Row(children: [
                       const Icon(Icons.calendar_today_rounded, color: gold, size: 15),
                       const SizedBox(width: 8),
-                      Expanded(child: Text(selectedDay == null ? 'CALENDARIO DE CITAS' : monthLabel(selectedDay!), style: const TextStyle(color: gold, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.35))),
+                      Expanded(child: Text(selectedDay == null ? 'CALENDARIO DE CITAS' : monthLabel(selectedDay!), style: const TextStyle(color: gold, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.35, decoration: TextDecoration.none))),
                       TextButton(
                         onPressed: () async {
                           final picked = await showDatePicker(
