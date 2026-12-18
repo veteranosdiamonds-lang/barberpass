@@ -9,12 +9,13 @@ void main() {
     await tester.pumpWidget(const BarberPass(enableAuthentication: false));
 
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
-    expect(app.theme?.brightness, Brightness.light);
-    expect(app.theme?.scaffoldBackgroundColor, const Color(0xFFF6F0E6));
+    expect(app.theme?.brightness, Brightness.dark);
+    expect(app.theme?.scaffoldBackgroundColor, const Color(0xFF090A0C));
 
     expect(find.text('STYLO'), findsOneWidget);
-    expect(find.text('TU PRÓXIMO CORTE\nCOMIENZA AQUÍ.'), findsOneWidget);
+    expect(find.text('Encuentra tu\npróximo corte.'), findsOneWidget);
     expect(find.text('Explorar'), findsOneWidget);
     expect(find.text('Reservas'), findsOneWidget);
+    expect(find.text('Perfil'), findsOneWidget);
   });
 }
