@@ -53,3 +53,31 @@ function requestPaint(){if(!ticking){ticking=true;requestAnimationFrame(paintScr
 window.addEventListener("scroll",requestPaint,{passive:true});
 window.addEventListener("resize",requestPaint,{passive:true});
 paintScroll();
+
+/* One absolute UTC deadline keeps every visitor synchronized worldwide. */
+const launchDeadline=Date.parse("2026-12-25T19:29:42Z");
+const countdownParts={
+  days:document.getElementById("countDays"),
+  hours:document.getElementById("countHours"),
+  minutes:document.getElementById("countMinutes"),
+  seconds:document.getElementById("countSeconds")
+};
+const countdownCaption=document.getElementById("countdownCaption");
+function updateLaunchCountdown(){
+  const remaining=Math.max(0,launchDeadline-Date.now());
+  const totalSeconds=Math.floor(remaining/1000);
+  const values={
+    days:Math.floor(totalSeconds/86400),
+    hours:Math.floor((totalSeconds%86400)/3600),
+    minutes:Math.floor((totalSeconds%3600)/60),
+    seconds:totalSeconds%60
+  };
+  Object.entries(countdownParts).forEach(([unit,element])=>{
+    if(element)element.textContent=String(values[unit]).padStart(2,"0");
+  });
+  if(remaining===0&&countdownCaption)countdownCaption.textContent="STYLO HA LLEGADO · BIENVENIDO";
+}
+if(countdownParts.days){
+  updateLaunchCountdown();
+  window.setInterval(updateLaunchCountdown,1000);
+}
