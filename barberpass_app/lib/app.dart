@@ -1562,8 +1562,7 @@ class _CreateShopPageState extends State<CreateShopPage> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Container(width: 46, height: 46, decoration: BoxDecoration(color: gold.withValues(alpha: .17), borderRadius: BorderRadius.circular(16)), child: const Icon(Icons.storefront_rounded, color: Color(0xFFFFC995), size: 24)),
           const SizedBox(height: 15),
-          const Text('TU MARCA MERECE
-SER DESCUBIERTA', style: TextStyle(color: Colors.white, fontSize: 24, height: 1.08, fontWeight: FontWeight.w900, letterSpacing: -.4)),
+          const Text('TU MARCA MERECE\nSER DESCUBIERTA', style: TextStyle(color: Colors.white, fontSize: 24, height: 1.08, fontWeight: FontWeight.w900, letterSpacing: -.4)),
           const SizedBox(height: 8),
           const Text('Crea una presencia que refleje la calidad de tu trabajo y ayude a nuevos clientes a encontrarte.', style: TextStyle(color: Color(0xFFE5DAD1), fontSize: 12, height: 1.5)),
           const SizedBox(height: 14),
