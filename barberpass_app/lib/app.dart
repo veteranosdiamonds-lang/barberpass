@@ -1,0 +1,535 @@
+import 'dart:async';
+import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+const ink = Color(0xFF171512), cream = Color(0xFFF5F0E8), paper = Color(0xFFFFFCF7), gold = Color(0xFFC69A58), muted = Color(0xFF81796E);
+
+Future<void> launchBarberPass() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  const url = String.fromEnvironment('SUPABASE_URL', defaultValue: 'https://wfffkfnrlvxlwhbfvwrr.supabase.co');
+  const key = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY', defaultValue: 'sb_publishable_6h_fXHAJBk5FiB03x5470w_QpehiZl7');
+  await Supabase.initialize(url: url, publishableKey: key);
+  runApp(const BarberPass());
+}
+
+class BarberPass extends StatelessWidget {
+  final bool enableAuthentication;
+  const BarberPass({super.key, this.enableAuthentication = true});
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'BARBERPASS', debugShowCheckedModeBanner: false,
+    theme: ThemeData(
+      useMaterial3: true, scaffoldBackgroundColor: cream,
+      colorScheme: ColorScheme.fromSeed(seedColor: gold, brightness: Brightness.light, surface: paper),
+      appBarTheme: const AppBarTheme(backgroundColor: cream, foregroundColor: ink, elevation: 0),
+      navigationBarTheme: NavigationBarThemeData(backgroundColor: paper, indicatorColor: gold.withValues(alpha: .18)),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true, fillColor: paper,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide.none),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide(color: gold.withValues(alpha: .18))),
+      ),
+    ),
+    home: enableAuthentication ? const AuthGate() : const MainShell(),
+  );
+}
+
+class AuthGate extends StatefulWidget {
+  const AuthGate({super.key});
+  @override
+  State<AuthGate> createState() => _AuthGateState();
+}
+class _AuthGateState extends State<AuthGate> {
+  late final StreamSubscription<AuthState> sub;
+  bool signedIn = Supabase.instance.client.auth.currentSession != null;
+  @override
+  void initState() {
+    super.initState();
+    sub = Supabase.instance.client.auth.onAuthStateChange.listen((e) {
+      if (mounted) setState(() => signedIn = e.session != null);
+    });
+  }
+  @override
+  void dispose() { sub.cancel(); super.dispose(); }
+  @override
+  Widget build(BuildContext context) => signedIn ? const MainShell() : const AuthScreen();
+}
+
+class AuthScreen extends StatefulWidget {
+  const AuthScreen({super.key});
+  @override
+  State<AuthScreen> createState() => _AuthScreenState();
+}
+class _AuthScreenState extends State<AuthScreen> {
+  final form = GlobalKey<FormState>();
+  final name = TextEditingController(), phone = TextEditingController(), email = TextEditingController(), password = TextEditingController();
+  bool registering = false, loading = false, obscure = true;
+  String? message;
+  @override
+  void dispose() { name.dispose(); phone.dispose(); email.dispose(); password.dispose(); super.dispose(); }
+  Future<void> submit() async {
+    if (!form.currentState!.validate()) return;
+    setState(() { loading = true; message = null; });
+    try {
+      final auth = Supabase.instance.client.auth;
+      if (registering) {
+        final result = await auth.signUp(email: email.text.trim(), password: password.text, data: {'full_name': name.text.trim(), 'phone': phone.text.trim()});
+        if (result.session == null) {
+          setState(() => message = 'Cuenta creada. Confirma tu correo y luego inicia sesión.');
+        } else if (result.user != null) {
+          await profileUpsert(result.user!.id, name.text.trim(), phone.text.trim());
+        }
+      } else {
+        final result = await auth.signInWithPassword(email: email.text.trim(), password: password.text);
+        if (result.user != null) {
+          await profileUpsert(result.user!.id, '', '');
+        }
+      }
+    } on AuthException catch (e) { if (mounted) setState(() => message = e.message); }
+    on PostgrestException catch (e) { if (mounted) setState(() => message = e.message); }
+    catch (_) { if (mounted) setState(() => message = 'No pudimos completar la operación. Inténtalo de nuevo.'); }
+    finally { if (mounted) setState(() => loading = false); }
+  }
+  Future<void> profileUpsert(String id, String fullName, String phoneNumber) async {
+    await Supabase.instance.client.from('profiles').upsert({
+      'id': id,
+      if (fullName.isNotEmpty) 'full_name': fullName,
+      if (phoneNumber.isNotEmpty) 'phone': phoneNumber,
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    });
+  }
+  @override
+  Widget build(BuildContext context) => Scaffold(body: SafeArea(child: Center(child: SingleChildScrollView(
+    padding: const EdgeInsets.all(24),
+    child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 460), child: Form(key: form, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Container(width: 66, height: 66, decoration: BoxDecoration(color: ink, borderRadius: BorderRadius.circular(20)), child: const Icon(Icons.content_cut, color: gold, size: 34)),
+      const SizedBox(height: 20),
+      const Text('BARBERPASS', style: TextStyle(color: ink, fontSize: 27, fontWeight: FontWeight.w900, letterSpacing: 2)),
+      const Text('Tu estilo. Tu barbería. Tu momento.', style: TextStyle(color: muted)),
+      const SizedBox(height: 30),
+      Text(registering ? 'Crea tu cuenta' : 'Bienvenido de nuevo', style: const TextStyle(color: ink, fontSize: 23, fontWeight: FontWeight.w900)),
+      const SizedBox(height: 18),
+      if (registering) ...[
+        TextFormField(controller: name, decoration: const InputDecoration(labelText: 'Nombre completo'), validator: (v) => v == null || v.trim().length < 2 ? 'Escribe tu nombre' : null),
+        const SizedBox(height: 12),
+        TextFormField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Teléfono (opcional)')),
+        const SizedBox(height: 12),
+      ],
+      TextFormField(controller: email, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'Correo electrónico'), validator: (v) => v == null || !v.contains('@') ? 'Escribe un correo válido' : null),
+      const SizedBox(height: 12),
+      TextFormField(controller: password, obscureText: obscure, decoration: InputDecoration(labelText: 'Contraseña', suffixIcon: IconButton(onPressed: () => setState(() => obscure = !obscure), icon: Icon(obscure ? Icons.visibility : Icons.visibility_off))), validator: (v) => v == null || v.length < 8 ? 'Usa al menos 8 caracteres' : null),
+      if (message != null) Padding(padding: const EdgeInsets.only(top: 14), child: Text(message!, style: const TextStyle(color: Colors.redAccent))),
+      const SizedBox(height: 20),
+      FilledButton(onPressed: loading ? null : submit, style: FilledButton.styleFrom(backgroundColor: ink, foregroundColor: gold, padding: const EdgeInsets.symmetric(vertical: 16)), child: Text(loading ? 'UN MOMENTO...' : registering ? 'CREAR CUENTA' : 'INICIAR SESIÓN')),
+      TextButton(onPressed: loading ? null : () => setState(() { registering = !registering; message = null; }), child: Text(registering ? 'Ya tengo cuenta · Iniciar sesión' : '¿Eres nuevo? · Crear cuenta', style: const TextStyle(color: ink))),
+    ]))),
+  ))));
+
+class MainShell extends StatefulWidget {
+  const MainShell({super.key});
+  @override
+  State<MainShell> createState() => _MainShellState();
+}
+class _MainShellState extends State<MainShell> {
+  int selected = 0;
+  @override
+  Widget build(BuildContext context) {
+    final pages = [HomePage(onExplore: () => setState(() => selected = 1)), const ExplorePage(), const BookingPage(), const ProfilePage()];
+    return Scaffold(
+      body: IndexedStack(index: selected, children: pages),
+      bottomNavigationBar: NavigationBar(selectedIndex: selected, onDestinationSelected: (v) => setState(() => selected = v), destinations: const [
+        NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Inicio'),
+        NavigationDestination(icon: Icon(Icons.search), label: 'Explorar'),
+        NavigationDestination(icon: Icon(Icons.calendar_month_outlined), label: 'Reservas'),
+        NavigationDestination(icon: Icon(Icons.person_outline), label: 'Perfil'),
+      ]),
+    );
+  }
+}
+
+class HomePage extends StatelessWidget {
+  final VoidCallback onExplore;
+  const HomePage({super.key, required this.onExplore});
+  @override
+  Widget build(BuildContext context) => SafeArea(child: ListView(padding: const EdgeInsets.all(20), children: [
+    const Text('BARBERPASS', style: TextStyle(color: ink, fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+    const SizedBox(height: 15),
+    ClipRRect(borderRadius: BorderRadius.circular(24), child: Stack(children: [
+      SizedBox(height: 270, width: double.infinity, child: Image.network('https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=1200&q=85', fit: BoxFit.cover, errorBuilder: (_, _, _) => Container(color: ink, child: const Icon(Icons.content_cut, color: gold, size: 65)))),
+      Container(height: 270, decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Colors.black.withValues(alpha: .85)]))),
+      Positioned(left: 20, right: 20, bottom: 20, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('TU PRÓXIMO CORTE\\nCOMIENZA AQUÍ.', style: TextStyle(color: Colors.white, fontSize: 28, height: 1.1, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 10),
+        FilledButton(onPressed: onExplore, style: FilledButton.styleFrom(backgroundColor: gold, foregroundColor: ink), child: const Text('EXPLORAR BARBERÍAS')),
+      ])),
+    ])),
+    const SizedBox(height: 24),
+    const Text('Una experiencia a tu medida', style: TextStyle(color: ink, fontSize: 20, fontWeight: FontWeight.w900)),
+    const SizedBox(height: 10),
+    const Row(children: [
+      CategoryTile(icon: Icons.content_cut, label: 'Cortes'), SizedBox(width: 10),
+      CategoryTile(icon: Icons.face_retouching_natural, label: 'Barba'), SizedBox(width: 10),
+      CategoryTile(icon: Icons.spa_outlined, label: 'Cuidado'),
+    ]),
+    const SizedBox(height: 20),
+    OutlinedButton(onPressed: onExplore, child: const Text('VER BARBERÍAS')),
+  ]));
+}
+
+class CategoryTile extends StatelessWidget {
+  final IconData icon; final String label;
+  const CategoryTile({super.key, required this.icon, required this.label});
+  @override
+  Widget build(BuildContext context) => Expanded(child: Container(padding: const EdgeInsets.symmetric(vertical: 16), decoration: BoxDecoration(color: paper, borderRadius: BorderRadius.circular(16), border: Border.all(color: gold.withValues(alpha: .2))), child: Column(children: [Icon(icon, color: gold, size: 26), const SizedBox(height: 7), Text(label, style: const TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w700))])));
+}
+
+class ExplorePage extends StatefulWidget {
+  const ExplorePage({super.key});
+  @override
+  State<ExplorePage> createState() => _ExplorePageState();
+}
+class _ExplorePageState extends State<ExplorePage> {
+  final search = TextEditingController(); String query = '';
+  late Future<List<Map<String, dynamic>>> shops;
+  @override
+  void initState() { super.initState(); shops = load(); }
+  Future<List<Map<String, dynamic>>> load() async {
+    final rows = await Supabase.instance.client.from('barbershops').select().eq('is_active', true).order('name');
+    return List<Map<String, dynamic>>.from(rows);
+  }
+  Future<void> refresh() async { setState(() => shops = load()); await shops; }
+  @override
+  void dispose() { search.dispose(); super.dispose(); }
+  @override
+  Widget build(BuildContext context) => SafeArea(child: RefreshIndicator(onRefresh: refresh, child: ListView(padding: const EdgeInsets.all(20), children: [
+    const Text('Descubre tu barbería', style: TextStyle(color: ink, fontSize: 27, fontWeight: FontWeight.w900)),
+    const SizedBox(height: 6), const Text('Negocios registrados en BarberPass.', style: TextStyle(color: muted)),
+    const SizedBox(height: 16),
+    TextField(controller: search, onChanged: (v) => setState(() => query = v.toLowerCase().trim()), decoration: const InputDecoration(prefixIcon: Icon(Icons.search, color: gold), hintText: 'Buscar por nombre o ciudad...')),
+    const SizedBox(height: 15),
+    FutureBuilder<List<Map<String, dynamic>>>(future: shops, builder: (context, snap) {
+      if (snap.connectionState == ConnectionState.waiting) return const Center(child: Padding(padding: EdgeInsets.all(35), child: CircularProgressIndicator(color: gold)));
+      if (snap.hasError) return const EmptyPanel(title: 'No pudimos cargar los negocios', detail: 'Desliza hacia abajo para volver a intentarlo.');
+      final list = (snap.data ?? []).where((s) => (s['name'] ?? '').toString().toLowerCase().contains(query) || (s['city'] ?? '').toString().toLowerCase().contains(query)).toList();
+      if (list.isEmpty) return EmptyPanel(title: query.isEmpty ? 'Aún no hay barberías registradas' : 'No hay resultados', detail: query.isEmpty ? 'Puedes ser uno de los primeros negocios en aparecer.' : 'Prueba otra búsqueda.', action: query.isEmpty ? 'REGISTRAR MI BARBERÍA' : 'LIMPIAR', onAction: query.isEmpty ? () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CreateShopPage())).then((_) => refresh()) : () => setState(() { query = ''; search.clear(); }));
+      return Column(children: list.map((s) => ShopCard(shop: s, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ShopDetailsPage(shop: s)))).toList());
+    }),
+  ])));
+}
+
+class ShopCard extends StatelessWidget {
+  final Map<String, dynamic> shop; final VoidCallback onTap;
+  const ShopCard({super.key, required this.shop, required this.onTap});
+  @override
+  Widget build(BuildContext context) {
+    final img = (shop['image_url'] ?? '').toString();
+    final location = [shop['city'], shop['address']].where((v) => v != null && v.toString().isNotEmpty).join(' · ');
+    return Card(color: paper, elevation: 0, margin: const EdgeInsets.only(bottom: 12), clipBehavior: Clip.antiAlias, child: InkWell(onTap: onTap, child: Row(children: [
+      SizedBox(width: 105, height: 110, child: img.isEmpty ? Container(color: ink, child: const Icon(Icons.content_cut, color: gold)) : Image.network(img, fit: BoxFit.cover, errorBuilder: (_, _, _) => Container(color: ink, child: const Icon(Icons.content_cut, color: gold)))),
+      Expanded(child: Padding(padding: const EdgeInsets.all(13), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(shop['name']?.toString() ?? 'Barbería', style: const TextStyle(color: ink, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 5), Text(location.isEmpty ? 'Venezuela' : location, style: const TextStyle(color: muted, fontSize: 11)),
+        const SizedBox(height: 8), const Text('Ver servicios y reservar', style: TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w700)),
+      ]))),
+      const Icon(Icons.chevron_right, color: muted), const SizedBox(width: 8),
+    ])));
+  }
+}
+
+class ShopDetailsPage extends StatefulWidget {
+  final Map<String, dynamic> shop;
+  const ShopDetailsPage({super.key, required this.shop});
+  @override
+  State<ShopDetailsPage> createState() => _ShopDetailsPageState();
+}
+class _ShopDetailsPageState extends State<ShopDetailsPage> {
+  late Future<List<dynamic>> data;
+  @override
+  void initState() { super.initState(); data = load(); }
+  Future<List<dynamic>> load() async {
+    final c = Supabase.instance.client, id = widget.shop['id'].toString();
+    return Future.wait([
+      c.from('barbers').select().eq('shop_id', id).eq('is_active', true).order('display_name'),
+      c.from('barber_services').select().eq('shop_id', id).eq('is_active', true).order('name'),
+    ]);
+  }
+  @override
+  Widget build(BuildContext context) {
+    final img = (widget.shop['image_url'] ?? '').toString();
+    return Scaffold(appBar: AppBar(title: const Text('Barbería')), body: FutureBuilder<List<dynamic>>(future: data, builder: (context, snap) {
+      if (snap.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: gold));
+      if (snap.hasError) return const Center(child: Text('No pudimos cargar los servicios.'));
+      final barbers = List<Map<String, dynamic>>.from(snap.data![0]);
+      final services = List<Map<String, dynamic>>.from(snap.data![1]);
+      return ListView(padding: const EdgeInsets.all(20), children: [
+        ClipRRect(borderRadius: BorderRadius.circular(20), child: SizedBox(height: 175, child: img.isEmpty ? Container(color: ink, child: const Icon(Icons.content_cut, color: gold, size: 60)) : Image.network(img, fit: BoxFit.cover, errorBuilder: (_, _, _) => Container(color: ink, child: const Icon(Icons.content_cut, color: gold, size: 60))))),
+        const SizedBox(height: 15), Text(widget.shop['name']?.toString() ?? 'Barbería', style: const TextStyle(color: ink, fontSize: 24, fontWeight: FontWeight.w900)),
+        Text([widget.shop['address'], widget.shop['city'], widget.shop['country']].where((v) => v != null && v.toString().isNotEmpty).join(' · '), style: const TextStyle(color: muted)),
+        if ((widget.shop['description'] ?? '').toString().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(widget.shop['description'].toString())),
+        const SizedBox(height: 22), const Text('Servicios disponibles', style: TextStyle(color: ink, fontSize: 20, fontWeight: FontWeight.w900)),
+        if (services.isEmpty) const EmptyPanel(title: 'Todavía no hay servicios', detail: 'Esta barbería aún no ha publicado sus servicios.'),
+        for (final service in services) ServiceCard(service: service, onBook: barbers.isEmpty ? () => showMessage(context, 'Esta barbería aún no tiene barberos registrados.') : () => Navigator.push(context, MaterialPageRoute(builder: (_) => CreateBookingPage(shop: widget.shop, service: service, barbers: barbers)))),
+      ]);
+    }));
+  }
+}
+
+class ServiceCard extends StatelessWidget {
+  final Map<String, dynamic> service; final VoidCallback onBook;
+  const ServiceCard({super.key, required this.service, required this.onBook});
+  @override
+  Widget build(BuildContext context) {
+    final price = (service['price'] as num?)?.toStringAsFixed(2) ?? '0.00';
+    final currency = service['currency']?.toString() ?? 'USD';
+    final duration = service['duration_minutes']?.toString() ?? '30';
+    return Container(margin: const EdgeInsets.only(top: 10), padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: paper, borderRadius: BorderRadius.circular(16)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(service['name']?.toString() ?? 'Servicio', style: const TextStyle(color: ink, fontWeight: FontWeight.w900, fontSize: 15)),
+      if ((service['description'] ?? '').toString().isNotEmpty) Text(service['description'].toString(), style: const TextStyle(color: muted, fontSize: 12)),
+      const SizedBox(height: 9), Row(children: [
+        Text('$currency $price', style: const TextStyle(color: ink, fontWeight: FontWeight.w900)),
+        const SizedBox(width: 9), Text('$duration min', style: const TextStyle(color: muted, fontSize: 12)),
+        const Spacer(), FilledButton(onPressed: onBook, style: FilledButton.styleFrom(backgroundColor: ink, foregroundColor: gold), child: const Text('RESERVAR')),
+      ]),
+    ]));
+  }
+}
+
+class CreateBookingPage extends StatefulWidget {
+  final Map<String, dynamic> shop, service; final List<Map<String, dynamic>> barbers;
+  const CreateBookingPage({super.key, required this.shop, required this.service, required this.barbers});
+  @override
+  State<CreateBookingPage> createState() => _CreateBookingPageState();
+}
+class _CreateBookingPageState extends State<CreateBookingPage> {
+  String? barberId; DateTime? date; TimeOfDay? time; bool loading = false;
+  Future<void> reserve() async {
+    if (barberId == null || date == null || time == null) { showMessage(context, 'Selecciona barbero, fecha y hora.'); return; }
+    final local = DateTime(date!.year, date!.month, date!.day, time!.hour, time!.minute);
+    if (!local.isAfter(DateTime.now())) { showMessage(context, 'Elige una fecha y hora futuras.'); return; }
+    setState(() => loading = true);
+    try {
+      final user = Supabase.instance.client.auth.currentUser!;
+      final start = local.toUtc(), mins = (widget.service['duration_minutes'] as num?)?.toInt() ?? 30;
+      await Supabase.instance.client.from('bookings').insert({
+        'customer_id': user.id, 'shop_id': widget.shop['id'], 'barber_id': barberId,
+        'service_id': widget.service['id'], 'starts_at': start.toIso8601String(),
+        'ends_at': start.add(Duration(minutes: mins)).toIso8601String(),
+        'status': 'pending', 'price_at_booking': widget.service['price'], 'currency': widget.service['currency'] ?? 'USD',
+      });
+      if (!mounted) return;
+      showMessage(context, 'Solicitud enviada. Tu cita está pendiente de confirmación.');
+      Navigator.pop(context);
+    } on PostgrestException catch (e) {
+      if (mounted) showMessage(context, e.code == '23P01' ? 'Ese horario ya está ocupado. Elige otro.' : 'No se pudo crear la reserva.');
+    } catch (_) { if (mounted) showMessage(context, 'No pudimos completar la reserva.'); }
+    finally { if (mounted) setState(() => loading = false); }
+  }
+  @override
+  Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text('Confirmar reserva')), body: ListView(padding: const EdgeInsets.all(20), children: [
+    Text(widget.shop['name']?.toString() ?? 'Barbería', style: const TextStyle(color: ink, fontSize: 22, fontWeight: FontWeight.w900)),
+    const SizedBox(height: 5), Text(widget.service['name']?.toString() ?? 'Servicio', style: const TextStyle(color: muted)),
+    const SizedBox(height: 20),
+    DropdownButtonFormField<String>(value: barberId, decoration: const InputDecoration(labelText: 'Selecciona tu barbero'), items: widget.barbers.map((b) => DropdownMenuItem(value: b['id'].toString(), child: Text(b['display_name']?.toString() ?? 'Barbero'))).toList(), onChanged: (v) => setState(() => barberId = v)),
+    const SizedBox(height: 14),
+    OutlinedButton.icon(onPressed: () async {
+      final v = await showDatePicker(context: context, initialDate: DateTime.now().add(const Duration(days: 1)), firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 90)));
+      if (v != null) setState(() => date = v);
+    }, icon: const Icon(Icons.calendar_month), label: Text(date == null ? 'Elegir fecha' : date!.day.toString().padLeft(2, '0') + '/' + date!.month.toString().padLeft(2, '0') + '/' + date!.year.toString())),
+    const SizedBox(height: 10),
+    OutlinedButton.icon(onPressed: () async {
+      final v = await showTimePicker(context: context, initialTime: const TimeOfDay(hour: 10, minute: 0));
+      if (v != null) setState(() => time = v);
+    }, icon: const Icon(Icons.schedule), label: Text(time == null ? 'Elegir hora' : time!.format(context))),
+    const SizedBox(height: 22),
+    FilledButton(onPressed: loading ? null : reserve, style: FilledButton.styleFrom(backgroundColor: ink, foregroundColor: gold), child: Text(loading ? 'ENVIANDO...' : 'SOLICITAR RESERVA')),
+    const SizedBox(height: 8), const Text('La barbería debe confirmar la cita.', textAlign: TextAlign.center, style: TextStyle(color: muted, fontSize: 11)),
+  ]));
+}
+
+class BookingPage extends StatefulWidget {
+  const BookingPage({super.key});
+  @override
+  State<BookingPage> createState() => _BookingPageState();
+}
+class _BookingPageState extends State<BookingPage> {
+  late Future<List<Map<String, dynamic>>> bookings;
+  @override
+  void initState() { super.initState(); bookings = load(); }
+  Future<List<Map<String, dynamic>>> load() async {
+    final rows = await Supabase.instance.client.from('bookings').select('*, barbershops(name), barber_services(name), barbers(display_name)').order('starts_at', ascending: false);
+    return List<Map<String, dynamic>>.from(rows);
+  }
+  Future<void> refresh() async { setState(() => bookings = load()); await bookings; }
+  @override
+  Widget build(BuildContext context) => SafeArea(child: RefreshIndicator(onRefresh: refresh, child: ListView(padding: const EdgeInsets.all(20), children: [
+    const Text('Mis reservas', style: TextStyle(color: ink, fontSize: 27, fontWeight: FontWeight.w900)),
+    const SizedBox(height: 6), const Text('Tus citas y solicitudes.', style: TextStyle(color: muted)),
+    const SizedBox(height: 18),
+    FutureBuilder<List<Map<String, dynamic>>>(future: bookings, builder: (context, snap) {
+      if (snap.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: gold));
+      if (snap.hasError) return const EmptyPanel(title: 'No pudimos cargar las reservas', detail: 'Desliza hacia abajo para volver a intentarlo.');
+      final rows = snap.data ?? [];
+      if (rows.isEmpty) return const EmptyPanel(title: 'Todavía no tienes citas', detail: 'Cuando reserves un servicio, aparecerá aquí.');
+      return Column(children: rows.map((b) {
+        final shop = b['barbershops'] as Map<String, dynamic>?, service = b['barber_services'] as Map<String, dynamic>?, barber = b['barbers'] as Map<String, dynamic>?;
+        final date = DateTime.tryParse(b['starts_at']?.toString() ?? '')?.toLocal();
+        final status = b['status'] == 'confirmed' ? 'Confirmada' : b['status'] == 'cancelled' ? 'Cancelada' : b['status'] == 'completed' ? 'Completada' : 'Pendiente';
+        final when = date == null ? 'Fecha pendiente' : date.day.toString().padLeft(2, '0') + '/' + date.month.toString().padLeft(2, '0') + '/' + date.year.toString() + ' · ' + TimeOfDay.fromDateTime(date).format(context);
+        return Container(margin: const EdgeInsets.only(bottom: 12), padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: paper, borderRadius: BorderRadius.circular(16)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(shop?['name']?.toString() ?? 'Barbería', style: const TextStyle(color: ink, fontWeight: FontWeight.w900)),
+          Text(service?['name']?.toString() ?? 'Servicio', style: const TextStyle(color: muted)),
+          Text('Barbero: ' + (barber?['display_name']?.toString() ?? 'Por asignar'), style: const TextStyle(color: muted, fontSize: 12)),
+          const SizedBox(height: 9), Row(children: [const Icon(Icons.calendar_month, color: gold, size: 16), const SizedBox(width: 5), Text(when, style: const TextStyle(color: ink, fontSize: 12)), const Spacer(), Text(status, style: const TextStyle(color: ink, fontWeight: FontWeight.w900, fontSize: 11))]),
+        ]));
+      }).toList());
+    }),
+  ])));
+}
+
+class ProfilePage extends StatefulWidget {
+  const ProfilePage({super.key});
+  @override
+  State<ProfilePage> createState() => _ProfilePageState();
+}
+class _ProfilePageState extends State<ProfilePage> {
+  final name = TextEditingController(), phone = TextEditingController(); bool loading = true, saving = false;
+  @override
+  void initState() { super.initState(); loadProfile(); }
+  Future<void> loadProfile() async {
+    try {
+      final user = Supabase.instance.client.auth.currentUser!;
+      final p = await Supabase.instance.client.from('profiles').select().eq('id', user.id).maybeSingle();
+      name.text = (p?['full_name'] ?? user.userMetadata?['full_name'] ?? '').toString();
+      phone.text = (p?['phone'] ?? user.userMetadata?['phone'] ?? '').toString();
+    } catch (_) {}
+    if (mounted) setState(() => loading = false);
+  }
+  Future<void> save() async {
+    setState(() => saving = true);
+    try {
+      final user = Supabase.instance.client.auth.currentUser!;
+      await Supabase.instance.client.from('profiles').upsert({'id': user.id, 'full_name': name.text.trim(), 'phone': phone.text.trim(), 'updated_at': DateTime.now().toUtc().toIso8601String()});
+      if (mounted) showMessage(context, 'Perfil actualizado.');
+    } catch (_) { if (mounted) showMessage(context, 'No pudimos guardar tu perfil.'); }
+    finally { if (mounted) setState(() => saving = false); }
+  }
+  @override
+  void dispose() { name.dispose(); phone.dispose(); super.dispose(); }
+  @override
+  Widget build(BuildContext context) => SafeArea(child: ListView(padding: const EdgeInsets.all(22), children: [
+    const Text('Mi perfil', style: TextStyle(color: ink, fontSize: 28, fontWeight: FontWeight.w900)),
+    const SizedBox(height: 18), const Center(child: CircleAvatar(radius: 42, backgroundColor: ink, child: Icon(Icons.person, color: gold, size: 42))),
+    const SizedBox(height: 9), Center(child: Text(Supabase.instance.client.auth.currentUser?.email ?? '', style: const TextStyle(color: muted))),
+    const SizedBox(height: 20),
+    if (loading) const Center(child: CircularProgressIndicator(color: gold)) else ...[
+      TextField(controller: name, decoration: const InputDecoration(labelText: 'Nombre completo')),
+      const SizedBox(height: 11), TextField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Teléfono')),
+      const SizedBox(height: 13), FilledButton(onPressed: saving ? null : save, style: FilledButton.styleFrom(backgroundColor: ink, foregroundColor: gold), child: Text(saving ? 'GUARDANDO...' : 'GUARDAR PERFIL')),
+    ],
+    const SizedBox(height: 22), const Text('Para profesionales', style: TextStyle(color: ink, fontSize: 18, fontWeight: FontWeight.w900)),
+    OutlinedButton.icon(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CreateShopPage())), icon: const Icon(Icons.storefront), label: const Text('REGISTRAR MI BARBERÍA')),
+    const SizedBox(height: 20), OutlinedButton.icon(onPressed: () async { await Supabase.instance.client.auth.signOut(); }, icon: const Icon(Icons.logout), label: const Text('CERRAR SESIÓN')),
+  ]));
+}
+
+class CreateShopPage extends StatefulWidget {
+  const CreateShopPage({super.key});
+  @override
+  State<CreateShopPage> createState() => _CreateShopPageState();
+}
+class _CreateShopPageState extends State<CreateShopPage> {
+  final form = GlobalKey<FormState>();
+  final name = TextEditingController(), description = TextEditingController(), address = TextEditingController(), city = TextEditingController(), phone = TextEditingController(), image = TextEditingController();
+  bool loading = false;
+  @override
+  void dispose() { name.dispose(); description.dispose(); address.dispose(); city.dispose(); phone.dispose(); image.dispose(); super.dispose(); }
+  Future<void> create() async {
+    if (!form.currentState!.validate()) return;
+    setState(() => loading = true);
+    try {
+      final user = Supabase.instance.client.auth.currentUser!;
+      final shop = await Supabase.instance.client.from('barbershops').insert({
+        'owner_id': user.id, 'name': name.text.trim(), 'description': description.text.trim(),
+        'address': address.text.trim(), 'city': city.text.trim(), 'country': 'Venezuela',
+        'phone': phone.text.trim(), 'image_url': image.text.trim().isEmpty ? null : image.text.trim(),
+      }).select().single();
+      final existing = await Supabase.instance.client.from('barbers').select('id').eq('user_id', user.id).maybeSingle();
+      if (existing == null) {
+        await Supabase.instance.client.from('barbers').insert({'user_id': user.id, 'shop_id': shop['id'], 'display_name': name.text.trim()});
+      } else {
+        await Supabase.instance.client.from('barbers').update({'shop_id': shop['id'], 'display_name': name.text.trim(), 'is_active': true}).eq('user_id', user.id);
+      }
+      if (!mounted) return;
+      showMessage(context, 'Barbería creada. Ahora agrega servicios.');
+      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => CreateServicePage(shop: shop)));
+    } on PostgrestException catch (e) { if (mounted) showMessage(context, 'No se pudo registrar: ' + e.message); }
+    catch (_) { if (mounted) showMessage(context, 'No se pudo registrar la barbería.'); }
+    finally { if (mounted) setState(() => loading = false); }
+  }
+  @override
+  Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text('Registrar barbería')), body: Form(key: form, child: ListView(padding: const EdgeInsets.all(20), children: [
+    const Text('Haz que te encuentren', style: TextStyle(color: ink, fontSize: 24, fontWeight: FontWeight.w900)),
+    const SizedBox(height: 7), const Text('Publica tu negocio para que los clientes puedan descubrirlo.', style: TextStyle(color: muted)),
+    const SizedBox(height: 17),
+    TextFormField(controller: name, decoration: const InputDecoration(labelText: 'Nombre de la barbería'), validator: (v) => v == null || v.trim().length < 2 ? 'Escribe el nombre' : null),
+    const SizedBox(height: 10), TextFormField(controller: description, maxLines: 3, decoration: const InputDecoration(labelText: 'Descripción')),
+    const SizedBox(height: 10), TextFormField(controller: address, decoration: const InputDecoration(labelText: 'Dirección')),
+    const SizedBox(height: 10), TextFormField(controller: city, decoration: const InputDecoration(labelText: 'Ciudad'), validator: (v) => v == null || v.trim().isEmpty ? 'Escribe la ciudad' : null),
+    const SizedBox(height: 10), TextFormField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Teléfono')),
+    const SizedBox(height: 10), TextFormField(controller: image, keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'URL de foto (opcional)')),
+    const SizedBox(height: 18), FilledButton(onPressed: loading ? null : create, style: FilledButton.styleFrom(backgroundColor: ink, foregroundColor: gold), child: Text(loading ? 'REGISTRANDO...' : 'CREAR BARBERÍA')),
+  ])));
+}
+
+class CreateServicePage extends StatefulWidget {
+  final Map<String, dynamic> shop;
+  const CreateServicePage({super.key, required this.shop});
+  @override
+  State<CreateServicePage> createState() => _CreateServicePageState();
+}
+class _CreateServicePageState extends State<CreateServicePage> {
+  final name = TextEditingController(), description = TextEditingController(), price = TextEditingController(), duration = TextEditingController(text: '30');
+  String currency = 'USD'; bool loading = false;
+  @override
+  void dispose() { name.dispose(); description.dispose(); price.dispose(); duration.dispose(); super.dispose(); }
+  Future<void> save() async {
+    final amount = double.tryParse(price.text.replaceAll(',', '.')), minutes = int.tryParse(duration.text);
+    if (name.text.trim().length < 2 || amount == null || amount < 0 || minutes == null || minutes < 5 || minutes > 480) { showMessage(context, 'Revisa nombre, precio y duración (5 a 480 minutos).'); return; }
+    setState(() => loading = true);
+    try {
+      final user = Supabase.instance.client.auth.currentUser!;
+      final barber = await Supabase.instance.client.from('barbers').select('id').eq('user_id', user.id).single();
+      await Supabase.instance.client.from('barber_services').insert({
+        'shop_id': widget.shop['id'], 'barber_id': barber['id'], 'name': name.text.trim(),
+        'description': description.text.trim(), 'price': amount, 'currency': currency, 'duration_minutes': minutes,
+      });
+      if (mounted) { name.clear(); description.clear(); price.clear(); duration.text = '30'; showMessage(context, 'Servicio agregado. Puedes agregar otro.'); }
+    } on PostgrestException catch (e) { if (mounted) showMessage(context, 'No se pudo guardar: ' + e.message); }
+    catch (_) { if (mounted) showMessage(context, 'No se pudo guardar el servicio.'); }
+    finally { if (mounted) setState(() => loading = false); }
+  }
+  @override
+  Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text('Agregar servicios')), body: ListView(padding: const EdgeInsets.all(20), children: [
+    Text(widget.shop['name']?.toString() ?? 'Tu barbería', style: const TextStyle(color: ink, fontSize: 22, fontWeight: FontWeight.w900)),
+    const SizedBox(height: 6), const Text('Publica los servicios que pueden reservar tus clientes.', style: TextStyle(color: muted)),
+    const SizedBox(height: 18), TextField(controller: name, decoration: const InputDecoration(labelText: 'Nombre del servicio')),
+    const SizedBox(height: 10), TextField(controller: description, maxLines: 2, decoration: const InputDecoration(labelText: 'Descripción')),
+    const SizedBox(height: 10), TextField(controller: price, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Precio')),
+    const SizedBox(height: 10), DropdownButtonFormField<String>(value: currency, decoration: const InputDecoration(labelText: 'Moneda'), items: const [DropdownMenuItem(value: 'USD', child: Text('USD · Dólares')), DropdownMenuItem(value: 'VES', child: Text('VES · Bolívares'))], onChanged: (v) => setState(() => currency = v ?? 'USD')),
+    const SizedBox(height: 10), TextField(controller: duration, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Duración en minutos')),
+    const SizedBox(height: 18), FilledButton(onPressed: loading ? null : save, style: FilledButton.styleFrom(backgroundColor: ink, foregroundColor: gold), child: Text(loading ? 'GUARDANDO...' : 'AGREGAR SERVICIO')),
+    const SizedBox(height: 8), OutlinedButton(onPressed: () => Navigator.popUntil(context, (r) => r.isFirst), child: const Text('TERMINAR')),
+  ]));
+}
+
+class EmptyPanel extends StatelessWidget {
+  final String title, detail; final String? action; final VoidCallback? onAction;
+  const EmptyPanel({super.key, required this.title, required this.detail, this.action, this.onAction});
+  @override
+  Widget build(BuildContext context) => Container(margin: const EdgeInsets.only(top: 12), padding: const EdgeInsets.all(22), decoration: BoxDecoration(color: paper, borderRadius: BorderRadius.circular(18), border: Border.all(color: gold.withValues(alpha: .18))), child: Column(children: [
+    const Icon(Icons.content_cut, color: gold, size: 34), const SizedBox(height: 10),
+    Text(title, textAlign: TextAlign.center, style: const TextStyle(color: ink, fontWeight: FontWeight.w900, fontSize: 16)),
+    const SizedBox(height: 6), Text(detail, textAlign: TextAlign.center, style: const TextStyle(color: muted, fontSize: 12)),
+    if (action != null && onAction != null) ...[const SizedBox(height: 12), FilledButton(onPressed: onAction, style: FilledButton.styleFrom(backgroundColor: ink, foregroundColor: gold), child: Text(action!))],
+  ]));
+}
+void showMessage(BuildContext context, String message) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
