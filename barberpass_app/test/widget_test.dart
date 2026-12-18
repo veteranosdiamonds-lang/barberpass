@@ -21,7 +21,7 @@ void main() {
 
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(app.theme?.brightness, Brightness.dark);
-    expect(app.theme?.scaffoldBackgroundColor, const Color(0xFF100F10));
+    expect(app.theme?.scaffoldBackgroundColor, const Color(0xFF14110E));
 
     expect(find.text('STYLO'), findsOneWidget);
     expect(find.text('Tu mejor versión\nempieza aquí.'), findsOneWidget);
