@@ -156,4 +156,10 @@ body{background:#100e0b;color:#c5ad83}
 .barber-copy .arrow-link{color:#2d261d;border-color:rgba(118,94,60,.38)}
 @media(max-width:800px){
   .intro-photo{margin-left:0}
+  .barber-section{position:relative}
+  .barber-section::after{
+    height:380px;
+    inset:0 0 auto;
+    background:linear-gradient(0deg,rgba(9,7,5,.42),transparent 70%);
+  }
 }
