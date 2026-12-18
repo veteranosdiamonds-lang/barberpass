@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 Future<void> main() async {
@@ -18,9 +18,11 @@ Future<void> main() async {
   runApp(const BarberPass());
 }
 
-const gold = Color(0xFFD6A85F);
-const dark = Color(0xFF101114);
-const panel = Color(0xFF202126);
+const ink = Color(0xFF171512);
+const cream = Color(0xFFF5F0E8);
+const paper = Color(0xFFFFFCF7);
+const gold = Color(0xFFC69A58);
+const muted = Color(0xFF81796E);
 
 class BarberPass extends StatelessWidget {
   const BarberPass({super.key});
@@ -31,13 +33,26 @@ class BarberPass extends StatelessWidget {
       title: 'BARBERPASS',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: dark,
+        useMaterial3: true,
+        scaffoldBackgroundColor: cream,
         colorScheme: ColorScheme.fromSeed(
           seedColor: gold,
-          brightness: Brightness.dark,
+          brightness: Brightness.light,
+          surface: paper,
         ),
-        useMaterial3: true,
+        fontFamily: 'Roboto',
+        appBarTheme: const AppBarTheme(
+          backgroundColor: cream,
+          foregroundColor: ink,
+          elevation: 0,
+        ),
+        navigationBarTheme: NavigationBarThemeData(
+          backgroundColor: paper,
+          indicatorColor: gold.withValues(alpha: .18),
+          labelTextStyle: WidgetStateProperty.all(
+            const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+          ),
+        ),
       ),
       home: const MainScreen(),
     );
@@ -53,37 +68,31 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int selected = 0;
-  String search = '';
 
-  final pages = const [
-    HomePage(),
-    ExplorePage(),
-    BookingPage(),
-    ProfilePage(),
-  ];
+  void goTo(int index) => setState(() => selected = index);
 
   @override
   Widget build(BuildContext context) {
+    final pages = [
+      HomePage(onExplore: () => goTo(1)),
+      const ExplorePage(),
+      const BookingPage(),
+      const ProfilePage(),
+    ];
+
     return Scaffold(
-      body: IndexedStack(
-        index: selected,
-        children: pages,
-      ),
+      body: IndexedStack(index: selected, children: pages),
       bottomNavigationBar: NavigationBar(
-        backgroundColor: panel,
-        indicatorColor: gold.withValues(alpha: 0.2),
         selectedIndex: selected,
-        onDestinationSelected: (value) {
-          setState(() => selected = value);
-        },
+        onDestinationSelected: goTo,
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home, color: gold),
+            selectedIcon: Icon(Icons.home_rounded),
             label: 'Inicio',
           ),
           NavigationDestination(
-            icon: Icon(Icons.search),
+            icon: Icon(Icons.search_rounded),
             label: 'Explorar',
           ),
           NavigationDestination(
@@ -91,7 +100,7 @@ class _MainScreenState extends State<MainScreen> {
             label: 'Reservas',
           ),
           NavigationDestination(
-            icon: Icon(Icons.person_outline),
+            icon: Icon(Icons.person_outline_rounded),
             label: 'Perfil',
           ),
         ],
@@ -101,104 +110,204 @@ class _MainScreenState extends State<MainScreen> {
 }
 
 class HomePage extends StatelessWidget {
-  const HomePage({super.key});
+  final VoidCallback onExplore;
+  const HomePage({super.key, required this.onExplore});
 
   @override
   Widget build(BuildContext context) {
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.all(22),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
         children: [
           Row(
             children: [
-              const Icon(Icons.content_cut, color: gold, size: 30),
-              const SizedBox(width: 10),
-              const Text(
-                'BARBERPASS',
-                style: TextStyle(
-                  fontSize: 23,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1.5,
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: ink,
+                  borderRadius: BorderRadius.circular(14),
                 ),
+                child: const Icon(Icons.content_cut, color: gold, size: 23),
+              ),
+              const SizedBox(width: 11),
+              const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'BARBERPASS',
+                    style: TextStyle(
+                      color: ink,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 1.5,
+                    ),
+                  ),
+                  Text(
+                    'EL ARTE DE VERTE BIEN',
+                    style: TextStyle(
+                      color: muted,
+                      fontSize: 9,
+                      letterSpacing: 1.4,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
               ),
               const Spacer(),
-              IconButton(
+              IconButton.filledTonal(
                 onPressed: () {},
-                icon: const Icon(Icons.notifications_none),
+                style: IconButton.styleFrom(
+                  backgroundColor: paper,
+                  foregroundColor: ink,
+                ),
+                icon: const Icon(Icons.notifications_none_rounded),
               ),
             ],
           ),
-          const SizedBox(height: 30),
-          const Text(
-            'TU PRÓXIMO CORTE\nCOMIENZA AQUÍ.',
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w900,
-              height: 1.25,
-            ),
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            'Descubre barberías y reserva tu próximo estilo.',
-            style: TextStyle(color: Colors.white60),
-          ),
           const SizedBox(height: 25),
-          Container(
-            padding: const EdgeInsets.all(22),
-            decoration: BoxDecoration(
-              color: panel,
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: gold.withValues(alpha: 0.4)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          ClipRRect(
+            borderRadius: BorderRadius.circular(26),
+            child: Stack(
               children: [
-                const Text(
-                  'TU ESTILO, TU MOMENTO',
-                  style: TextStyle(color: gold, letterSpacing: 1),
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'Encuentra al barbero perfecto.',
-                  style: TextStyle(
-                    fontSize: 21,
-                    fontWeight: FontWeight.bold,
+                SizedBox(
+                  height: 270,
+                  width: double.infinity,
+                  child: Image.network(
+                    'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=1200&q=85',
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Container(
+                      color: ink,
+                      child: const Center(
+                        child: Icon(Icons.content_cut, color: gold, size: 70),
+                      ),
+                    ),
                   ),
                 ),
-                const SizedBox(height: 18),
-                FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: gold,
-                    foregroundColor: Colors.black,
+                Container(
+                  height: 270,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withValues(alpha: .12),
+                        Colors.black.withValues(alpha: .82),
+                      ],
+                    ),
                   ),
-                  onPressed: () {},
-                  child: const Text('EXPLORAR BARBERÍAS'),
+                ),
+                Positioned(
+                  left: 22,
+                  right: 22,
+                  bottom: 22,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 11,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: gold,
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                        child: const Text(
+                          'TU ESTILO, TU MOMENTO',
+                          style: TextStyle(
+                            color: ink,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'TU PRÓXIMO CORTE\nCOMIENZA AQUÍ.',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 29,
+                          height: 1.08,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: .3,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Encuentra tu estilo. Reserva con los mejores.',
+                        style: TextStyle(color: Colors.white70, fontSize: 12),
+                      ),
+                      const SizedBox(height: 15),
+                      FilledButton(
+                        onPressed: onExplore,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: gold,
+                          foregroundColor: ink,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 19,
+                            vertical: 13,
+                          ),
+                        ),
+                        child: const Text(
+                          'EXPLORAR BARBERÍAS',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: .5,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 30),
-          const SectionTitle(title: 'Categorías'),
+          const SizedBox(height: 28),
+          const SectionHeading(
+            title: 'Encuentra tu experiencia',
+            subtitle: 'Todo lo que necesitas para verte impecable.',
+          ),
           const SizedBox(height: 15),
           const Row(
             children: [
-              CategoryItem(icon: Icons.content_cut, label: 'Cortes'),
-              CategoryItem(icon: Icons.face, label: 'Barba'),
-              CategoryItem(icon: Icons.spa, label: 'Cuidado'),
+              CategoryTile(icon: Icons.content_cut, label: 'Cortes'),
+              SizedBox(width: 10),
+              CategoryTile(icon: Icons.face_retouching_natural, label: 'Barba'),
+              SizedBox(width: 10),
+              CategoryTile(icon: Icons.spa_outlined, label: 'Cuidado'),
             ],
           ),
-          const SizedBox(height: 30),
-          const SectionTitle(title: 'Barberías destacadas'),
+          const SizedBox(height: 28),
+          const SectionHeading(
+            title: 'Barberías destacadas',
+            subtitle: 'Lugares que elevan tu estilo.',
+          ),
           const SizedBox(height: 15),
           const BarberCard(
             name: 'The Golden Barber',
-            detail: 'Cortes clásicos y modernos',
+            detail: 'Clásico · Moderno · Premium',
             rating: '4.9',
+            image:
+                'https://images.unsplash.com/photo- barber-placeholder',
           ),
           const BarberCard(
             name: 'Black Diamond Studio',
-            detail: 'Estilo y personalidad',
+            detail: 'Especialistas en fades',
             rating: '4.8',
+            image:
+                'https://images.unsplash.com/photo-1621605815971-fbc98d665033?w=700&q=80',
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton(
+            onPressed: onExplore,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: ink,
+              side: const BorderSide(color: gold),
+              padding: const EdgeInsets.symmetric(vertical: 14),
+            ),
+            child: const Text('VER TODAS LAS BARBERÍAS'),
           ),
         ],
       ),
@@ -206,48 +315,94 @@ class HomePage extends StatelessWidget {
   }
 }
 
-class ExplorePage extends StatelessWidget {
+class ExplorePage extends StatefulWidget {
   const ExplorePage({super.key});
 
   @override
+  State<ExplorePage> createState() => _ExplorePageState();
+}
+
+class _ExplorePageState extends State<ExplorePage> {
+  String query = '';
+
+  final shops = const [
+    BarberInfo(
+      name: 'The Golden Barber',
+      detail: 'Clásico · Moderno · Premium',
+      rating: '4.9',
+      image:
+          'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=700&q=80',
+    ),
+    BarberInfo(
+      name: 'Black Diamond Studio',
+      detail: 'Especialistas en fades',
+      rating: '4.8',
+      image:
+          'https://images.unsplash.com/photo-1621605815971-fbc98d665033?w=700&q=80',
+    ),
+    BarberInfo(
+      name: 'Urban Cuts',
+      detail: 'Estilo urbano y contemporáneo',
+      rating: '4.7',
+      image:
+          'https://images.unsplash.com/photo- barber-placeholder',
+    ),
+  ];
+
+  @override
   Widget build(BuildContext context) {
+    final filtered = shops
+        .where((shop) => shop.name.toLowerCase().contains(query.toLowerCase()))
+        .toList();
+
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.all(22),
+        padding: const EdgeInsets.all(20),
         children: [
           const Text(
-            'Explorar',
-            style: TextStyle(fontSize: 29, fontWeight: FontWeight.bold),
+            'Descubre tu barbería',
+            style: TextStyle(
+              color: ink,
+              fontSize: 28,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Encuentra profesionales cerca de ti.',
+            style: TextStyle(color: muted),
           ),
           const SizedBox(height: 20),
           TextField(
+            onChanged: (value) => setState(() => query = value),
             decoration: InputDecoration(
-              hintText: 'Buscar barberías o barberos',
+              hintText: 'Buscar barberías...',
               prefixIcon: const Icon(Icons.search, color: gold),
               filled: true,
-              fillColor: panel,
+              fillColor: paper,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
                 borderSide: BorderSide.none,
               ),
             ),
           ),
-          const SizedBox(height: 25),
-          const BarberCard(
-            name: 'The Golden Barber',
-            detail: 'Corte, barba y tratamientos',
-            rating: '4.9',
-          ),
-          const BarberCard(
-            name: 'Black Diamond Studio',
-            detail: 'Especialistas en fades',
-            rating: '4.8',
-          ),
-          const BarberCard(
-            name: 'Urban Cuts',
-            detail: 'Estilo urbano',
-            rating: '4.7',
-          ),
+          const SizedBox(height: 20),
+          for (final shop in filtered)
+            BarberCard(
+              name: shop.name,
+              detail: shop.detail,
+              rating: shop.rating,
+              image: shop.image,
+            ),
+          if (filtered.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(30),
+              child: Text(
+                'No encontramos resultados. Prueba con otro nombre.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: muted),
+              ),
+            ),
         ],
       ),
     );
@@ -259,24 +414,39 @@ class BookingPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SafeArea(
+    return SafeArea(
       child: Center(
         child: Padding(
-          padding: EdgeInsets.all(25),
+          padding: const EdgeInsets.all(28),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.calendar_month, color: gold, size: 65),
-              SizedBox(height: 20),
-              Text(
-                'Mis reservas',
-                style: TextStyle(fontSize: 27, fontWeight: FontWeight.bold),
+              Container(
+                padding: const EdgeInsets.all(22),
+                decoration: BoxDecoration(
+                  color: gold.withValues(alpha: .16),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.calendar_month_rounded,
+                  color: ink,
+                  size: 48,
+                ),
               ),
-              SizedBox(height: 10),
-              Text(
-                'Aquí podrás consultar tus citas y próximas reservas.',
+              const SizedBox(height: 20),
+              const Text(
+                'Tus próximas citas',
+                style: TextStyle(
+                  color: ink,
+                  fontSize: 25,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 9),
+              const Text(
+                'Aquí aparecerán tus reservas y podrás tener tus citas siempre organizadas.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white60),
+                style: TextStyle(color: muted, height: 1.5),
               ),
             ],
           ),
@@ -294,123 +464,231 @@ class ProfilePage extends StatelessWidget {
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.all(22),
-        children: const [
-          Text(
+        children: [
+          const Text(
             'Mi perfil',
-            style: TextStyle(fontSize: 29, fontWeight: FontWeight.bold),
-          ),
-          SizedBox(height: 30),
-          CircleAvatar(
-            radius: 42,
-            backgroundColor: panel,
-            child: Icon(Icons.person, color: gold, size: 45),
-          ),
-          SizedBox(height: 15),
-          Center(
-            child: Text(
-              'Usuario BARBERPASS',
-              style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              color: ink,
+              fontSize: 28,
+              fontWeight: FontWeight.w900,
             ),
           ),
-          SizedBox(height: 30),
-          ProfileOption(icon: Icons.person_outline, title: 'Datos personales'),
-          ProfileOption(icon: Icons.history, title: 'Historial'),
-          ProfileOption(icon: Icons.notifications_outlined, title: 'Notificaciones'),
-          ProfileOption(icon: Icons.settings_outlined, title: 'Configuración'),
+          const SizedBox(height: 25),
+          Center(
+            child: Container(
+              padding: const EdgeInsets.all(5),
+              decoration: const BoxDecoration(
+                color: gold,
+                shape: BoxShape.circle,
+              ),
+              child: const CircleAvatar(
+                radius: 43,
+                backgroundColor: ink,
+                child: Icon(Icons.person, color: gold, size: 43),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          const Center(
+            child: Text(
+              'Bienvenido a BARBERPASS',
+              style: TextStyle(
+                color: ink,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+          const SizedBox(height: 25),
+          const ProfileOption(
+            icon: Icons.person_outline,
+            title: 'Datos personales',
+          ),
+          const ProfileOption(icon: Icons.history, title: 'Historial de citas'),
+          const ProfileOption(
+            icon: Icons.notifications_outlined,
+            title: 'Notificaciones',
+          ),
+          const ProfileOption(
+            icon: Icons.settings_outlined,
+            title: 'Configuración',
+          ),
         ],
       ),
     );
   }
 }
 
-class SectionTitle extends StatelessWidget {
+class SectionHeading extends StatelessWidget {
   final String title;
-  const SectionTitle({super.key, required this.title});
+  final String subtitle;
+
+  const SectionHeading({
+    super.key,
+    required this.title,
+    required this.subtitle,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      title,
-      style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            color: ink,
+            fontSize: 20,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(subtitle, style: const TextStyle(color: muted, fontSize: 12)),
+      ],
     );
   }
 }
 
-class CategoryItem extends StatelessWidget {
+class CategoryTile extends StatelessWidget {
   final IconData icon;
   final String label;
-  const CategoryItem({super.key, required this.icon, required this.label});
+
+  const CategoryTile({super.key, required this.icon, required this.label});
 
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(17),
-            decoration: BoxDecoration(
-              color: panel,
-              borderRadius: BorderRadius.circular(17),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 17, horizontal: 5),
+        decoration: BoxDecoration(
+          color: paper,
+          borderRadius: BorderRadius.circular(17),
+          border: Border.all(color: gold.withValues(alpha: .2)),
+        ),
+        child: Column(
+          children: [
+            Icon(icon, color: gold, size: 27),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              style: const TextStyle(
+                color: ink,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-            child: Icon(icon, color: gold, size: 28),
-          ),
-          const SizedBox(height: 9),
-          Text(label, style: const TextStyle(color: Colors.white70)),
-        ],
+          ],
+        ),
       ),
     );
   }
+}
+
+class BarberInfo {
+  final String name;
+  final String detail;
+  final String rating;
+  final String image;
+
+  const BarberInfo({
+    required this.name,
+    required this.detail,
+    required this.rating,
+    required this.image,
+  });
 }
 
 class BarberCard extends StatelessWidget {
   final String name;
   final String detail;
   final String rating;
+  final String image;
 
   const BarberCard({
     super.key,
     required this.name,
     required this.detail,
     required this.rating,
+    required this.image,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.all(17),
+      margin: const EdgeInsets.only(bottom: 13),
       decoration: BoxDecoration(
-        color: panel,
-        borderRadius: BorderRadius.circular(18),
+        color: paper,
+        borderRadius: BorderRadius.circular(19),
+        border: Border.all(color: gold.withValues(alpha: .16)),
       ),
+      clipBehavior: Clip.antiAlias,
       child: Row(
         children: [
-          Container(
-            width: 60,
-            height: 60,
-            decoration: BoxDecoration(
-              color: dark,
-              borderRadius: BorderRadius.circular(15),
+          SizedBox(
+            width: 104,
+            height: 112,
+            child: Image.network(
+              image,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => Container(
+                color: ink,
+                child: const Icon(Icons.content_cut, color: gold, size: 34),
+              ),
             ),
-            child: const Icon(Icons.storefront, color: gold, size: 30),
           ),
-          const SizedBox(width: 15),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(name, style: const TextStyle(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 6),
-                Text(detail, style: const TextStyle(color: Colors.white60)),
-              ],
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: ink,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 14,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    detail,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: muted, fontSize: 11),
+                  ),
+                  const SizedBox(height: 9),
+                  Row(
+                    children: [
+                      const Icon(Icons.star_rounded, color: gold, size: 17),
+                      const SizedBox(width: 3),
+                      Text(
+                        rating,
+                        style: const TextStyle(
+                          color: ink,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 12,
+                        ),
+                      ),
+                      const Spacer(),
+                      const Text(
+                        'VER PERFIL',
+                        style: TextStyle(
+                          color: gold,
+                          fontSize: 9,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: .7,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
-          Row(
-            children: [
-              const Icon(Icons.star, color: gold, size: 16),
-              Text(rating),
-            ],
-          ),
+          const SizedBox(width: 10),
         ],
       ),
     );
@@ -420,14 +698,26 @@ class BarberCard extends StatelessWidget {
 class ProfileOption extends StatelessWidget {
   final IconData icon;
   final String title;
+
   const ProfileOption({super.key, required this.icon, required this.title});
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      leading: Icon(icon, color: gold),
-      title: Text(title),
-      trailing: const Icon(Icons.chevron_right),
+    return Card(
+      color: paper,
+      elevation: 0,
+      margin: const EdgeInsets.only(bottom: 9),
+      child: ListTile(
+        leading: Icon(icon, color: gold),
+        title: Text(
+          title,
+          style: const TextStyle(
+            color: ink,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        trailing: const Icon(Icons.chevron_right, color: muted),
+      ),
     );
   }
 }
