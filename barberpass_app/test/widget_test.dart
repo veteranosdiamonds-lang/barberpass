@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:barberpass_app/main.dart';
 
@@ -6,6 +7,10 @@ void main() {
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const BarberPass(enableAuthentication: false));
+
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.theme?.brightness, Brightness.dark);
+    expect(app.theme?.scaffoldBackgroundColor, const Color(0xFF100E0B));
 
     expect(find.text('BARBERPASS'), findsOneWidget);
     expect(find.text('TU PRÓXIMO CORTE\nCOMIENZA AQUÍ.'), findsOneWidget);
