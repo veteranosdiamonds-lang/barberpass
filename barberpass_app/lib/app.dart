@@ -265,13 +265,19 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int selected = 0;
   bool professionalMode = false;
+  Stream<List<Map<String, dynamic>>>? notificationStream;
 
   @override
   void initState() {
     super.initState();
     if (!widget.preview) {
       try {
-        professionalMode = Supabase.instance.client.auth.currentUser?.userMetadata?['active_mode'] == 'professional';
+        final client = Supabase.instance.client;
+        professionalMode = client.auth.currentUser?.userMetadata?['active_mode'] == 'professional';
+        final userId = client.auth.currentUser?.id;
+        if (userId != null) {
+          notificationStream = client.from('notifications').stream(primaryKey: ['id']).eq('user_id', userId);
+        }
       } catch (_) {
         professionalMode = false;
       }
@@ -349,6 +355,32 @@ class _MainShellState extends State<MainShell> {
           ];
     return Scaffold(
       body: widget.preview ? pages[selected] : IndexedStack(index: selected, children: pages),
+      floatingActionButton: widget.preview ? null : StreamBuilder<List<Map<String, dynamic>>>(
+        stream: notificationStream,
+        builder: (context, snapshot) {
+          final unread = (snapshot.data ?? []).where((n) => n['read_at'] == null).length;
+          return FloatingActionButton(
+            heroTag: 'stylo_notifications',
+            mini: true,
+            backgroundColor: gold,
+            foregroundColor: dark,
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NotificationsPage())),
+            child: Stack(clipBehavior: Clip.none, children: [
+              const Icon(Icons.notifications_none_rounded),
+              if (unread > 0) Positioned(
+                right: -7, top: -7,
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: const BoxDecoration(color: Color(0xFFB94D3D), shape: BoxShape.circle),
+                  constraints: const BoxConstraints(minWidth: 17, minHeight: 17),
+                  child: Text(unread > 9 ? '9+' : '$unread', textAlign: TextAlign.center,
+                    style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w900)),
+                ),
+              ),
+            ]),
+          );
+        },
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: selected,
         onDestinationSelected: (v) => setState(() => selected = v),
@@ -356,6 +388,100 @@ class _MainShellState extends State<MainShell> {
       ),
     );
   }
+}
+
+
+class NotificationsPage extends StatefulWidget {
+  const NotificationsPage({super.key});
+  @override
+  State<NotificationsPage> createState() => _NotificationsPageState();
+}
+
+class _NotificationsPageState extends State<NotificationsPage> {
+  late final Stream<List<Map<String, dynamic>>> notifications;
+  @override
+  void initState() {
+    super.initState();
+    final userId = Supabase.instance.client.auth.currentUser?.id;
+    notifications = userId == null
+        ? const Stream.empty()
+        : Supabase.instance.client.from('notifications')
+            .stream(primaryKey: ['id'])
+            .eq('user_id', userId);
+  }
+
+  Future<void> markRead(String id) async {
+    try {
+      await Supabase.instance.client.from('notifications')
+          .update({'read_at': DateTime.now().toUtc().toIso8601String()})
+          .eq('id', id);
+    } catch (_) {
+      if (mounted) showMessage(context, 'No pudimos actualizar la notificación.');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Notificaciones')),
+    body: StreamBuilder<List<Map<String, dynamic>>>(
+      stream: notifications,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator(color: gold));
+        }
+        if (snapshot.hasError) {
+          return const EmptyPanel(title: 'No pudimos cargar las notificaciones', detail: 'Vuelve a intentarlo en un momento.');
+        }
+        final rows = [...(snapshot.data ?? [])]
+          ..sort((a, b) => (b['created_at'] ?? '').toString().compareTo((a['created_at'] ?? '').toString()));
+        if (rows.isEmpty) {
+          return const EmptyPanel(title: 'Todo al día', detail: 'Aquí aparecerán las novedades de tus reservas y cambios de horario.');
+        }
+        return ListView.separated(
+          padding: const EdgeInsets.all(18),
+          itemCount: rows.length,
+          separatorBuilder: (_, __) => const SizedBox(height: 9),
+          itemBuilder: (context, index) {
+            final item = rows[index];
+            final unread = item['read_at'] == null;
+            final created = DateTime.tryParse(item['created_at']?.toString() ?? '')?.toLocal();
+            final stamp = created == null ? '' : '${created.day.toString().padLeft(2, '0')}/${created.month.toString().padLeft(2, '0')} · ${TimeOfDay.fromDateTime(created).format(context)}';
+            return InkWell(
+              borderRadius: BorderRadius.circular(18),
+              onTap: unread ? () => markRead(item['id'].toString()) : null,
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: unread ? const Color(0xFF2C211D) : paper,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: unread ? gold.withValues(alpha: .30) : Colors.white.withValues(alpha: .06)),
+                ),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Icon(item['type'] == 'booking_created' ? Icons.event_available
+                    : item['type'] == 'booking_rescheduled' ? Icons.event_repeat
+                    : Icons.notifications_active_outlined, color: gold),
+                  const SizedBox(width: 12),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(item['title']?.toString() ?? 'Actualización', style: const TextStyle(color: ink, fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 5),
+                    Text(item['body']?.toString() ?? '', style: const TextStyle(color: muted, height: 1.35)),
+                    if (stamp.isNotEmpty) ...[
+                      const SizedBox(height: 7),
+                      Text(stamp, style: const TextStyle(color: muted, fontSize: 10)),
+                    ],
+                  ])),
+                  if (unread) const Padding(
+                    padding: EdgeInsets.only(left: 8, top: 4),
+                    child: CircleAvatar(radius: 4, backgroundColor: gold),
+                  ),
+                ]),
+              ),
+            );
+          },
+        );
+      },
+    ),
+  );
 }
 
 class ProfessionalHomePage extends StatefulWidget {
