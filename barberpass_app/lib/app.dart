@@ -123,6 +123,7 @@ class _AuthScreenState extends State<AuthScreen> {
       TextButton(onPressed: loading ? null : () => setState(() { registering = !registering; message = null; }), child: Text(registering ? 'Ya tengo cuenta · Iniciar sesión' : '¿Eres nuevo? · Crear cuenta', style: const TextStyle(color: ink))),
     ]))),
   ))));
+}
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
