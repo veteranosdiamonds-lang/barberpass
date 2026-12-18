@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "804248992765",
+    "project_id": "stylo-34c5d",
+    "storage_bucket": "stylo-34c5d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:804248992765:android:2fa91cd569643315083794",
+        "android_client_info": {
+          "package_name": "com.barberpass.barberpass_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCf_zzGtOPS0Ssiw62RgVLo2FexaJVn-GU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
