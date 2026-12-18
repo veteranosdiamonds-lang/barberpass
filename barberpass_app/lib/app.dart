@@ -137,9 +137,9 @@ class _AuthScreenState extends State<AuthScreen> {
     try {
       final auth = Supabase.instance.client.auth;
       if (registering) {
-        final result = await auth.signUp(email: email.text.trim(), password: password.text, emailRedirectTo: 'com.barberpass.barberpass_app://login-callback', data: {'full_name': name.text.trim(), 'phone': phone.text.trim()});
+        final result = await auth.signUp(email: email.text.trim(), password: password.text, emailRedirectTo: 'com.barberpass.barberpass_app://login-callback/', data: {'full_name': name.text.trim(), 'phone': phone.text.trim()});
         if (result.session == null) {
-          setState(() { message = 'Cuenta creada. Confirma tu correo y luego inicia sesión.'; messageSuccess = true; });
+          setState(() { message = '¡Cuenta creada! Confirma tu correo. Al tocar el enlace, Stylo se abrirá y entrarás automáticamente, sin volver a escribir tu contraseña.'; messageSuccess = true; });
         } else if (result.user != null) {
           await profileUpsert(result.user!.id, name.text.trim(), phone.text.trim());
         }
@@ -166,7 +166,7 @@ class _AuthScreenState extends State<AuthScreen> {
     if (!address.contains('@')) { setState(() => message = 'Escribe tu correo para enviarte el enlace.'); return; }
     setState(() { loading = true; message = null; messageSuccess = false; });
     try {
-      await Supabase.instance.client.auth.resetPasswordForEmail(address, redirectTo: 'com.barberpass.barberpass_app://login-callback');
+      await Supabase.instance.client.auth.resetPasswordForEmail(address, redirectTo: 'com.barberpass.barberpass_app://login-callback/');
       if (mounted) setState(() { message = 'Si el correo está registrado, recibirás un enlace para cambiar tu contraseña.'; messageSuccess = true; });
     } on AuthException catch (e) { if (mounted) setState(() => message = e.message); }
     catch (_) { if (mounted) setState(() => message = 'No pudimos enviar el enlace. Inténtalo más tarde.'); }
