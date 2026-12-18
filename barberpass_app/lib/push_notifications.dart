@@ -18,6 +18,8 @@ class StyloPushNotifications {
   StreamSubscription<AuthState>? _authSubscription;
   StreamSubscription<String>? _tokenSubscription;
   bool _initialized = false;
+  String? _lastToken;
+  String? _lastUserId;
 
   Future<void> initialize() async {
     if (_initialized || defaultTargetPlatform != TargetPlatform.android) return;
@@ -73,6 +75,8 @@ class StyloPushNotifications {
         },
         onConflict: 'token',
       );
+      _lastToken = token;
+      _lastUserId = user.id;
     } catch (error, stackTrace) {
       debugPrint('Stylo push token registration failed: $error');
       debugPrintStack(stackTrace: stackTrace);
@@ -81,15 +85,17 @@ class StyloPushNotifications {
 
   Future<void> _removeCurrentToken() async {
     try {
-      final token = await FirebaseMessaging.instance.getToken();
-      final user = Supabase.instance.client.auth.currentUser;
-      if (token == null || user == null) return;
+      final token = _lastToken;
+      final userId = _lastUserId;
+      if (token == null || userId == null) return;
 
       await Supabase.instance.client
           .from('push_tokens')
           .delete()
           .eq('token', token)
-          .eq('user_id', user.id);
+          .eq('user_id', userId);
+      _lastToken = null;
+      _lastUserId = null;
     } catch (error, stackTrace) {
       debugPrint('Stylo push token cleanup failed: $error');
       debugPrintStack(stackTrace: stackTrace);
