@@ -295,32 +295,64 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
-    final pages = [
-      professionalMode
-          ? const ProfessionalHomePage()
-          : HomePage(onExplore: () => setState(() => selected = 1)),
-      const ExplorePage(),
-      const BookingPage(),
-      ProfilePage(
-        professionalMode: professionalMode,
-        onModeChanged: (value) => changeMode(value),
-      ),
-    ];
+    // La exploración de barberías es una experiencia exclusiva para clientes.
+    // En modo profesional, el segundo destino es la gestión de reservas.
+    final pages = professionalMode
+        ? <Widget>[
+            const ProfessionalHomePage(),
+            const BookingPage(),
+            ProfilePage(
+              professionalMode: professionalMode,
+              onModeChanged: (value) => changeMode(value),
+            ),
+          ]
+        : <Widget>[
+            HomePage(onExplore: () => setState(() => selected = 1)),
+            const ExplorePage(),
+            const BookingPage(),
+            ProfilePage(
+              professionalMode: professionalMode,
+              onModeChanged: (value) => changeMode(value),
+            ),
+          ];
+    final destinations = professionalMode
+        ? const <NavigationDestination>[
+            NavigationDestination(
+              icon: Icon(Icons.storefront_outlined),
+              selectedIcon: Icon(Icons.storefront),
+              label: 'Mi negocio',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.calendar_month_outlined),
+              label: 'Reservas',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.person_outline),
+              label: 'Perfil',
+            ),
+          ]
+        : const <NavigationDestination>[
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home),
+              label: 'Inicio',
+            ),
+            NavigationDestination(icon: Icon(Icons.search), label: 'Explorar'),
+            NavigationDestination(
+              icon: Icon(Icons.calendar_month_outlined),
+              label: 'Reservas',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.person_outline),
+              label: 'Perfil',
+            ),
+          ];
     return Scaffold(
       body: widget.preview ? pages[selected] : IndexedStack(index: selected, children: pages),
       bottomNavigationBar: NavigationBar(
         selectedIndex: selected,
         onDestinationSelected: (v) => setState(() => selected = v),
-        destinations: [
-          NavigationDestination(
-            icon: Icon(professionalMode ? Icons.storefront_outlined : Icons.home_outlined),
-            selectedIcon: Icon(professionalMode ? Icons.storefront : Icons.home),
-            label: professionalMode ? 'Mi negocio' : 'Inicio',
-          ),
-          const NavigationDestination(icon: Icon(Icons.search), label: 'Explorar'),
-          const NavigationDestination(icon: Icon(Icons.calendar_month_outlined), label: 'Reservas'),
-          const NavigationDestination(icon: Icon(Icons.person_outline), label: 'Perfil'),
-        ],
+        destinations: destinations,
       ),
     );
   }
