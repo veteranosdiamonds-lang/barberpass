@@ -1515,7 +1515,7 @@ class _ProfilePageState extends State<ProfilePage> {
       label: Text(widget.professionalMode ? 'CAMBIAR A MODO CLIENTE' : 'CAMBIAR A MODO PROFESIONAL'),
     ),
     const SizedBox(height: 10),
-    OutlinedButton.icon(onPressed: () async { await Supabase.instance.client.auth.signOut(); }, icon: const Icon(Icons.logout), label: const Text('CERRAR SESIÓN')),
+    OutlinedButton.icon(onPressed: () async { await StyloPushNotifications.instance.unregisterCurrentDevice(); await Supabase.instance.client.auth.signOut(); }, icon: const Icon(Icons.logout), label: const Text('CERRAR SESIÓN')),
   ]));
 }
 
