@@ -22,6 +22,7 @@ class BarberPass extends StatelessWidget {
   const BarberPass({super.key, this.enableAuthentication = true});
   @override
   Widget build(BuildContext context) => MaterialApp(
+    scaffoldMessengerKey: StyloPushNotifications.instance.messengerKey,
     title: 'STYLO', debugShowCheckedModeBanner: false,
     theme: ThemeData(
       useMaterial3: true,
