@@ -392,23 +392,21 @@ class CreateBookingPage extends StatefulWidget {
   State<CreateBookingPage> createState() => _CreateBookingPageState();
 }
 class _CreateBookingPageState extends State<CreateBookingPage> {
-  String? barberId; DateTime? date; TimeOfDay? time; String? paymentMethod; bool loading = false, loadingPaymentMethods = true;
-  List<Map<String, dynamic>> paymentMethods = [];
+  String? barberId; DateTime? date; TimeOfDay? time; bool loading = false, loadingPaymentInfo = true;
+  Map<String, dynamic>? paymentInfo;
   @override
-  void initState() { super.initState(); loadPaymentMethods(); }
-  Future<void> loadPaymentMethods() async {
+  void initState() { super.initState(); loadPaymentInfo(); }
+  Future<void> loadPaymentInfo() async {
     try {
-      final rows = await Supabase.instance.client.from('shop_payment_methods')
-          .select('method, bank_name, phone_number, document_type, document_number, account_holder, instructions')
-          .eq('shop_id', widget.shop['id']).eq('is_enabled', true);
-      paymentMethods = List<Map<String, dynamic>>.from(rows);
-      if (paymentMethods.isNotEmpty) paymentMethod = paymentMethods.first['method']?.toString();
+      final row = await Supabase.instance.client.from('shop_payment_methods')
+          .select('bank_name, phone_number, document_type, document_number, account_holder, instructions')
+          .eq('shop_id', widget.shop['id']).eq('method', 'pago_movil').eq('is_enabled', true).maybeSingle();
+      if (row != null) paymentInfo = Map<String, dynamic>.from(row);
     } catch (_) {}
-    if (mounted) setState(() => loadingPaymentMethods = false);
+    if (mounted) setState(() => loadingPaymentInfo = false);
   }
   Future<void> reserve() async {
     if (barberId == null || date == null || time == null) { showMessage(context, 'Selecciona profesional, fecha y hora.'); return; }
-    if (paymentMethod == null) { showMessage(context, 'Este establecimiento todavía no configuró sus métodos de pago.'); return; }
     final local = DateTime(date!.year, date!.month, date!.day, time!.hour, time!.minute);
     if (!local.isAfter(DateTime.now())) { showMessage(context, 'Elige una fecha y hora futuras.'); return; }
     setState(() => loading = true);
@@ -417,7 +415,7 @@ class _CreateBookingPageState extends State<CreateBookingPage> {
       final start = local.toUtc(), mins = (widget.service['duration_minutes'] as num?)?.toInt() ?? 30;
       await Supabase.instance.client.from('bookings').insert({
         'customer_id': user.id, 'shop_id': widget.shop['id'], 'barber_id': barberId,
-        'service_id': widget.service['id'], 'payment_method': paymentMethod, 'starts_at': start.toIso8601String(),
+        'service_id': widget.service['id'], 'starts_at': start.toIso8601String(),
         'ends_at': start.add(Duration(minutes: mins)).toIso8601String(),
         'status': 'pending', 'price_at_booking': widget.service['price'], 'currency': widget.service['currency'] ?? 'USD',
       });
@@ -440,21 +438,17 @@ class _CreateBookingPageState extends State<CreateBookingPage> {
     const SizedBox(height: 20),
     DropdownButtonFormField<String>(initialValue: barberId, decoration: const InputDecoration(labelText: 'Selecciona tu profesional (gratis)'), items: widget.barbers.map((b) => DropdownMenuItem(value: b['id'].toString(), child: Text(b['display_name']?.toString() ?? 'Profesional'))).toList(), onChanged: (v) => setState(() => barberId = v)),
     const SizedBox(height: 14),
-    if (loadingPaymentMethods) const Center(child: CircularProgressIndicator(color: gold)) else if (paymentMethods.isEmpty)
-      const EmptyPanel(title: 'Métodos de pago no configurados', detail: 'El establecimiento debe habilitar al menos una forma de pago antes de aceptar reservas.')
-    else DropdownButtonFormField<String>(initialValue: paymentMethod, decoration: const InputDecoration(labelText: '¿Cómo quieres pagar?'), items: paymentMethods.map((m) {
-      final method = m['method']?.toString() ?? '';
-      final label = method == 'pago_movil' ? 'Pago Móvil' : method == 'cash' ? 'Efectivo en el local' : 'Pago directamente al negocio';
-      return DropdownMenuItem(value: method, child: Text(label));
-    }).toList(), onChanged: (v) => setState(() => paymentMethod = v)),
-    if (paymentMethod == 'pago_movil') ...paymentMethods.where((m) => m['method'] == 'pago_movil').map((m) => Container(margin: const EdgeInsets.only(top: 10), padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: paper, borderRadius: BorderRadius.circular(14)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Text('Datos de Pago Móvil', style: TextStyle(color: ink, fontWeight: FontWeight.w900)),
-      Text('Banco: ${m['bank_name'] ?? 'No indicado'}', style: const TextStyle(color: muted)),
-      Text('Teléfono: ${m['phone_number'] ?? 'No indicado'}', style: const TextStyle(color: muted)),
-      Text('Documento: ${m['document_type'] ?? ''}-${m['document_number'] ?? ''}', style: const TextStyle(color: muted)),
-      Text('Titular: ${m['account_holder'] ?? 'No indicado'}', style: const TextStyle(color: muted)),
-      if ((m['instructions'] ?? '').toString().isNotEmpty) Text(m['instructions'].toString(), style: const TextStyle(color: muted)),
-    ]))),
+    if (loadingPaymentInfo) const Padding(padding: EdgeInsets.all(10), child: LinearProgressIndicator(color: gold))
+    else if (paymentInfo != null) Container(margin: const EdgeInsets.only(top: 14), padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: paper, borderRadius: BorderRadius.circular(16)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const Text('Pago directo al establecimiento', style: TextStyle(color: ink, fontWeight: FontWeight.w900, fontSize: 16)),
+      const SizedBox(height: 5), const Text('Si el negocio solicita un pago anticipado, hazlo directamente desde tu banco. Stylo no recibe ni procesa dinero.', style: TextStyle(color: muted, fontSize: 12)),
+      const SizedBox(height: 9), Text('Banco: ${paymentInfo!['bank_name'] ?? 'No indicado'}', style: const TextStyle(color: muted)),
+      Text('Teléfono: ${paymentInfo!['phone_number'] ?? 'No indicado'}', style: const TextStyle(color: muted)),
+      Text('Documento: ${paymentInfo!['document_type'] ?? ''}-${paymentInfo!['document_number'] ?? ''}', style: const TextStyle(color: muted)),
+      Text('Titular: ${paymentInfo!['account_holder'] ?? 'No indicado'}', style: const TextStyle(color: muted)),
+      if ((paymentInfo!['instructions'] ?? '').toString().isNotEmpty) Text(paymentInfo!['instructions'].toString(), style: const TextStyle(color: muted)),
+    ]))
+    else const Padding(padding: EdgeInsets.only(top: 12), child: Text('El negocio no ha publicado datos de Pago Móvil. Puedes coordinar el pago directamente con el establecimiento.', style: TextStyle(color: muted, fontSize: 12))),
     const SizedBox(height: 14),
     OutlinedButton.icon(onPressed: () async {
       final v = await showDatePicker(context: context, initialDate: DateTime.now().add(const Duration(days: 1)), firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 90)));
@@ -466,7 +460,7 @@ class _CreateBookingPageState extends State<CreateBookingPage> {
       if (v != null) setState(() => time = v);
     }, icon: const Icon(Icons.schedule), label: Text(time == null ? 'Elegir hora' : time!.format(context))),
     const SizedBox(height: 22),
-    FilledButton(onPressed: loading || loadingPaymentMethods || paymentMethods.isEmpty ? null : reserve, style: FilledButton.styleFrom(backgroundColor: dark, foregroundColor: gold), child: Text(loading ? 'ENVIANDO...' : 'SOLICITAR RESERVA')),
+    FilledButton(onPressed: loading ? null : reserve, style: FilledButton.styleFrom(backgroundColor: dark, foregroundColor: gold), child: Text(loading ? 'ENVIANDO...' : 'SOLICITAR RESERVA')),
     const SizedBox(height: 8), const Text('El establecimiento debe confirmar la cita. Elegir profesional es gratis.', textAlign: TextAlign.center, style: TextStyle(color: muted, fontSize: 11)),
   ]));
 }
@@ -529,7 +523,6 @@ class _BookingPageState extends State<BookingPage> {
               Text(shop?['name']?.toString() ?? 'Barbería', style: const TextStyle(color: ink, fontWeight: FontWeight.w900)),
               Text(service?['name']?.toString() ?? 'Servicio', style: const TextStyle(color: muted)),
               Text('Barbero: ${barber?['display_name']?.toString() ?? 'Por asignar'}', style: const TextStyle(color: muted, fontSize: 12)),
-              Text('Pago: ${b['payment_method'] == 'pago_movil' ? 'Pago Móvil' : b['payment_method'] == 'cash' ? 'Efectivo en el local' : 'Directo al negocio'}', style: const TextStyle(color: muted, fontSize: 12)),
               const SizedBox(height: 9),
               Row(children: [
                 const Icon(Icons.calendar_month, color: gold, size: 16),
@@ -599,24 +592,22 @@ class _ProfilePageState extends State<ProfilePage> {
     const SizedBox(height: 22), const Text('Para profesionales', style: TextStyle(color: ink, fontSize: 18, fontWeight: FontWeight.w900)),
     OutlinedButton.icon(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CreateShopPage())), icon: const Icon(Icons.storefront), label: const Text('REGISTRAR / EDITAR BARBERÍA')),
     const SizedBox(height: 8), OutlinedButton.icon(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ManageServicesPage())), icon: const Icon(Icons.content_cut), label: const Text('GESTIONAR MIS SERVICIOS')),
-    const SizedBox(height: 8), OutlinedButton.icon(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BusinessFinancePage())), icon: const Icon(Icons.account_balance_wallet_outlined), label: const Text('PAGOS Y COMISIONES')),
+    const SizedBox(height: 8), OutlinedButton.icon(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BusinessPaymentInfoPage())), icon: const Icon(Icons.account_balance_outlined), label: const Text('CONFIGURAR PAGO MÓVIL')),
     const SizedBox(height: 20), OutlinedButton.icon(onPressed: () async { await Supabase.instance.client.auth.signOut(); }, icon: const Icon(Icons.logout), label: const Text('CERRAR SESIÓN')),
   ]));
 }
 
 
-class BusinessFinancePage extends StatefulWidget {
-  const BusinessFinancePage({super.key});
+class BusinessPaymentInfoPage extends StatefulWidget {
+  const BusinessPaymentInfoPage({super.key});
   @override
-  State<BusinessFinancePage> createState() => _BusinessFinancePageState();
+  State<BusinessPaymentInfoPage> createState() => _BusinessPaymentInfoPageState();
 }
-class _BusinessFinancePageState extends State<BusinessFinancePage> {
+class _BusinessPaymentInfoPageState extends State<BusinessPaymentInfoPage> {
   final bank = TextEditingController(), phone = TextEditingController(), document = TextEditingController(), holder = TextEditingController(), instructions = TextEditingController();
-  bool loading = true, saving = false, accepted = false;
+  bool loading = true, saving = false, enabled = false;
   String? shopId, shopName;
   String documentType = 'V';
-  final Map<String, bool> enabled = {'pago_movil': false, 'cash': false, 'pay_at_shop': false};
-  List<Map<String, dynamic>> entries = [];
   @override
   void initState() { super.initState(); load(); }
   @override
@@ -627,84 +618,49 @@ class _BusinessFinancePageState extends State<BusinessFinancePage> {
       final user = client.auth.currentUser!;
       final shops = await client.from('barbershops').select('id,name').eq('owner_id', user.id).order('created_at').limit(1);
       if (shops.isNotEmpty) {
-        final shop = Map<String, dynamic>.from(shops.first);
-        shopId = shop['id'].toString(); shopName = shop['name']?.toString();
-        final terms = await client.from('shop_commission_terms').select('shop_id').eq('shop_id', shopId!).maybeSingle();
-        accepted = terms != null;
-        final methods = await client.from('shop_payment_methods').select().eq('shop_id', shopId!);
-        for (final raw in methods) {
-          final m = Map<String, dynamic>.from(raw);
-          final key = m['method']?.toString() ?? '';
-          if (enabled.containsKey(key)) enabled[key] = m['is_enabled'] == true;
-          if (key == 'pago_movil') {
-            bank.text = (m['bank_name'] ?? '').toString(); phone.text = (m['phone_number'] ?? '').toString();
-            documentType = (m['document_type'] ?? 'V').toString(); document.text = (m['document_number'] ?? '').toString();
-            holder.text = (m['account_holder'] ?? '').toString(); instructions.text = (m['instructions'] ?? '').toString();
-          }
+        shopId = shops.first['id'].toString(); shopName = shops.first['name']?.toString();
+        final row = await client.from('shop_payment_methods').select().eq('shop_id', shopId!).eq('method', 'pago_movil').maybeSingle();
+        if (row != null) {
+          enabled = row['is_enabled'] == true;
+          bank.text = (row['bank_name'] ?? '').toString(); phone.text = (row['phone_number'] ?? '').toString();
+          documentType = (row['document_type'] ?? 'V').toString(); document.text = (row['document_number'] ?? '').toString();
+          holder.text = (row['account_holder'] ?? '').toString(); instructions.text = (row['instructions'] ?? '').toString();
         }
-        final rows = await client.from('commission_entries').select('amount,currency,status,earned_at,due_at').eq('shop_id', shopId!).order('earned_at', ascending: false).limit(100);
-        entries = List<Map<String, dynamic>>.from(rows);
       }
-    } catch (_) { if (mounted) showMessage(context, 'No pudimos cargar la información financiera.'); }
+    } catch (_) { if (mounted) showMessage(context, 'No pudimos cargar los datos de Pago Móvil.'); }
     if (mounted) setState(() => loading = false);
   }
-  Future<void> acceptTerms() async {
+  Future<void> save() async {
     if (shopId == null) return;
-    setState(() => saving = true);
-    try {
-      final user = Supabase.instance.client.auth.currentUser!;
-      await Supabase.instance.client.from('shop_commission_terms').insert({'shop_id': shopId, 'accepted_by': user.id, 'commission_rate': 0.05, 'is_active': true});
-      if (mounted) { setState(() => accepted = true); showMessage(context, 'Condiciones de comisión aceptadas.'); }
-    } on PostgrestException catch (e) {
-      if (mounted) showMessage(context, e.code == '23505' ? 'Las condiciones ya están aceptadas.' : 'No se pudo aceptar: ${e.message}');
-    } catch (_) { if (mounted) showMessage(context, 'No se pudieron aceptar las condiciones.'); }
-    finally { if (mounted) setState(() => saving = false); }
-  }
-  Future<void> saveMethods() async {
-    if (shopId == null) return;
-    if (enabled['pago_movil'] == true && (bank.text.trim().isEmpty || phone.text.trim().isEmpty || document.text.trim().isEmpty || holder.text.trim().isEmpty)) {
-      showMessage(context, 'Completa banco, teléfono, documento y titular para activar Pago Móvil.'); return;
+    if (enabled && [bank.text, phone.text, document.text, holder.text].any((v) => v.trim().isEmpty)) {
+      showMessage(context, 'Completa banco, teléfono, documento y titular.'); return;
     }
     setState(() => saving = true);
     try {
-      final client = Supabase.instance.client;
-      for (final method in ['pago_movil', 'cash', 'pay_at_shop']) {
-        await client.from('shop_payment_methods').upsert({
-          'shop_id': shopId, 'method': method, 'is_enabled': enabled[method] == true,
-          'bank_name': method == 'pago_movil' ? bank.text.trim() : null,
-          'phone_number': method == 'pago_movil' ? phone.text.trim() : null,
-          'document_type': method == 'pago_movil' ? documentType : null,
-          'document_number': method == 'pago_movil' ? document.text.trim() : null,
-          'account_holder': method == 'pago_movil' ? holder.text.trim() : null,
-          'instructions': method == 'pago_movil' ? instructions.text.trim() : null,
-          'updated_at': DateTime.now().toUtc().toIso8601String(),
-        }, onConflict: 'shop_id,method');
-      }
-      if (mounted) showMessage(context, 'Métodos de pago guardados.');
+      await Supabase.instance.client.from('shop_payment_methods').upsert({
+        'shop_id': shopId, 'method': 'pago_movil', 'is_enabled': enabled,
+        'bank_name': bank.text.trim(), 'phone_number': phone.text.trim(),
+        'document_type': documentType, 'document_number': document.text.trim(),
+        'account_holder': holder.text.trim(), 'instructions': instructions.text.trim(),
+        'updated_at': DateTime.now().toUtc().toIso8601String(),
+      }, onConflict: 'shop_id,method');
+      if (mounted) showMessage(context, enabled ? 'Datos de Pago Móvil publicados.' : 'Datos de Pago Móvil desactivados.');
     } on PostgrestException catch (e) { if (mounted) showMessage(context, 'No se pudieron guardar: ${e.message}'); }
-    catch (_) { if (mounted) showMessage(context, 'No se pudieron guardar los métodos de pago.'); }
+    catch (_) { if (mounted) showMessage(context, 'No se pudieron guardar los datos.'); }
     finally { if (mounted) setState(() => saving = false); }
   }
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Pagos y comisiones')),
+    appBar: AppBar(title: const Text('Pago Móvil del negocio')),
     body: loading ? const Center(child: CircularProgressIndicator(color: gold)) : shopId == null
-      ? const EmptyPanel(title: 'Primero registra tu establecimiento', detail: 'Crea el perfil de tu negocio para configurar pagos y comisiones.')
+      ? const EmptyPanel(title: 'Registra primero tu establecimiento', detail: 'Después podrás publicar los datos para que tus clientes te paguen directamente.')
       : ListView(padding: const EdgeInsets.all(20), children: [
         Text(shopName ?? 'Mi establecimiento', style: const TextStyle(color: ink, fontSize: 23, fontWeight: FontWeight.w900)),
         const SizedBox(height: 8),
-        Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: paper, borderRadius: BorderRadius.circular(16)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Comisión Stylo', style: TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w900)),
-          const SizedBox(height: 5),
-          const Text('5% por cada reserva completada mediante Stylo. Se genera una obligación con vencimiento a 7 días. Las reservas canceladas no generan comisión.', style: TextStyle(color: muted)),
-          const SizedBox(height: 10),
-          if (accepted) const Text('Condiciones aceptadas', style: TextStyle(color: Colors.green, fontWeight: FontWeight.w800))
-          else FilledButton(onPressed: saving ? null : acceptTerms, style: FilledButton.styleFrom(backgroundColor: dark, foregroundColor: gold), child: Text(saving ? 'GUARDANDO...' : 'ACEPTAR CONDICIONES DE COMISIÓN')),
-        ])),
-        const SizedBox(height: 20),
-        const Text('Métodos de pago que aceptas', style: TextStyle(color: ink, fontSize: 18, fontWeight: FontWeight.w900)),
-        CheckboxListTile(contentPadding: EdgeInsets.zero, value: enabled['pago_movil'], onChanged: (v) => setState(() => enabled['pago_movil'] = v == true), title: const Text('Pago Móvil')),
-        if (enabled['pago_movil'] == true) ...[
+        const Text('Estos datos se mostrarán a tus clientes. El pago se realiza directamente entre el cliente y tu negocio; Stylo no recibe, guarda ni procesa dinero.', style: TextStyle(color: muted)),
+        const SizedBox(height: 14),
+        SwitchListTile(contentPadding: EdgeInsets.zero, value: enabled, onChanged: (v) => setState(() => enabled = v), title: const Text('Mostrar Pago Móvil a mis clientes')),
+        if (enabled) ...[
           TextField(controller: bank, decoration: const InputDecoration(labelText: 'Banco')),
           const SizedBox(height: 9), TextField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Teléfono afiliado')),
           const SizedBox(height: 9), DropdownButtonFormField<String>(initialValue: documentType, decoration: const InputDecoration(labelText: 'Tipo de documento'), items: const [DropdownMenuItem(value: 'V', child: Text('V')), DropdownMenuItem(value: 'E', child: Text('E')), DropdownMenuItem(value: 'J', child: Text('J')), DropdownMenuItem(value: 'G', child: Text('G'))], onChanged: (v) => setState(() => documentType = v ?? 'V')),
@@ -712,21 +668,8 @@ class _BusinessFinancePageState extends State<BusinessFinancePage> {
           const SizedBox(height: 9), TextField(controller: holder, decoration: const InputDecoration(labelText: 'Titular de la cuenta')),
           const SizedBox(height: 9), TextField(controller: instructions, maxLines: 2, decoration: const InputDecoration(labelText: 'Instrucciones adicionales (opcional)')),
         ],
-        CheckboxListTile(contentPadding: EdgeInsets.zero, value: enabled['cash'], onChanged: (v) => setState(() => enabled['cash'] = v == true), title: const Text('Efectivo en el establecimiento')),
-        CheckboxListTile(contentPadding: EdgeInsets.zero, value: enabled['pay_at_shop'], onChanged: (v) => setState(() => enabled['pay_at_shop'] = v == true), title: const Text('Pagar directamente al negocio')),
-        const SizedBox(height: 10),
-        FilledButton(onPressed: saving || !accepted ? null : saveMethods, style: FilledButton.styleFrom(backgroundColor: dark, foregroundColor: gold), child: Text(saving ? 'GUARDANDO...' : 'GUARDAR MÉTODOS DE PAGO')),
-        const SizedBox(height: 24),
-        const Text('Comisiones registradas', style: TextStyle(color: ink, fontSize: 18, fontWeight: FontWeight.w900)),
-        if (entries.isEmpty) const Padding(padding: EdgeInsets.only(top: 10), child: Text('Todavía no tienes comisiones registradas.', style: TextStyle(color: muted))),
-        ...entries.map((e) {
-          final amount = (e['amount'] as num?)?.toStringAsFixed(2) ?? '0.00';
-          final due = DateTime.tryParse(e['due_at']?.toString() ?? '')?.toLocal();
-          final dueText = due == null ? 'Fecha pendiente' : 'Vence ${due.day.toString().padLeft(2, '0')}/${due.month.toString().padLeft(2, '0')}/${due.year}';
-          return ListTile(contentPadding: EdgeInsets.zero, title: Text('${e['currency'] ?? 'USD'} $amount', style: const TextStyle(color: ink, fontWeight: FontWeight.w800)), subtitle: Text(dueText, style: const TextStyle(color: muted)), trailing: Text(e['status']?.toString() == 'due' ? 'Pendiente' : e['status']?.toString() ?? '', style: const TextStyle(color: muted)));
-        }),
-        const SizedBox(height: 20),
-        const Text('La liquidación de comisiones se realizará por los canales de Stylo que se habiliten. Esta versión registra obligaciones y vencimientos; todavía no procesa cobros reales.', style: TextStyle(color: muted, fontSize: 12)),
+        const SizedBox(height: 18),
+        FilledButton(onPressed: saving ? null : save, style: FilledButton.styleFrom(backgroundColor: dark, foregroundColor: gold), child: Text(saving ? 'GUARDANDO...' : 'GUARDAR DATOS')),
       ]),
   );
 }
