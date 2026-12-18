@@ -214,6 +214,46 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
   );
 }
 
+class _StyloAuthOrnamentPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final line = Paint()
+      ..color = const Color(0xFFDDBB78).withValues(alpha: .16)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    final fine = Paint()
+      ..color = const Color(0xFFFFE8BE).withValues(alpha: .075)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = .7;
+
+    for (var i = 0; i < 7; i++) {
+      final inset = 13.0 + i * 11;
+      final rect = Rect.fromLTWH(size.width - 105 + i * 4, -85 + i * 5, 190 - i * 7, 190 - i * 7);
+      canvas.drawArc(rect, .25, 2.1, false, i.isEven ? line : fine);
+      final leftRect = Rect.fromLTWH(-122 + i * 7, size.height - 132 + i * 4, 180 - i * 8, 180 - i * 8);
+      canvas.drawArc(leftRect, 3.15, 2.25, false, i.isEven ? fine : line);
+      final p = Path()
+        ..moveTo(inset, size.height - 24 - i * 5)
+        ..lineTo(size.width * .34 + i * 5, size.height - 24 - i * 5);
+      canvas.drawPath(p, fine);
+    }
+
+    final diagonal = Paint()
+      ..color = const Color(0xFFDDBB78).withValues(alpha: .09)
+      ..strokeWidth = .8;
+    for (var i = 0; i < 8; i++) {
+      final x = size.width - 18 - i * 13.0;
+      canvas.drawLine(Offset(x, 0), Offset(x - 45, 52), diagonal);
+    }
+    final dot = Paint()..color = const Color(0xFFFFE8BE).withValues(alpha: .28);
+    canvas.drawCircle(Offset(size.width - 27, size.height - 30), 1.6, dot);
+    canvas.drawCircle(Offset(25, 34), 1.3, dot);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
   @override
@@ -276,32 +316,209 @@ class _AuthScreenState extends State<AuthScreen> {
     });
   }
   @override
-  Widget build(BuildContext context) => Scaffold(body: SafeArea(child: Center(child: SingleChildScrollView(
-    padding: const EdgeInsets.all(24),
-    child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 460), child: Form(key: form, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Container(width: 66, height: 66, decoration: BoxDecoration(color: dark, borderRadius: BorderRadius.circular(20)), child: const Icon(Icons.content_cut, color: gold, size: 34)),
-      const SizedBox(height: 20),
-      const Text('STYLO', style: TextStyle(color: ink, fontSize: 27, fontWeight: FontWeight.w900, letterSpacing: 2)),
-      const Text('Tu estilo. Tu barbería. Tu momento.', style: TextStyle(color: muted)),
-      const SizedBox(height: 30),
-      Text(registering ? 'Crea tu cuenta' : 'Bienvenido de nuevo', style: const TextStyle(color: ink, fontSize: 23, fontWeight: FontWeight.w900)),
-      const SizedBox(height: 18),
-      if (registering) ...[
-        TextFormField(controller: name, decoration: const InputDecoration(labelText: 'Nombre completo'), validator: (v) => v == null || v.trim().length < 2 ? 'Escribe tu nombre' : null),
-        const SizedBox(height: 12),
-        TextFormField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Teléfono (opcional)')),
-        const SizedBox(height: 12),
-      ],
-      TextFormField(controller: email, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'Correo electrónico'), validator: (v) => v == null || !v.contains('@') ? 'Escribe un correo válido' : null),
-      const SizedBox(height: 12),
-      TextFormField(controller: password, obscureText: obscure, decoration: InputDecoration(labelText: 'Contraseña', suffixIcon: IconButton(onPressed: () => setState(() => obscure = !obscure), icon: Icon(obscure ? Icons.visibility : Icons.visibility_off))), validator: (v) => v == null || v.length < 8 ? 'Usa al menos 8 caracteres' : null),
-      if (!registering) Align(alignment: Alignment.centerRight, child: TextButton(onPressed: loading ? null : resetPassword, child: const Text('¿Olvidaste tu contraseña?'))),
-      if (message != null) Padding(padding: const EdgeInsets.only(top: 14), child: Text(message!, style: TextStyle(color: messageSuccess ? gold : Colors.redAccent))),
-      const SizedBox(height: 20),
-      FilledButton(onPressed: loading ? null : submit, style: FilledButton.styleFrom(backgroundColor: dark, foregroundColor: gold, padding: const EdgeInsets.symmetric(vertical: 16)), child: Text(loading ? 'UN MOMENTO...' : registering ? 'CREAR CUENTA' : 'INICIAR SESIÓN')),
-      TextButton(onPressed: loading ? null : () => setState(() { registering = !registering; message = null; }), child: Text(registering ? 'Ya tengo cuenta · Iniciar sesión' : '¿Eres nuevo? · Crear cuenta', style: const TextStyle(color: ink))),
-    ]))),
-  ))));
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: const Color(0xFF21180F),
+    body: SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 30),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 460),
+            child: Form(
+              key: form,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Signature brand panel: decorative linework and a centered wordmark.
+                  Container(
+                    height: 218,
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(30),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF49331F), Color(0xFF261B12), Color(0xFF17120D)],
+                        stops: [0, .48, 1],
+                      ),
+                      border: Border.all(color: gold.withValues(alpha: .48), width: 1.1),
+                      boxShadow: [
+                        BoxShadow(color: const Color(0xFF080604).withValues(alpha: .55), blurRadius: 28, offset: const Offset(0, 15)),
+                        BoxShadow(color: gold.withValues(alpha: .10), blurRadius: 24, spreadRadius: -5),
+                      ],
+                    ),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        CustomPaint(painter: _StyloAuthOrnamentPainter()),
+                        Positioned(
+                          top: 17, left: 20, right: 20,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Container(width: 22, height: 1, color: gold.withValues(alpha: .65)),
+                              const SizedBox(width: 9),
+                              Text('ESTILO · PRESENCIA · DISTINCIÓN',
+                                style: TextStyle(color: const Color(0xFFF0D8AA).withValues(alpha: .88), fontSize: 8, fontWeight: FontWeight.w800, letterSpacing: 1.5)),
+                              const SizedBox(width: 9),
+                              Container(width: 22, height: 1, color: gold.withValues(alpha: .65)),
+                            ],
+                          ),
+                        ),
+                        Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 52, height: 52,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: gold.withValues(alpha: .10),
+                                  border: Border.all(color: gold.withValues(alpha: .58), width: 1),
+                                  boxShadow: [BoxShadow(color: gold.withValues(alpha: .13), blurRadius: 20, spreadRadius: 1)],
+                                ),
+                                child: const Icon(Icons.content_cut_rounded, color: Color(0xFFF1D39B), size: 24),
+                              ),
+                              const SizedBox(height: 9),
+                              const Text('STYLO',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontFamily: 'serif',
+                                  color: Color(0xFFFFE8BE),
+                                  fontSize: 49,
+                                  height: 1,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: 6.5,
+                                  shadows: [Shadow(color: Color(0xAA000000), blurRadius: 14, offset: Offset(0, 4))],
+                                )),
+                              const SizedBox(height: 9),
+                              Text('TU ESTILO. TU BARBERÍA. TU MOMENTO.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(color: const Color(0xFFF4E4CA).withValues(alpha: .84), fontSize: 8, fontWeight: FontWeight.w700, letterSpacing: 1.35)),
+                            ],
+                          ),
+                        ),
+                        Positioned(
+                          bottom: 13, left: 0, right: 0,
+                          child: Center(child: Container(width: 54, height: 1, decoration: BoxDecoration(
+                            gradient: LinearGradient(colors: [Colors.transparent, gold.withValues(alpha: .8), Colors.transparent]),
+                          ))),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(28),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft, end: Alignment.bottomRight,
+                        colors: [Color(0xFF3B2C1F), Color(0xFF2B2117), Color(0xFF241B13)],
+                      ),
+                      border: Border.all(color: gold.withValues(alpha: .24), width: 1),
+                      boxShadow: [
+                        BoxShadow(color: Colors.black.withValues(alpha: .38), blurRadius: 25, offset: const Offset(0, 12)),
+                        BoxShadow(color: gold.withValues(alpha: .045), blurRadius: 18, spreadRadius: -4),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(children: [
+                          Container(width: 4, height: 27, decoration: BoxDecoration(
+                            color: gold, borderRadius: BorderRadius.circular(8),
+                            boxShadow: [BoxShadow(color: gold.withValues(alpha: .35), blurRadius: 9)],
+                          )),
+                          const SizedBox(width: 11),
+                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(registering ? 'BIENVENIDO A STYLO' : 'TU PRÓXIMO NIVEL COMIENZA AQUÍ',
+                              style: const TextStyle(color: gold, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 1.15)),
+                            const SizedBox(height: 3),
+                            Text(registering ? 'Crea tu cuenta' : 'Bienvenido de nuevo',
+                              style: const TextStyle(color: ink, fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: -.45)),
+                          ])),
+                        ]),
+                        const SizedBox(height: 20),
+                        if (registering) ...[
+                          TextFormField(controller: name, textCapitalization: TextCapitalization.words,
+                            decoration: const InputDecoration(labelText: 'Nombre completo', prefixIcon: Icon(Icons.person_outline_rounded)),
+                            validator: (v) => v == null || v.trim().length < 2 ? 'Escribe tu nombre' : null),
+                          const SizedBox(height: 12),
+                          TextFormField(controller: phone, keyboardType: TextInputType.phone,
+                            decoration: const InputDecoration(labelText: 'Teléfono (opcional)', prefixIcon: Icon(Icons.phone_outlined))),
+                          const SizedBox(height: 12),
+                        ],
+                        TextFormField(controller: email, keyboardType: TextInputType.emailAddress, autofillHints: const [AutofillHints.email],
+                          decoration: const InputDecoration(labelText: 'Correo electrónico', prefixIcon: Icon(Icons.mail_outline_rounded)),
+                          validator: (v) => v == null || !v.contains('@') ? 'Escribe un correo válido' : null),
+                        const SizedBox(height: 12),
+                        TextFormField(controller: password, obscureText: obscure, autofillHints: [registering ? AutofillHints.newPassword : AutofillHints.password],
+                          decoration: InputDecoration(labelText: 'Contraseña', prefixIcon: const Icon(Icons.lock_outline_rounded),
+                            suffixIcon: IconButton(onPressed: () => setState(() => obscure = !obscure),
+                              icon: Icon(obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined))),
+                          validator: (v) => v == null || v.length < 8 ? 'Usa al menos 8 caracteres' : null),
+                        if (!registering)
+                          Align(alignment: Alignment.centerRight,
+                            child: TextButton(onPressed: loading ? null : resetPassword,
+                              child: const Text('¿Olvidaste tu contraseña?'))),
+                        if (message != null) ...[
+                          const SizedBox(height: 12),
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: (messageSuccess ? gold : const Color(0xFFE07878)).withValues(alpha: .10),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: (messageSuccess ? gold : const Color(0xFFE07878)).withValues(alpha: .28)),
+                            ),
+                            child: Text(message!, style: TextStyle(color: messageSuccess ? const Color(0xFFFFE4AE) : const Color(0xFFFFB4A9), fontSize: 12, height: 1.4)),
+                          ),
+                        ],
+                        const SizedBox(height: 18),
+                        Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(18),
+                            boxShadow: [BoxShadow(color: gold.withValues(alpha: .22), blurRadius: 16, offset: const Offset(0, 6))],
+                          ),
+                          child: FilledButton(
+                            onPressed: loading ? null : submit,
+                            style: FilledButton.styleFrom(
+                              backgroundColor: const Color(0xFFE8C98F),
+                              foregroundColor: const Color(0xFF281D12),
+                              disabledBackgroundColor: gold.withValues(alpha: .45),
+                              padding: const EdgeInsets.symmetric(vertical: 17),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                              textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.05),
+                            ),
+                            child: Text(loading ? 'UN MOMENTO...' : registering ? 'CREAR MI CUENTA' : 'INICIAR SESIÓN'),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        TextButton(
+                          onPressed: loading ? null : () => setState(() { registering = !registering; message = null; }),
+                          child: Text(registering ? 'Ya tengo cuenta · Iniciar sesión' : '¿Eres nuevo en Stylo? · Crear cuenta',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: Color(0xFFF0D8AA), fontSize: 11, fontWeight: FontWeight.w700)),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    Icon(Icons.verified_user_outlined, color: gold.withValues(alpha: .68), size: 13),
+                    const SizedBox(width: 7),
+                    Text('UNA EXPERIENCIA STYLO · EXCLUSIVA Y PERSONAL',
+                      style: TextStyle(color: muted.withValues(alpha: .75), fontSize: 8, fontWeight: FontWeight.w700, letterSpacing: .75)),
+                  ]),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
 }
 
 class MainShell extends StatefulWidget {
