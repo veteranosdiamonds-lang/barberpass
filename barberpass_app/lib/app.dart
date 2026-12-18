@@ -6,7 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:barberpass_app/push_notifications.dart';
 
 // Stylo signature palette: warm obsidian, espresso graphite, champagne gold and soft ivory.
-const ink = Color(0xFFFFF8EB), dark = Color(0xFF19140F), cream = Color(0xFF14110E), paper = Color(0xF024201A), gold = Color(0xFFDDBB78), muted = Color(0xFFB8AA96);
+const ink = Color(0xFFFFF8EB), dark = Color(0xFF19140F), cream = Color(0xFF241C13), paper = Color(0xF033291F), gold = Color(0xFFDDBB78), muted = Color(0xFFB8AA96);
 
 Future<void> launchBarberPass() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -42,9 +42,9 @@ class BarberPass extends StatelessWidget {
         style: TextButton.styleFrom(foregroundColor: gold, textStyle: const TextStyle(fontWeight: FontWeight.w800)),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: const Color(0xFF29251F),
+        backgroundColor: const Color(0xFF3A3024),
         selectedColor: gold.withValues(alpha: .20),
-        disabledColor: const Color(0xFF302820),
+        disabledColor: const Color(0xFF3A3024),
         secondarySelectedColor: gold.withValues(alpha: .20),
         labelStyle: const TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w700),
         secondaryLabelStyle: const TextStyle(color: gold, fontSize: 11, fontWeight: FontWeight.w800),
@@ -53,14 +53,14 @@ class BarberPass extends StatelessWidget {
         side: BorderSide(color: gold.withValues(alpha: .16)),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: const Color(0xFF29251F),
+        backgroundColor: const Color(0xFF3A3024),
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26), side: BorderSide(color: gold.withValues(alpha: .18))),
         titleTextStyle: const TextStyle(color: ink, fontSize: 18, fontWeight: FontWeight.w900),
         contentTextStyle: const TextStyle(color: muted, fontSize: 13, height: 1.45),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: Color(0xFF302820),
+        backgroundColor: Color(0xFF3A3024),
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
         dragHandleColor: gold,
@@ -71,14 +71,14 @@ class BarberPass extends StatelessWidget {
       ),
       dividerTheme: DividerThemeData(color: Colors.white.withValues(alpha: .08), thickness: 1),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: const Color(0xFF302A22),
+        backgroundColor: const Color(0xFF3A3024),
         contentTextStyle: const TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w600),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: gold.withValues(alpha: .22))),
       ),
       navigationBarTheme: NavigationBarThemeData(
         height: 70,
-        backgroundColor: const Color(0xF0221C15),
+        backgroundColor: const Color(0xF0342A1F),
         indicatorColor: gold.withValues(alpha: .16),
         labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
           color: states.contains(WidgetState.selected) ? gold : muted,
@@ -86,7 +86,7 @@ class BarberPass extends StatelessWidget {
         )),
       ),
       inputDecorationTheme: InputDecorationTheme(
-        filled: true, fillColor: const Color(0xFF29251F),
+        filled: true, fillColor: const Color(0xFF3A3024),
         contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 17),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none),
         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide(color: Colors.white.withValues(alpha: .08))),
@@ -441,7 +441,7 @@ class _MainShellState extends State<MainShell> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 7),
             decoration: BoxDecoration(
-              color: const Color(0xF0141619),
+              color: const Color(0xF0342A1F),
               borderRadius: BorderRadius.circular(28),
               border: Border.all(color: gold.withValues(alpha: .20)),
               boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .34), blurRadius: 22, offset: const Offset(0, 8))],
@@ -713,7 +713,7 @@ class _ProfessionalAgendaOverviewState extends State<_ProfessionalAgendaOverview
       final nextDate = next == null ? null : DateTime.tryParse(next['starts_at'].toString())?.toLocal();
       return Container(
         padding: const EdgeInsets.all(17),
-        decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF332C23), Color(0xFF211C16)]), borderRadius: BorderRadius.circular(24), border: Border.all(color: gold.withValues(alpha: .24))),
+        decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF332C23), Color(0xFF2A2117)]), borderRadius: BorderRadius.circular(24), border: Border.all(color: gold.withValues(alpha: .24))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [const Expanded(child: Text('TU AGENDA', style: TextStyle(color: gold, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.5))), if (snapshot.connectionState == ConnectionState.waiting) const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: gold)) else const Icon(Icons.event_available_rounded, color: gold, size: 18)]),
           const SizedBox(height: 12),
@@ -746,7 +746,7 @@ class _AgendaMetric extends StatelessWidget {
   final String value, label; final IconData icon;
   const _AgendaMetric({required this.value, required this.label, required this.icon});
   @override
-  Widget build(BuildContext context) => Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF292B2F), Color(0xFF29251F)]), borderRadius: BorderRadius.circular(16), border: Border.all(color: gold.withValues(alpha: .20)), boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .28), blurRadius: 15, offset: const Offset(0, 7)), BoxShadow(color: const Color(0xFFFFDFA3).withValues(alpha: .09), blurRadius: 18, spreadRadius: -4, offset: const Offset(-2, -2))]), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(icon, color: gold, size: 17), const SizedBox(height: 8), Text(value, style: const TextStyle(color: ink, fontSize: 24, fontWeight: FontWeight.w900, decoration: TextDecoration.none)), Text(label, style: const TextStyle(color: muted, fontSize: 10, decoration: TextDecoration.none))]));
+  Widget build(BuildContext context) => Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF403426), Color(0xFF3A3024)]), borderRadius: BorderRadius.circular(16), border: Border.all(color: gold.withValues(alpha: .20)), boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .28), blurRadius: 15, offset: const Offset(0, 7)), BoxShadow(color: const Color(0xFFFFDFA3).withValues(alpha: .09), blurRadius: 18, spreadRadius: -4, offset: const Offset(-2, -2))]), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(icon, color: gold, size: 17), const SizedBox(height: 8), Text(value, style: const TextStyle(color: ink, fontSize: 24, fontWeight: FontWeight.w900, decoration: TextDecoration.none)), Text(label, style: const TextStyle(color: muted, fontSize: 10, decoration: TextDecoration.none))]));
 }
 
 class _ProfessionalActionTile extends StatelessWidget {
@@ -803,7 +803,7 @@ class HomePage extends StatelessWidget {
               borderRadius: BorderRadius.circular(15),
               boxShadow: [BoxShadow(color: gold.withValues(alpha: .22), blurRadius: 18, offset: const Offset(0, 7))],
             ),
-            child: const Icon(Icons.content_cut_rounded, color: Color(0xFF1C1812), size: 22),
+            child: const Icon(Icons.content_cut_rounded, color: Color(0xFF2A2117), size: 22),
           ),
           const SizedBox(width: 12),
           const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -854,7 +854,7 @@ class HomePage extends StatelessWidget {
                 const SizedBox(height: 17),
                 SizedBox(width: double.infinity, child: FilledButton(
                   onPressed: onExplore,
-                  style: FilledButton.styleFrom(backgroundColor: const Color(0xFFD6B34A), foregroundColor: const Color(0xFF1C1812), padding: const EdgeInsets.symmetric(vertical: 17)),
+                  style: FilledButton.styleFrom(backgroundColor: const Color(0xFFD6B34A), foregroundColor: const Color(0xFF2A2117), padding: const EdgeInsets.symmetric(vertical: 17)),
                   child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [Text('DESCUBRIR BARBERÍAS'), SizedBox(width: 9), Icon(Icons.arrow_forward_rounded, size: 18)]),
                 )),
               ]),
@@ -885,7 +885,7 @@ class HomePage extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: [Color(0xFF352D23), Color(0xFF211C16)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+              gradient: const LinearGradient(colors: [Color(0xFF352D23), Color(0xFF2A2117)], begin: Alignment.topLeft, end: Alignment.bottomRight),
               borderRadius: BorderRadius.circular(24),
               border: Border.all(color: gold.withValues(alpha: .22)),
             ),
@@ -1180,7 +1180,7 @@ class _ShopDetailsPageState extends State<ShopDetailsPage> {
             if ((widget.shop['address'] ?? '').toString().isNotEmpty)
               Padding(padding: const EdgeInsets.only(top: 12), child: Row(children: [const Icon(Icons.place_outlined, color: gold, size: 16), const SizedBox(width: 7), Expanded(child: Text(widget.shop['address'].toString(), style: const TextStyle(color: muted, fontSize: 12)))])),
             if ((widget.shop['description'] ?? '').toString().isNotEmpty)
-              Container(margin: const EdgeInsets.only(top: 17), padding: const EdgeInsets.all(16), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF352D23), Color(0xFF211C16)]), borderRadius: BorderRadius.circular(22), border: Border.all(color: gold.withValues(alpha: .16))), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Container(margin: const EdgeInsets.only(top: 17), padding: const EdgeInsets.all(16), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF352D23), Color(0xFF2A2117)]), borderRadius: BorderRadius.circular(22), border: Border.all(color: gold.withValues(alpha: .16))), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Text('LA ESENCIA DEL LUGAR', style: TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.4)),
                 const SizedBox(height: 7),
                 Text(widget.shop['description'].toString(), style: const TextStyle(color: ink, fontSize: 13, height: 1.55)),
@@ -1215,7 +1215,7 @@ class ServiceCard extends StatelessWidget {
       margin: const EdgeInsets.only(top: 11),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF332C23), Color(0xFF1C1812)]),
+        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF332C23), Color(0xFF2A2117)]),
         borderRadius: BorderRadius.circular(23),
         border: Border.all(color: gold.withValues(alpha: .17)),
         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .16), blurRadius: 16, offset: const Offset(0, 7))],
@@ -1368,7 +1368,7 @@ class _CreateBookingPageState extends State<CreateBookingPage> {
       Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF3A3125), Color(0xFF29251F)]),
+          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF3A3125), Color(0xFF3A3024)]),
           borderRadius: BorderRadius.circular(25),
           border: Border.all(color: gold.withValues(alpha: .24)),
         ),
@@ -1583,7 +1583,7 @@ class _BookingPageState extends State<BookingPage> {
                   Container(
                     width: 48, height: 48,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF3A3125), Color(0xFF29251F)]),
+                      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF3A3125), Color(0xFF3A3024)]),
                       borderRadius: BorderRadius.circular(17),
                       border: Border.all(color: gold.withValues(alpha: .32)),
                       boxShadow: [BoxShadow(color: gold.withValues(alpha: .10), blurRadius: 20, offset: const Offset(0, 6))],
@@ -1595,7 +1595,7 @@ class _BookingPageState extends State<BookingPage> {
                 Container(
                   padding: const EdgeInsets.fromLTRB(15, 15, 15, 13),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF332C23), Color(0xFF211C16)]),
+                    gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF332C23), Color(0xFF2A2117)]),
                     borderRadius: BorderRadius.circular(25),
                     border: Border.all(color: gold.withValues(alpha: .22)),
                     boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .20), blurRadius: 18, offset: const Offset(0, 8))],
@@ -1662,7 +1662,7 @@ class _BookingPageState extends State<BookingPage> {
                           showCheckmark: false,
                           labelStyle: TextStyle(color: statusFilter == label ? dark : muted, fontSize: 10, fontWeight: FontWeight.w800, decoration: TextDecoration.none),
                           selectedColor: gold,
-                          backgroundColor: const Color(0xFF29251F),
+                          backgroundColor: const Color(0xFF3A3024),
                           side: BorderSide(color: statusFilter == label ? gold : Colors.white.withValues(alpha: .10)),
                           shape: const StadiumBorder(),
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
@@ -1696,7 +1696,7 @@ class _BookingPageState extends State<BookingPage> {
                     return Container(
                       margin: const EdgeInsets.only(bottom: 12),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF332C23), Color(0xFF1C1812)]),
+                        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF332C23), Color(0xFF2A2117)]),
                         borderRadius: BorderRadius.circular(23),
                         border: Border.all(color: gold.withValues(alpha: .15)),
                         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .16), blurRadius: 15, offset: const Offset(0, 6))],
@@ -1903,7 +1903,7 @@ class _ProfilePageState extends State<ProfilePage> {
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF3A3125), Color(0xFF29251F), Color(0xFF17130F)]),
+              gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF3A3125), Color(0xFF3A3024), Color(0xFF30251A)]),
               borderRadius: BorderRadius.circular(28),
               border: Border.all(color: gold.withValues(alpha: .25)),
               boxShadow: [BoxShadow(color: gold.withValues(alpha: .08), blurRadius: 24, offset: const Offset(0, 9))],
@@ -1912,7 +1912,7 @@ class _ProfilePageState extends State<ProfilePage> {
               Container(
                 width: 67, height: 67,
                 decoration: BoxDecoration(shape: BoxShape.circle, gradient: const LinearGradient(colors: [Color(0xFFF7E6A5), Color(0xFF9A6B36)]), boxShadow: [BoxShadow(color: gold.withValues(alpha: .22), blurRadius: 18)]),
-                child: const Icon(Icons.person_rounded, color: Color(0xFF1C1812), size: 36),
+                child: const Icon(Icons.person_rounded, color: Color(0xFF2A2117), size: 36),
               ),
               const SizedBox(width: 15),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1962,7 +1962,7 @@ class _ProfilePageState extends State<ProfilePage> {
           sectionLabel('PREFERENCIAS', 'Modo de uso'),
           Container(
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF332C23), Color(0xFF211C16)]), borderRadius: BorderRadius.circular(22), border: Border.all(color: gold.withValues(alpha: .15))),
+            decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF332C23), Color(0xFF2A2117)]), borderRadius: BorderRadius.circular(22), border: Border.all(color: gold.withValues(alpha: .15))),
             child: Column(children: [
               Row(children: [
                 Container(width: 42, height: 42, decoration: BoxDecoration(color: gold.withValues(alpha: .13), borderRadius: BorderRadius.circular(14)), child: Icon(widget.professionalMode ? Icons.storefront_rounded : Icons.person_rounded, color: gold)),
@@ -2163,7 +2163,7 @@ class _CreateShopPageState extends State<CreateShopPage> {
       Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF3A3125), Color(0xFF29251F)]),
+          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF3A3125), Color(0xFF3A3024)]),
           borderRadius: BorderRadius.circular(27),
           border: Border.all(color: gold.withValues(alpha: .28)),
         ),
@@ -2763,7 +2763,7 @@ void showMessage(BuildContext context, String message) {
       duration: const Duration(seconds: 3),
       behavior: SnackBarBehavior.floating,
       margin: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-      backgroundColor: const Color(0xFF302A22),
+      backgroundColor: const Color(0xFF3A3024),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
         side: BorderSide(color: gold.withValues(alpha: .24)),
