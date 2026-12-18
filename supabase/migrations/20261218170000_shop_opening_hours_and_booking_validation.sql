@@ -14,7 +14,7 @@ create table if not exists public.shop_opening_hours (
 
 alter table public.shop_opening_hours enable row level security;
 grant select on public.shop_opening_hours to anon, authenticated;
-grant update on public.shop_opening_hours to authenticated;
+grant update (is_closed, opens_at, closes_at, updated_at) on public.shop_opening_hours to authenticated;
 
 create policy "Public can view hours of active shops"
 on public.shop_opening_hours for select to anon, authenticated
