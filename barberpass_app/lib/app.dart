@@ -137,7 +137,7 @@ class _AuthScreenState extends State<AuthScreen> {
     try {
       final auth = Supabase.instance.client.auth;
       if (registering) {
-        final result = await auth.signUp(email: email.text.trim(), password: password.text, data: {'full_name': name.text.trim(), 'phone': phone.text.trim()});
+        final result = await auth.signUp(email: email.text.trim(), password: password.text, emailRedirectTo: 'com.barberpass.barberpass_app://login-callback', data: {'full_name': name.text.trim(), 'phone': phone.text.trim()});
         if (result.session == null) {
           setState(() { message = 'Cuenta creada. Confirma tu correo y luego inicia sesión.'; messageSuccess = true; });
         } else if (result.user != null) {
