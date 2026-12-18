@@ -222,7 +222,13 @@ class _MainShellState extends State<MainShell> {
   @override
   void initState() {
     super.initState();
-    professionalMode = Supabase.instance.client.auth.currentUser?.userMetadata?['active_mode'] == 'professional';
+    if (!widget.preview) {
+      try {
+        professionalMode = Supabase.instance.client.auth.currentUser?.userMetadata?['active_mode'] == 'professional';
+      } catch (_) {
+        professionalMode = false;
+      }
+    }
   }
 
   Future<void> changeMode(bool professional) async {
