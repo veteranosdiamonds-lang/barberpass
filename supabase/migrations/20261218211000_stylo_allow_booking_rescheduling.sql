@@ -86,5 +86,5 @@ $$;
 -- Validate the business's local opening hours for both new and moved bookings.
 drop trigger if exists validate_booking_business_hours on public.bookings;
 create trigger validate_booking_business_hours
-before insert or update of starts_at, ends_at on public.bookings
+before insert or update on public.bookings
 for each row execute function public.validate_booking_business_hours();
