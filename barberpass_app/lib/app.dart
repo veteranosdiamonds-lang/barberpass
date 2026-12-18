@@ -26,10 +26,53 @@ class BarberPass extends StatelessWidget {
       useMaterial3: true,
       brightness: Brightness.dark,
       scaffoldBackgroundColor: cream,
-      colorScheme: ColorScheme.fromSeed(seedColor: gold, brightness: Brightness.dark, surface: paper),
+      colorScheme: ColorScheme.fromSeed(seedColor: gold, brightness: Brightness.dark, surface: paper).copyWith(
+        primary: gold, secondary: const Color(0xFFFFC995), surface: paper,
+        onSurface: ink, outline: muted.withValues(alpha: .24),
+      ),
       appBarTheme: const AppBarTheme(
         backgroundColor: cream, foregroundColor: ink, elevation: 0,
         centerTitle: false, scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
+        titleTextStyle: TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: -.2),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(foregroundColor: gold, textStyle: const TextStyle(fontWeight: FontWeight.w800)),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: const Color(0xFF211B19),
+        selectedColor: gold.withValues(alpha: .20),
+        disabledColor: const Color(0xFF211B19),
+        secondarySelectedColor: gold.withValues(alpha: .20),
+        labelStyle: const TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w700),
+        secondaryLabelStyle: const TextStyle(color: gold, fontSize: 11, fontWeight: FontWeight.w800),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: gold.withValues(alpha: .16))),
+        side: BorderSide(color: gold.withValues(alpha: .16)),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: const Color(0xFF211B19),
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26), side: BorderSide(color: gold.withValues(alpha: .18))),
+        titleTextStyle: const TextStyle(color: ink, fontSize: 18, fontWeight: FontWeight.w900),
+        contentTextStyle: const TextStyle(color: muted, fontSize: 13, height: 1.45),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: Color(0xFF211B19),
+        surfaceTintColor: Colors.transparent,
+        showDragHandle: true,
+        dragHandleColor: gold,
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.selected) ? gold : muted),
+        trackColor: WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.selected) ? gold.withValues(alpha: .30) : Colors.white12),
+      ),
+      dividerTheme: DividerThemeData(color: Colors.white.withValues(alpha: .08), thickness: 1),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: const Color(0xFF30241F),
+        contentTextStyle: const TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w600),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: gold.withValues(alpha: .22))),
       ),
       navigationBarTheme: NavigationBarThemeData(
         height: 70,
@@ -1314,12 +1357,37 @@ class _CreateBookingPageState extends State<CreateBookingPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Confirmar reserva')),
-    body: ListView(padding: const EdgeInsets.all(20), children: [
-      Text(widget.shop['name']?.toString() ?? 'Barbería',
-          style: const TextStyle(color: ink, fontSize: 22, fontWeight: FontWeight.w900)),
-      const SizedBox(height: 5),
-      Text(widget.service['name']?.toString() ?? 'Servicio', style: const TextStyle(color: muted)),
+    body: ListView(padding: const EdgeInsets.fromLTRB(18, 10, 18, 28), children: [
+      Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF513326), Color(0xFF211916)]),
+          borderRadius: BorderRadius.circular(25),
+          border: Border.all(color: gold.withValues(alpha: .24)),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Row(children: [
+            Icon(Icons.auto_awesome_rounded, color: Color(0xFFFFD2A7), size: 15),
+            SizedBox(width: 7),
+            Text('TU PRÓXIMA EXPERIENCIA', style: TextStyle(color: Color(0xFFFFD2A7), fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+          ]),
+          const SizedBox(height: 13),
+          Text(widget.shop['name']?.toString() ?? 'Barbería', style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 4),
+          Text(widget.service['name']?.toString() ?? 'Servicio', style: const TextStyle(color: Color(0xFFE5DAD1), fontSize: 12)),
+          const SizedBox(height: 13),
+          Row(children: [
+            const Icon(Icons.schedule_rounded, color: gold, size: 15),
+            const SizedBox(width: 6),
+            Text('${widget.service['duration_minutes'] ?? 30} min', style: const TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w700)),
+            const Spacer(),
+            Text('${widget.service['currency'] ?? 'USD'} ${(widget.service['price'] as num?)?.toStringAsFixed(2) ?? widget.service['price']}', style: const TextStyle(color: Color(0xFFFFC995), fontSize: 17, fontWeight: FontWeight.w900)),
+          ]),
+        ]),
+      ),
       const SizedBox(height: 20),
+      const Text('ELIGE QUIÉN TE ATENDERÁ', style: TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.3)),
+      const SizedBox(height: 9),
       DropdownButtonFormField<String>(
         initialValue: barberId,
         decoration: const InputDecoration(labelText: 'Selecciona tu profesional'),
@@ -2685,4 +2753,19 @@ class EmptyPanel extends StatelessWidget {
     if (action != null && onAction != null) ...[const SizedBox(height: 12), FilledButton(onPressed: onAction, style: FilledButton.styleFrom(backgroundColor: dark, foregroundColor: gold), child: Text(action!))],
   ]));
 }
-void showMessage(BuildContext context, String message) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+void showMessage(BuildContext context, String message) {
+  final messenger = ScaffoldMessenger.of(context);
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(
+      content: Text(message),
+      duration: const Duration(seconds: 3),
+      behavior: SnackBarBehavior.floating,
+      margin: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+      backgroundColor: const Color(0xFF30241F),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: gold.withValues(alpha: .24)),
+      ),
+    ));
+}
