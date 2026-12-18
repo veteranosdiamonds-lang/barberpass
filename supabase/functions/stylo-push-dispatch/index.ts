@@ -257,8 +257,7 @@ Deno.serve(async (req: Request) => {
       }
 
       const responseText = await fcmResponse.text();
-      const isInvalidToken = fcmResponse.status === 404 ||
-        responseText.includes("UNREGISTERED");
+      const isInvalidToken = responseText.includes("UNREGISTERED");
 
       if (isInvalidToken) {
         await supabase.from("push_tokens").delete().eq("token", item.token);
