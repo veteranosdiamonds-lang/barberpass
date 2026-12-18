@@ -5,7 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:barberpass_app/push_notifications.dart';
 
-const ink = Color(0xFFFFF7EE), dark = Color(0xFF2B211D), cream = Color(0xFF100F10), paper = Color(0xE625201E), gold = Color(0xFFE8AE76), muted = Color(0xFFC0ADA0);
+const ink = Color(0xFFF7F4EA), dark = Color(0xFF08090B), cream = Color(0xFF070809), paper = Color(0xF0181A1E), gold = Color(0xFFD6B34A), muted = Color(0xFFA7A9AE);
 
 Future<void> launchBarberPass() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,8 +27,8 @@ class BarberPass extends StatelessWidget {
       brightness: Brightness.dark,
       scaffoldBackgroundColor: cream,
       colorScheme: ColorScheme.fromSeed(seedColor: gold, brightness: Brightness.dark, surface: paper).copyWith(
-        primary: gold, secondary: const Color(0xFFFFC995), surface: paper,
-        onSurface: ink, outline: muted.withValues(alpha: .24),
+        primary: gold, secondary: const Color(0xFFF4D675), tertiary: const Color(0xFFB88A2B), surface: paper,
+        onSurface: ink, outline: muted.withValues(alpha: .24), error: const Color(0xFFE07878),
       ),
       appBarTheme: const AppBarTheme(
         backgroundColor: cream, foregroundColor: ink, elevation: 0,
@@ -36,11 +36,12 @@ class BarberPass extends StatelessWidget {
         surfaceTintColor: Colors.transparent,
         titleTextStyle: TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: -.2),
       ),
+      textSelectionTheme: TextSelectionThemeData(cursorColor: gold, selectionColor: gold.withValues(alpha: .28), selectionHandleColor: gold),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(foregroundColor: gold, textStyle: const TextStyle(fontWeight: FontWeight.w800)),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: const Color(0xFF211B19),
+        backgroundColor: const Color(0xFF17191D),
         selectedColor: gold.withValues(alpha: .20),
         disabledColor: const Color(0xFF211B19),
         secondarySelectedColor: gold.withValues(alpha: .20),
@@ -51,7 +52,7 @@ class BarberPass extends StatelessWidget {
         side: BorderSide(color: gold.withValues(alpha: .16)),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: const Color(0xFF211B19),
+        backgroundColor: const Color(0xFF17191D),
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26), side: BorderSide(color: gold.withValues(alpha: .18))),
         titleTextStyle: const TextStyle(color: ink, fontSize: 18, fontWeight: FontWeight.w900),
@@ -69,7 +70,7 @@ class BarberPass extends StatelessWidget {
       ),
       dividerTheme: DividerThemeData(color: Colors.white.withValues(alpha: .08), thickness: 1),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: const Color(0xFF30241F),
+        backgroundColor: const Color(0xFF202226),
         contentTextStyle: const TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w600),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: gold.withValues(alpha: .22))),
@@ -84,7 +85,7 @@ class BarberPass extends StatelessWidget {
         )),
       ),
       inputDecorationTheme: InputDecorationTheme(
-        filled: true, fillColor: const Color(0xFF211B19),
+        filled: true, fillColor: const Color(0xFF17191D),
         contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 17),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none),
         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide(color: Colors.white.withValues(alpha: .08))),
@@ -293,7 +294,7 @@ class _AuthScreenState extends State<AuthScreen> {
       const SizedBox(height: 12),
       TextFormField(controller: password, obscureText: obscure, decoration: InputDecoration(labelText: 'Contraseña', suffixIcon: IconButton(onPressed: () => setState(() => obscure = !obscure), icon: Icon(obscure ? Icons.visibility : Icons.visibility_off))), validator: (v) => v == null || v.length < 8 ? 'Usa al menos 8 caracteres' : null),
       if (!registering) Align(alignment: Alignment.centerRight, child: TextButton(onPressed: loading ? null : resetPassword, child: const Text('¿Olvidaste tu contraseña?'))),
-      if (message != null) Padding(padding: const EdgeInsets.only(top: 14), child: Text(message!, style: TextStyle(color: messageSuccess ? Colors.greenAccent : Colors.redAccent))),
+      if (message != null) Padding(padding: const EdgeInsets.only(top: 14), child: Text(message!, style: TextStyle(color: messageSuccess ? gold : Colors.redAccent))),
       const SizedBox(height: 20),
       FilledButton(onPressed: loading ? null : submit, style: FilledButton.styleFrom(backgroundColor: dark, foregroundColor: gold, padding: const EdgeInsets.symmetric(vertical: 16)), child: Text(loading ? 'UN MOMENTO...' : registering ? 'CREAR CUENTA' : 'INICIAR SESIÓN')),
       TextButton(onPressed: loading ? null : () => setState(() { registering = !registering; message = null; }), child: Text(registering ? 'Ya tengo cuenta · Iniciar sesión' : '¿Eres nuevo? · Crear cuenta', style: const TextStyle(color: ink))),
@@ -439,7 +440,7 @@ class _MainShellState extends State<MainShell> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 7),
             decoration: BoxDecoration(
-              color: const Color(0xF01B1716),
+              color: const Color(0xF0141619),
               borderRadius: BorderRadius.circular(28),
               border: Border.all(color: gold.withValues(alpha: .20)),
               boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .34), blurRadius: 22, offset: const Offset(0, 8))],
@@ -546,7 +547,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
               child: Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: unread ? const Color(0xFF2C211D) : paper,
+                  color: unread ? const Color(0xFF24262A) : paper,
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: unread ? gold.withValues(alpha: .30) : Colors.white.withValues(alpha: .06)),
                 ),
@@ -644,7 +645,7 @@ class _ProfessionalHomePageState extends State<ProfessionalHomePage> {
                 Text('Tu espacio de trabajo', style: TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w900)),
               ]),
               const Spacer(),
-              Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7), decoration: BoxDecoration(color: const Color(0xFF26372B), borderRadius: BorderRadius.circular(30)), child: const Row(children: [Icon(Icons.circle, color: Color(0xFF8BD5A0), size: 7), SizedBox(width: 6), Text('ACTIVO', style: TextStyle(color: Color(0xFFB5E5C0), fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: .7))])),
+              Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7), decoration: BoxDecoration(color: const Color(0xFF24262A), borderRadius: BorderRadius.circular(30)), child: const Row(children: [Icon(Icons.circle, color: Color(0xFFD6B34A), size: 7), SizedBox(width: 6), Text('ACTIVO', style: TextStyle(color: Color(0xFFE9D48A), fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: .7))])),
             ]),
             const SizedBox(height: 19),
             ClipRRect(
@@ -655,10 +656,10 @@ class _ProfessionalHomePageState extends State<ProfessionalHomePage> {
                   : Image.network(image, fit: BoxFit.cover, errorBuilder: (_, _, _) => Container(color: dark, child: const Icon(Icons.storefront, color: gold, size: 48)))),
                 Container(height: 220, decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.black.withValues(alpha: .02), Colors.black.withValues(alpha: .86)]))),
                 Positioned(left: 18, right: 18, bottom: 18, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('TU NEGOCIO, TU ORGULLO', style: TextStyle(color: Color(0xFFFFD2A7), fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.4)),
+                  const Text('TU NEGOCIO, TU ORGULLO', style: TextStyle(color: Color(0xFFF4D675), fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.4)),
                   const SizedBox(height: 6),
                   Text(currentShop['name']?.toString() ?? 'Mi barbería', style: const TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.w900)),
-                  if (location.isNotEmpty) Text(location, style: const TextStyle(color: Color(0xFFE5DAD1), fontSize: 11)),
+                  if (location.isNotEmpty) Text(location, style: const TextStyle(color: Color(0xFFD6D3C9), fontSize: 11)),
                 ])),
               ]),
             ),
@@ -711,7 +712,7 @@ class _ProfessionalAgendaOverviewState extends State<_ProfessionalAgendaOverview
       final nextDate = next == null ? null : DateTime.tryParse(next['starts_at'].toString())?.toLocal();
       return Container(
         padding: const EdgeInsets.all(17),
-        decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF382820), Color(0xFF211A18)]), borderRadius: BorderRadius.circular(24), border: Border.all(color: gold.withValues(alpha: .24))),
+        decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF24262A), Color(0xFF15171A)]), borderRadius: BorderRadius.circular(24), border: Border.all(color: gold.withValues(alpha: .24))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [const Expanded(child: Text('TU AGENDA', style: TextStyle(color: gold, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.5))), if (snapshot.connectionState == ConnectionState.waiting) const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: gold)) else const Icon(Icons.event_available_rounded, color: gold, size: 18)]),
           const SizedBox(height: 12),
@@ -730,7 +731,7 @@ class _ProfessionalAgendaOverviewState extends State<_ProfessionalAgendaOverview
                 const SizedBox(height: 3),
                 Text(nextDate == null ? (snapshot.connectionState == ConnectionState.waiting ? 'Consultando agenda…' : 'No tienes citas próximas') : '${nextDate.day.toString().padLeft(2, '0')}/${nextDate.month.toString().padLeft(2, '0')} · ${TimeOfDay.fromDateTime(nextDate).format(context)}', style: const TextStyle(color: muted, fontSize: 11)),
               ])),
-              if (next != null) const Icon(Icons.circle, color: Color(0xFF8BD5A0), size: 8),
+              if (next != null) const Icon(Icons.circle, color: Color(0xFFD6B34A), size: 8),
             ])),
           ],
           const SizedBox(height: 13),
@@ -797,11 +798,11 @@ class HomePage extends StatelessWidget {
           Container(
             width: 43, height: 43,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: [Color(0xFFF3C18E), Color(0xFFB9794D)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+              gradient: const LinearGradient(colors: [Color(0xFFF3C18E), Color(0xFF9B762A)], begin: Alignment.topLeft, end: Alignment.bottomRight),
               borderRadius: BorderRadius.circular(15),
               boxShadow: [BoxShadow(color: gold.withValues(alpha: .22), blurRadius: 18, offset: const Offset(0, 7))],
             ),
-            child: const Icon(Icons.content_cut_rounded, color: Color(0xFF241811), size: 22),
+            child: const Icon(Icons.content_cut_rounded, color: Color(0xFF111316), size: 22),
           ),
           const SizedBox(width: 12),
           const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -824,7 +825,7 @@ class HomePage extends StatelessWidget {
               child: Image.network(
                 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=1400&q=92',
                 fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => Container(color: const Color(0xFF30231D), child: const Center(child: Icon(Icons.content_cut, color: gold, size: 70))),
+                errorBuilder: (_, _, _) => Container(color: const Color(0xFF24262A), child: const Center(child: Icon(Icons.content_cut, color: gold, size: 70))),
               ),
             ),
             Container(
@@ -838,21 +839,21 @@ class HomePage extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(color: Colors.black.withValues(alpha: .36), borderRadius: BorderRadius.circular(30), border: Border.all(color: Colors.white.withValues(alpha: .24))),
-                child: const Row(children: [Icon(Icons.workspace_premium_outlined, color: Color(0xFFFFD6A9), size: 14), SizedBox(width: 6), Text('EXPERIENCIAS CON ESTILO', style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.1))]),
+                child: const Row(children: [Icon(Icons.workspace_premium_outlined, color: Color(0xFFF4D675), size: 14), SizedBox(width: 6), Text('EXPERIENCIAS CON ESTILO', style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.1))]),
               ),
             ),
             Positioned(
               left: 22, right: 22, bottom: 23,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('NO ES SOLO UN CORTE.\nES TU FORMA DE SER.', style: TextStyle(color: Color(0xFFFFD2A7), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.7, height: 1.5)),
+                const Text('NO ES SOLO UN CORTE.\nES TU FORMA DE SER.', style: TextStyle(color: Color(0xFFF4D675), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.7, height: 1.5)),
                 const SizedBox(height: 9),
                 const Text('Tu mejor versión\nempieza aquí.', style: TextStyle(color: Colors.white, fontSize: 35, height: 1.02, fontWeight: FontWeight.w900, letterSpacing: -.8)),
                 const SizedBox(height: 10),
-                const Text('Encuentra barberías con personalidad, descubre su trabajo y reserva ese momento para ti.', style: TextStyle(color: Color(0xFFE5DAD1), fontSize: 13, height: 1.5)),
+                const Text('Encuentra barberías con personalidad, descubre su trabajo y reserva ese momento para ti.', style: TextStyle(color: Color(0xFFD6D3C9), fontSize: 13, height: 1.5)),
                 const SizedBox(height: 17),
                 SizedBox(width: double.infinity, child: FilledButton(
                   onPressed: onExplore,
-                  style: FilledButton.styleFrom(backgroundColor: const Color(0xFFE8AE76), foregroundColor: const Color(0xFF241811), padding: const EdgeInsets.symmetric(vertical: 17)),
+                  style: FilledButton.styleFrom(backgroundColor: const Color(0xFFD6B34A), foregroundColor: const Color(0xFF111316), padding: const EdgeInsets.symmetric(vertical: 17)),
                   child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [Text('DESCUBRIR BARBERÍAS'), SizedBox(width: 9), Icon(Icons.arrow_forward_rounded, size: 18)]),
                 )),
               ]),
@@ -883,7 +884,7 @@ class HomePage extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: [Color(0xFF34251F), Color(0xFF211A18)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+              gradient: const LinearGradient(colors: [Color(0xFF25272B), Color(0xFF15171A)], begin: Alignment.topLeft, end: Alignment.bottomRight),
               borderRadius: BorderRadius.circular(24),
               border: Border.all(color: gold.withValues(alpha: .22)),
             ),
@@ -914,7 +915,7 @@ class CategoryTile extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 5),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: [Color(0xFF30241F), Color(0xFF1E1917)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+        gradient: const LinearGradient(colors: [Color(0xFF24262A), Color(0xFF141619)], begin: Alignment.topLeft, end: Alignment.bottomRight),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: gold.withValues(alpha: .16)),
         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .16), blurRadius: 14, offset: const Offset(0, 6))],
@@ -923,7 +924,7 @@ class CategoryTile extends StatelessWidget {
         Container(
           width: 39, height: 39,
           decoration: BoxDecoration(color: gold.withValues(alpha: .14), borderRadius: BorderRadius.circular(14)),
-          child: Icon(icon, color: const Color(0xFFFFC995), size: 21),
+          child: Icon(icon, color: const Color(0xFFF4D675), size: 21),
         ),
         const SizedBox(height: 9),
         Text(label, style: const TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w800)),
@@ -1061,14 +1062,14 @@ class ShopCard extends StatelessWidget {
                     errorBuilder: (_, _, _) => Image.network(
                       'https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=1200&q=88',
                       fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => Container(color: const Color(0xFF30231D), child: const Icon(Icons.content_cut, color: gold, size: 42)),
+                      errorBuilder: (_, _, _) => Container(color: const Color(0xFF24262A), child: const Icon(Icons.content_cut, color: gold, size: 42)),
                     ),
                   ),
                   const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [Color(0xC9000000), Colors.transparent], stops: [0, .78]))),
                   Positioned(left: 14, top: 13, child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                     decoration: BoxDecoration(color: Colors.black.withValues(alpha: .38), borderRadius: BorderRadius.circular(30), border: Border.all(color: Colors.white.withValues(alpha: .2))),
-                    child: const Row(children: [Icon(Icons.auto_awesome_rounded, color: Color(0xFFFFD2A7), size: 12), SizedBox(width: 5), Text('STYLO SELECTION', style: TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 1.1))]),
+                    child: const Row(children: [Icon(Icons.auto_awesome_rounded, color: Color(0xFFF4D675), size: 12), SizedBox(width: 5), Text('STYLO SELECTION', style: TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 1.1))]),
                   )),
                 ]),
               ),
@@ -1162,7 +1163,7 @@ class _ShopDetailsPageState extends State<ShopDetailsPage> {
                     errorBuilder: (_, _, _) => Image.network(
                       'https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=1400&q=92',
                       fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => Container(color: const Color(0xFF30231D), child: const Icon(Icons.content_cut, color: gold, size: 58)),
+                      errorBuilder: (_, _, _) => Container(color: const Color(0xFF24262A), child: const Icon(Icons.content_cut, color: gold, size: 58)),
                     ),
                   ),
                   const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [Color(0xE6000000), Color(0x08000000)], stops: [0, .85]))),
@@ -1170,7 +1171,7 @@ class _ShopDetailsPageState extends State<ShopDetailsPage> {
                     Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: gold, borderRadius: BorderRadius.circular(30)), child: const Text('EXPERIENCIA STYLO', style: TextStyle(color: dark, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 1.1))),
                     const SizedBox(height: 9),
                     Text(widget.shop['name']?.toString() ?? 'Barbería', style: const TextStyle(color: Colors.white, fontSize: 27, height: 1.05, fontWeight: FontWeight.w900)),
-                    if (location.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 5), child: Row(children: [const Icon(Icons.location_on_outlined, color: Color(0xFFFFD2A7), size: 14), const SizedBox(width: 4), Text(location, style: const TextStyle(color: Colors.white70, fontSize: 11))])),
+                    if (location.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 5), child: Row(children: [const Icon(Icons.location_on_outlined, color: Color(0xFFF4D675), size: 14), const SizedBox(width: 4), Text(location, style: const TextStyle(color: Colors.white70, fontSize: 11))])),
                   ])),
                 ]),
               ),
@@ -1178,7 +1179,7 @@ class _ShopDetailsPageState extends State<ShopDetailsPage> {
             if ((widget.shop['address'] ?? '').toString().isNotEmpty)
               Padding(padding: const EdgeInsets.only(top: 12), child: Row(children: [const Icon(Icons.place_outlined, color: gold, size: 16), const SizedBox(width: 7), Expanded(child: Text(widget.shop['address'].toString(), style: const TextStyle(color: muted, fontSize: 12)))])),
             if ((widget.shop['description'] ?? '').toString().isNotEmpty)
-              Container(margin: const EdgeInsets.only(top: 17), padding: const EdgeInsets.all(16), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF34251F), Color(0xFF211A18)]), borderRadius: BorderRadius.circular(22), border: Border.all(color: gold.withValues(alpha: .16))), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Container(margin: const EdgeInsets.only(top: 17), padding: const EdgeInsets.all(16), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF25272B), Color(0xFF15171A)]), borderRadius: BorderRadius.circular(22), border: Border.all(color: gold.withValues(alpha: .16))), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Text('LA ESENCIA DEL LUGAR', style: TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.4)),
                 const SizedBox(height: 7),
                 Text(widget.shop['description'].toString(), style: const TextStyle(color: ink, fontSize: 13, height: 1.55)),
@@ -1213,7 +1214,7 @@ class ServiceCard extends StatelessWidget {
       margin: const EdgeInsets.only(top: 11),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF30231F), Color(0xFF1D1918)]),
+        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF24262A), Color(0xFF111316)]),
         borderRadius: BorderRadius.circular(23),
         border: Border.all(color: gold.withValues(alpha: .17)),
         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .16), blurRadius: 16, offset: const Offset(0, 7))],
@@ -1231,7 +1232,7 @@ class ServiceCard extends StatelessWidget {
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text('DESDE', style: TextStyle(color: muted, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
             const SizedBox(height: 3),
-            Text('$currency $price', style: const TextStyle(color: Color(0xFFFFC995), fontSize: 18, fontWeight: FontWeight.w900)),
+            Text('$currency $price', style: const TextStyle(color: Color(0xFFF4D675), fontSize: 18, fontWeight: FontWeight.w900)),
           ])),
           FilledButton.icon(onPressed: onBook, icon: const Icon(Icons.arrow_forward_rounded, size: 16), style: FilledButton.styleFrom(backgroundColor: gold, foregroundColor: dark, padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 13)), label: const Text('RESERVAR')),
         ]),
@@ -1366,27 +1367,27 @@ class _CreateBookingPageState extends State<CreateBookingPage> {
       Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF513326), Color(0xFF211916)]),
+          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF303236), Color(0xFF17191D)]),
           borderRadius: BorderRadius.circular(25),
           border: Border.all(color: gold.withValues(alpha: .24)),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Row(children: [
-            Icon(Icons.auto_awesome_rounded, color: Color(0xFFFFD2A7), size: 15),
+            Icon(Icons.auto_awesome_rounded, color: Color(0xFFF4D675), size: 15),
             SizedBox(width: 7),
-            Text('TU PRÓXIMA EXPERIENCIA', style: TextStyle(color: Color(0xFFFFD2A7), fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+            Text('TU PRÓXIMA EXPERIENCIA', style: TextStyle(color: Color(0xFFF4D675), fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
           ]),
           const SizedBox(height: 13),
           Text(widget.shop['name']?.toString() ?? 'Barbería', style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w900)),
           const SizedBox(height: 4),
-          Text(widget.service['name']?.toString() ?? 'Servicio', style: const TextStyle(color: Color(0xFFE5DAD1), fontSize: 12)),
+          Text(widget.service['name']?.toString() ?? 'Servicio', style: const TextStyle(color: Color(0xFFD6D3C9), fontSize: 12)),
           const SizedBox(height: 13),
           Row(children: [
             const Icon(Icons.schedule_rounded, color: gold, size: 15),
             const SizedBox(width: 6),
             Text('${widget.service['duration_minutes'] ?? 30} min', style: const TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w700)),
             const Spacer(),
-            Text('${widget.service['currency'] ?? 'USD'} ${(widget.service['price'] as num?)?.toStringAsFixed(2) ?? widget.service['price']}', style: const TextStyle(color: Color(0xFFFFC995), fontSize: 17, fontWeight: FontWeight.w900)),
+            Text('${widget.service['currency'] ?? 'USD'} ${(widget.service['price'] as num?)?.toStringAsFixed(2) ?? widget.service['price']}', style: const TextStyle(color: Color(0xFFF4D675), fontSize: 17, fontWeight: FontWeight.w900)),
           ]),
         ]),
       ),
@@ -1572,7 +1573,7 @@ class _BookingPageState extends State<BookingPage> {
                     Text(widget.professionalMode ? 'STYLO · AGENDA' : 'STYLO · TU EXPERIENCIA', style: const TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 2)),
                     const SizedBox(height: 7),
                     ShaderMask(
-                      shaderCallback: (bounds) => const LinearGradient(colors: [Color(0xFFFFE0BD), Color(0xFFE8AE76), Color(0xFFB9794D)]).createShader(bounds),
+                      shaderCallback: (bounds) => const LinearGradient(colors: [Color(0xFFFFF0B8), Color(0xFFD6B34A), Color(0xFF9B762A)]).createShader(bounds),
                       child: Text(widget.professionalMode ? 'Mi agenda' : 'Mis citas', style: const TextStyle(color: Colors.white, fontSize: 34, height: 1, fontWeight: FontWeight.w900, letterSpacing: -.9)),
                     ),
                     const SizedBox(height: 7),
@@ -1581,7 +1582,7 @@ class _BookingPageState extends State<BookingPage> {
                   Container(
                     width: 48, height: 48,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF493326), Color(0xFF211916)]),
+                      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF303236), Color(0xFF17191D)]),
                       borderRadius: BorderRadius.circular(17),
                       border: Border.all(color: gold.withValues(alpha: .32)),
                       boxShadow: [BoxShadow(color: gold.withValues(alpha: .10), blurRadius: 20, offset: const Offset(0, 6))],
@@ -1593,7 +1594,7 @@ class _BookingPageState extends State<BookingPage> {
                 Container(
                   padding: const EdgeInsets.fromLTRB(15, 15, 15, 13),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF382820), Color(0xFF211A18)]),
+                    gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF24262A), Color(0xFF15171A)]),
                     borderRadius: BorderRadius.circular(25),
                     border: Border.all(color: gold.withValues(alpha: .22)),
                     boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .20), blurRadius: 18, offset: const Offset(0, 8))],
@@ -1633,9 +1634,9 @@ class _BookingPageState extends State<BookingPage> {
                     ]),
                     const SizedBox(height: 12),
                     Row(children: [
-                      const Icon(Icons.auto_awesome_rounded, color: Color(0xFFFFD2A7), size: 13),
+                      const Icon(Icons.auto_awesome_rounded, color: Color(0xFFF4D675), size: 13),
                       const SizedBox(width: 6),
-                      Expanded(child: Text(selectedDay == null ? 'Consulta todas tus reservas o elige un día.' : 'Mostrando citas del día seleccionado.', style: const TextStyle(color: Color(0xFFD6C4B6), fontSize: 10))),
+                      Expanded(child: Text(selectedDay == null ? 'Consulta todas tus reservas o elige un día.' : 'Mostrando citas del día seleccionado.', style: const TextStyle(color: Color(0xFFB9B7AF), fontSize: 10))),
                       if (selectedDay != null) GestureDetector(onTap: () => setState(() => selectedDay = null), child: const Text('LIMPIAR', style: TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900))),
                     ]),
                   ]),
@@ -1660,7 +1661,7 @@ class _BookingPageState extends State<BookingPage> {
                           showCheckmark: false,
                           labelStyle: TextStyle(color: statusFilter == label ? dark : muted, fontSize: 10, fontWeight: FontWeight.w800),
                           selectedColor: gold,
-                          backgroundColor: const Color(0xFF211B19),
+                          backgroundColor: const Color(0xFF17191D),
                           side: BorderSide(color: statusFilter == label ? gold : Colors.white.withValues(alpha: .10)),
                           shape: const StadiumBorder(),
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
@@ -1685,7 +1686,7 @@ class _BookingPageState extends State<BookingPage> {
                     final date = DateTime.tryParse(b['starts_at']?.toString() ?? '')?.toLocal();
                     final state = b['status']?.toString() ?? 'pending';
                     final status = state == 'confirmed' ? 'CONFIRMADA' : state == 'cancelled' ? 'CANCELADA' : state == 'completed' ? 'COMPLETADA' : 'PENDIENTE';
-                    final statusColor = state == 'confirmed' ? const Color(0xFF8BD5A0) : state == 'cancelled' ? const Color(0xFFE58D80) : state == 'completed' ? const Color(0xFFB8A8E8) : const Color(0xFFFFC995);
+                    final statusColor = state == 'confirmed' ? const Color(0xFFD6B34A) : state == 'cancelled' ? const Color(0xFFE58D80) : state == 'completed' ? const Color(0xFFB8A8E8) : const Color(0xFFF4D675);
                     final isCustomer = b['customer_id'] == userId;
                     final isStaff = shop?['owner_id'] == userId || barber?['user_id'] == userId;
                     final day = date == null ? '--' : date.day.toString().padLeft(2, '0');
@@ -1694,7 +1695,7 @@ class _BookingPageState extends State<BookingPage> {
                     return Container(
                       margin: const EdgeInsets.only(bottom: 12),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF30241F), Color(0xFF1D1918)]),
+                        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF24262A), Color(0xFF111316)]),
                         borderRadius: BorderRadius.circular(23),
                         border: Border.all(color: gold.withValues(alpha: .15)),
                         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .16), blurRadius: 15, offset: const Offset(0, 6))],
@@ -1716,7 +1717,7 @@ class _BookingPageState extends State<BookingPage> {
                             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                               Text(shop?['name']?.toString() ?? 'Barbería', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: ink, fontSize: 14, fontWeight: FontWeight.w900)),
                               const SizedBox(height: 4),
-                              Text(service?['name']?.toString() ?? 'Servicio', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFE5C6A9), fontSize: 11, fontWeight: FontWeight.w700)),
+                              Text(service?['name']?.toString() ?? 'Servicio', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFE0C66A), fontSize: 11, fontWeight: FontWeight.w700)),
                               const SizedBox(height: 5),
                               Text('PROFESIONAL · ${barber?['display_name']?.toString() ?? 'Por asignar'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: muted, fontSize: 9, letterSpacing: .3)),
                             ])),
@@ -1856,7 +1857,7 @@ class _ProfilePageState extends State<ProfilePage> {
     decoration: BoxDecoration(
       color: paper,
       borderRadius: BorderRadius.circular(21),
-      border: Border.all(color: danger ? const Color(0xFFE58D80).withValues(alpha: .20) : gold.withValues(alpha: .12)),
+      border: Border.all(color: danger ? const Color(0xFFE07878).withValues(alpha: .20) : gold.withValues(alpha: .12)),
     ),
     child: Material(
       color: Colors.transparent,
@@ -1901,7 +1902,7 @@ class _ProfilePageState extends State<ProfilePage> {
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF493326), Color(0xFF211916), Color(0xFF171414)]),
+              gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF303236), Color(0xFF17191D), Color(0xFF0B0D10)]),
               borderRadius: BorderRadius.circular(28),
               border: Border.all(color: gold.withValues(alpha: .25)),
               boxShadow: [BoxShadow(color: gold.withValues(alpha: .08), blurRadius: 24, offset: const Offset(0, 9))],
@@ -1909,16 +1910,16 @@ class _ProfilePageState extends State<ProfilePage> {
             child: Row(children: [
               Container(
                 width: 67, height: 67,
-                decoration: BoxDecoration(shape: BoxShape.circle, gradient: const LinearGradient(colors: [Color(0xFFFFD7AE), Color(0xFFB9794D)]), boxShadow: [BoxShadow(color: gold.withValues(alpha: .22), blurRadius: 18)]),
-                child: const Icon(Icons.person_rounded, color: Color(0xFF241811), size: 36),
+                decoration: BoxDecoration(shape: BoxShape.circle, gradient: const LinearGradient(colors: [Color(0xFFF7E6A5), Color(0xFF9B762A)]), boxShadow: [BoxShadow(color: gold.withValues(alpha: .22), blurRadius: 18)]),
+                child: const Icon(Icons.person_rounded, color: Color(0xFF111316), size: 36),
               ),
               const SizedBox(width: 15),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('BIENVENIDO A STYLO', style: TextStyle(color: Color(0xFFFFD2A7), fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 1.25)),
+                const Text('BIENVENIDO A STYLO', style: TextStyle(color: Color(0xFFF4D675), fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 1.25)),
                 const SizedBox(height: 5),
                 Text(displayName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 4),
-                Text(email, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFD6C4B6), fontSize: 10)),
+                Text(email, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFB9B7AF), fontSize: 10)),
               ])),
             ]),
           ),
@@ -1960,7 +1961,7 @@ class _ProfilePageState extends State<ProfilePage> {
           sectionLabel('PREFERENCIAS', 'Modo de uso'),
           Container(
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF30241F), Color(0xFF211A18)]), borderRadius: BorderRadius.circular(22), border: Border.all(color: gold.withValues(alpha: .15))),
+            decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF24262A), Color(0xFF15171A)]), borderRadius: BorderRadius.circular(22), border: Border.all(color: gold.withValues(alpha: .15))),
             child: Column(children: [
               Row(children: [
                 Container(width: 42, height: 42, decoration: BoxDecoration(color: gold.withValues(alpha: .13), borderRadius: BorderRadius.circular(14)), child: Icon(widget.professionalMode ? Icons.storefront_rounded : Icons.person_rounded, color: gold)),
@@ -2161,18 +2162,18 @@ class _CreateShopPageState extends State<CreateShopPage> {
       Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF513326), Color(0xFF211916)]),
+          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF303236), Color(0xFF17191D)]),
           borderRadius: BorderRadius.circular(27),
           border: Border.all(color: gold.withValues(alpha: .28)),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Container(width: 46, height: 46, decoration: BoxDecoration(color: gold.withValues(alpha: .17), borderRadius: BorderRadius.circular(16)), child: const Icon(Icons.storefront_rounded, color: Color(0xFFFFC995), size: 24)),
+          Container(width: 46, height: 46, decoration: BoxDecoration(color: gold.withValues(alpha: .17), borderRadius: BorderRadius.circular(16)), child: const Icon(Icons.storefront_rounded, color: Color(0xFFF4D675), size: 24)),
           const SizedBox(height: 15),
           const Text('TU MARCA MERECE\nSER DESCUBIERTA', style: TextStyle(color: Colors.white, fontSize: 24, height: 1.08, fontWeight: FontWeight.w900, letterSpacing: -.4)),
           const SizedBox(height: 8),
-          const Text('Crea una presencia que refleje la calidad de tu trabajo y ayude a nuevos clientes a encontrarte.', style: TextStyle(color: Color(0xFFE5DAD1), fontSize: 12, height: 1.5)),
+          const Text('Crea una presencia que refleje la calidad de tu trabajo y ayude a nuevos clientes a encontrarte.', style: TextStyle(color: Color(0xFFD6D3C9), fontSize: 12, height: 1.5)),
           const SizedBox(height: 14),
-          const Row(children: [Icon(Icons.auto_awesome_rounded, color: Color(0xFFFFD2A7), size: 14), SizedBox(width: 6), Text('PERFIL PROFESIONAL STYLO', style: TextStyle(color: Color(0xFFFFD2A7), fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.1))]),
+          const Row(children: [Icon(Icons.auto_awesome_rounded, color: Color(0xFFF4D675), size: 14), SizedBox(width: 6), Text('PERFIL PROFESIONAL STYLO', style: TextStyle(color: Color(0xFFF4D675), fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.1))]),
         ]),
       ),
       if (loadingExisting) const Padding(padding: EdgeInsets.only(top: 14), child: LinearProgressIndicator(color: gold)),
@@ -2761,7 +2762,7 @@ void showMessage(BuildContext context, String message) {
       duration: const Duration(seconds: 3),
       behavior: SnackBarBehavior.floating,
       margin: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-      backgroundColor: const Color(0xFF30241F),
+      backgroundColor: const Color(0xFF202226),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
         side: BorderSide(color: gold.withValues(alpha: .24)),
