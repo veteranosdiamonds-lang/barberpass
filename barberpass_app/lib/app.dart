@@ -673,9 +673,12 @@ class _ManageServicesPageState extends State<ManageServicesPage> {
     floatingActionButton: FloatingActionButton.extended(
       onPressed: () async {
         await services;
-        if (!mounted || shop == null) { if (mounted) showMessage(context, 'Primero registra tu barbería.'); return; }
-        await Navigator.push(context, MaterialPageRoute(builder: (_) => CreateServicePage(shop: shop!)));
-        if (mounted) await refresh();
+        if (!context.mounted) return;
+        final currentShop = shop;
+        if (currentShop == null) { showMessage(context, 'Primero registra tu barbería.'); return; }
+        await Navigator.push(context, MaterialPageRoute(builder: (_) => CreateServicePage(shop: currentShop)));
+        if (!context.mounted) return;
+        await refresh();
       },
       backgroundColor: gold, foregroundColor: dark,
       icon: const Icon(Icons.add), label: const Text('AGREGAR'),
@@ -698,7 +701,7 @@ class _ManageServicesPageState extends State<ManageServicesPage> {
                   await Navigator.push(context, MaterialPageRoute(builder: (_) => CreateServicePage(shop: shop!, service: service)));
                   if (mounted) await refresh();
                 }),
-                Switch(value: service['is_active'] == true, activeColor: gold, onChanged: (_) => toggle(service)),
+                Switch(value: service['is_active'] == true, activeThumbColor: gold, onChanged: (_) => toggle(service)),
               ]),
             )),
         ]));
