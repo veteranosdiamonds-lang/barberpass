@@ -170,3 +170,52 @@ body{background:#100e0b;color:#c5ad83}
 .brand-wordmark{display:inline-block;letter-spacing:4px;font-weight:800}
 .brand:hover .brand-wordmark{color:var(--gold);transition:color .25s ease}
 @media(max-width:800px){.brand{font-size:18px}}
+
+
+/* Premium landing v2 — audience, Venezuela positioning and FAQ */
+.audience{background:#f4ecdf;color:#2d261d}
+.audience-heading{display:flex;justify-content:space-between;align-items:end;gap:40px;margin:42px 0 55px}
+.audience-heading h2,.faq-layout h2{font:500 clamp(54px,7vw,88px)/1.02 var(--serif);letter-spacing:-3px;margin:0;color:#2d261d}
+.audience-heading h2 em,.faq-layout h2 em{color:#a47c45}
+.audience-heading>p{max-width:340px;color:#756653;font-size:13px;line-height:1.9;margin:0 2% 5px 0}
+.audience-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.audience-card{position:relative;min-height:560px;overflow:hidden;background:#17130e}
+.audience-card>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1s ease}
+.audience-card:hover>img{transform:scale(1.045)}
+.audience-card-shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,7,5,.91),rgba(8,7,5,.08) 78%),linear-gradient(90deg,rgba(8,7,5,.28),transparent)}
+.audience-card-content{position:absolute;left:34px;right:34px;bottom:34px;color:#f6eddf}
+.audience-card-content>span{font-size:9px;letter-spacing:2.5px;color:#d1ad75;font-weight:700}
+.audience-card-content h3{font:500 clamp(38px,4.2vw,58px)/1.02 var(--serif);letter-spacing:-1.5px;margin:18px 0}
+.audience-card-content h3 em{color:#d0ad78}
+.audience-card-content p{max-width:360px;color:#e0d2bc;font-size:13px;line-height:1.8;margin:0 0 22px}
+.audience-card-content .arrow-link{display:inline-block;color:#f6eddf;border-color:rgba(220,190,145,.45)}
+.venezuela{position:relative;overflow:hidden;display:flex;align-items:center;min-height:520px;background:radial-gradient(ellipse at 82% 45%,rgba(197,163,107,.13),transparent 40%),#12100c}
+.venezuela-copy{position:relative;z-index:1;max-width:650px}
+.venezuela-copy h2{font:500 clamp(60px,8vw,100px)/.98 var(--serif);letter-spacing:-3px;margin:25px 0;color:#f0e5d2}
+.venezuela-copy h2 em{color:var(--gold)}
+.venezuela-copy>p:not(.eyebrow){max-width:450px;color:#b9a582;font-size:14px;line-height:1.9}
+.venezuela-mark{position:absolute;right:13%;top:50%;transform:translateY(-50%);font:italic 360px/.8 var(--serif);color:rgba(197,163,107,.055);pointer-events:none}
+.venezuela-note{display:inline-flex;align-items:center;margin-top:20px;color:var(--gold);font-size:9px;letter-spacing:2px}
+.venezuela-note span{width:7px;height:7px;border-radius:50%;background:var(--gold);margin-right:12px}
+.faq{background:#ece2d2;color:#2d261d}
+.faq-layout{display:grid;grid-template-columns:.8fr 1.2fr;gap:9%;margin-top:45px}
+.faq-layout h2{position:sticky;top:40px;align-self:start}
+.faq-list details{border-top:1px solid rgba(118,94,60,.25);padding:22px 0}
+.faq-list details:last-child{border-bottom:1px solid rgba(118,94,60,.25)}
+.faq-list summary{cursor:pointer;list-style:none;position:relative;padding-right:35px;font:22px/1.35 var(--serif);color:#30271c}
+.faq-list summary::-webkit-details-marker{display:none}
+.faq-list summary::after{content:"+";position:absolute;right:3px;top:0;color:#9a7441;font:25px "DM Sans",sans-serif;transition:transform .2s}
+.faq-list details[open] summary::after{transform:rotate(45deg)}
+.faq-list details p{max-width:570px;color:#756653;font-size:13px;line-height:1.9;margin:15px 30px 0 0}
+@media(max-width:800px){
+ .audience-heading{display:block;margin:32px 0 35px}
+ .audience-heading>p{margin-top:22px}
+ .audience-grid{grid-template-columns:1fr;gap:14px}
+ .audience-card{min-height:500px}
+ .audience-card-content{left:23px;right:23px;bottom:25px}
+ .venezuela{min-height:510px}
+ .venezuela-mark{right:2%;font-size:240px}
+ .faq-layout{grid-template-columns:1fr;gap:30px;margin-top:30px}
+ .faq-layout h2{position:static}
+ .faq-list summary{font-size:20px}
+}
