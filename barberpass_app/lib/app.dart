@@ -356,34 +356,78 @@ class _BookingPageState extends State<BookingPage> {
   @override
   void initState() { super.initState(); bookings = load(); }
   Future<List<Map<String, dynamic>>> load() async {
-    final rows = await Supabase.instance.client.from('bookings').select('*, barbershops(name), barber_services(name), barbers(display_name)').order('starts_at', ascending: false);
+    final rows = await Supabase.instance.client
+        .from('bookings')
+        .select('*, barbershops(name, owner_id), barber_services(name), barbers(display_name, user_id)')
+        .order('starts_at', ascending: false);
     return List<Map<String, dynamic>>.from(rows);
   }
   Future<void> refresh() async { setState(() => bookings = load()); await bookings; }
+  Future<void> updateStatus(String id, String status) async {
+    try {
+      await Supabase.instance.client.from('bookings').update({'status': status}).eq('id', id);
+      if (mounted) showMessage(context, status == 'confirmed' ? 'Reserva confirmada.' : status == 'completed' ? 'Cita marcada como completada.' : 'Reserva cancelada.');
+      await refresh();
+    } on PostgrestException catch (e) {
+      if (mounted) showMessage(context, 'No se pudo actualizar la reserva: ' + e.message);
+    } catch (_) {
+      if (mounted) showMessage(context, 'No se pudo actualizar la reserva.');
+    }
+  }
   @override
-  Widget build(BuildContext context) => SafeArea(child: RefreshIndicator(onRefresh: refresh, child: ListView(padding: const EdgeInsets.all(20), children: [
-    const Text('Mis reservas', style: TextStyle(color: ink, fontSize: 27, fontWeight: FontWeight.w900)),
-    const SizedBox(height: 6), const Text('Tus citas y solicitudes.', style: TextStyle(color: muted)),
-    const SizedBox(height: 18),
-    FutureBuilder<List<Map<String, dynamic>>>(future: bookings, builder: (context, snap) {
-      if (snap.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: gold));
-      if (snap.hasError) return const EmptyPanel(title: 'No pudimos cargar las reservas', detail: 'Desliza hacia abajo para volver a intentarlo.');
-      final rows = snap.data ?? [];
-      if (rows.isEmpty) return const EmptyPanel(title: 'Todavía no tienes citas', detail: 'Cuando reserves un servicio, aparecerá aquí.');
-      return Column(children: rows.map((b) {
-        final shop = b['barbershops'] as Map<String, dynamic>?, service = b['barber_services'] as Map<String, dynamic>?, barber = b['barbers'] as Map<String, dynamic>?;
-        final date = DateTime.tryParse(b['starts_at']?.toString() ?? '')?.toLocal();
-        final status = b['status'] == 'confirmed' ? 'Confirmada' : b['status'] == 'cancelled' ? 'Cancelada' : b['status'] == 'completed' ? 'Completada' : 'Pendiente';
-        final when = date == null ? 'Fecha pendiente' : date.day.toString().padLeft(2, '0') + '/' + date.month.toString().padLeft(2, '0') + '/' + date.year.toString() + ' · ' + TimeOfDay.fromDateTime(date).format(context);
-        return Container(margin: const EdgeInsets.only(bottom: 12), padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: paper, borderRadius: BorderRadius.circular(16)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(shop?['name']?.toString() ?? 'Barbería', style: const TextStyle(color: ink, fontWeight: FontWeight.w900)),
-          Text(service?['name']?.toString() ?? 'Servicio', style: const TextStyle(color: muted)),
-          Text('Barbero: ' + (barber?['display_name']?.toString() ?? 'Por asignar'), style: const TextStyle(color: muted, fontSize: 12)),
-          const SizedBox(height: 9), Row(children: [const Icon(Icons.calendar_month, color: gold, size: 16), const SizedBox(width: 5), Text(when, style: const TextStyle(color: ink, fontSize: 12)), const Spacer(), Text(status, style: const TextStyle(color: ink, fontWeight: FontWeight.w900, fontSize: 11))]),
-        ]));
-      }).toList());
-    }),
-  ])));
+  Widget build(BuildContext context) {
+    final userId = Supabase.instance.client.auth.currentUser?.id;
+    return SafeArea(child: RefreshIndicator(onRefresh: refresh, child: ListView(padding: const EdgeInsets.all(20), children: [
+      const Text('Mis reservas', style: TextStyle(color: ink, fontSize: 27, fontWeight: FontWeight.w900)),
+      const SizedBox(height: 6), const Text('Tus citas y solicitudes.', style: TextStyle(color: muted)),
+      const SizedBox(height: 18),
+      FutureBuilder<List<Map<String, dynamic>>>(future: bookings, builder: (context, snap) {
+        if (snap.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: gold));
+        if (snap.hasError) return const EmptyPanel(title: 'No pudimos cargar las reservas', detail: 'Desliza hacia abajo para volver a intentarlo.');
+        final rows = snap.data ?? [];
+        if (rows.isEmpty) return const EmptyPanel(title: 'Todavía no tienes citas', detail: 'Cuando reserves un servicio, aparecerá aquí.');
+        return Column(children: rows.map((b) {
+          final shop = b['barbershops'] as Map<String, dynamic>?;
+          final service = b['barber_services'] as Map<String, dynamic>?;
+          final barber = b['barbers'] as Map<String, dynamic>?;
+          final date = DateTime.tryParse(b['starts_at']?.toString() ?? '')?.toLocal();
+          final state = b['status']?.toString() ?? 'pending';
+          final status = state == 'confirmed' ? 'Confirmada' : state == 'cancelled' ? 'Cancelada' : state == 'completed' ? 'Completada' : 'Pendiente';
+          final when = date == null ? 'Fecha pendiente' : date.day.toString().padLeft(2, '0') + '/' + date.month.toString().padLeft(2, '0') + '/' + date.year.toString() + ' · ' + TimeOfDay.fromDateTime(date).format(context);
+          final isCustomer = b['customer_id'] == userId;
+          final isStaff = shop?['owner_id'] == userId || barber?['user_id'] == userId;
+          return Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(15),
+            decoration: BoxDecoration(color: paper, borderRadius: BorderRadius.circular(16)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(shop?['name']?.toString() ?? 'Barbería', style: const TextStyle(color: ink, fontWeight: FontWeight.w900)),
+              Text(service?['name']?.toString() ?? 'Servicio', style: const TextStyle(color: muted)),
+              Text('Barbero: ' + (barber?['display_name']?.toString() ?? 'Por asignar'), style: const TextStyle(color: muted, fontSize: 12)),
+              const SizedBox(height: 9),
+              Row(children: [
+                const Icon(Icons.calendar_month, color: gold, size: 16),
+                const SizedBox(width: 5),
+                Expanded(child: Text(when, style: const TextStyle(color: ink, fontSize: 12))),
+                Text(status, style: const TextStyle(color: ink, fontWeight: FontWeight.w900, fontSize: 11)),
+              ]),
+              if ((isCustomer && state == 'pending') || (isStaff && (state == 'pending' || state == 'confirmed'))) ...[
+                const SizedBox(height: 10),
+                Wrap(spacing: 8, runSpacing: 6, children: [
+                  if (isStaff && state == 'pending')
+                    FilledButton(onPressed: () => updateStatus(b['id'].toString(), 'confirmed'), style: FilledButton.styleFrom(backgroundColor: ink, foregroundColor: gold), child: const Text('CONFIRMAR')),
+                  if (isStaff && state == 'confirmed')
+                    FilledButton(onPressed: () => updateStatus(b['id'].toString(), 'completed'), style: FilledButton.styleFrom(backgroundColor: ink, foregroundColor: gold), child: const Text('COMPLETAR')),
+                  if ((isCustomer && state == 'pending') || isStaff)
+                    OutlinedButton(onPressed: () => updateStatus(b['id'].toString(), 'cancelled'), child: const Text('CANCELAR')),
+                ]),
+              ],
+            ]),
+          );
+        }).toList());
+      }),
+    ])));
+  }
 }
 
 class ProfilePage extends StatefulWidget {
