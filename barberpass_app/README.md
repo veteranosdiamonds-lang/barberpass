@@ -1,6 +1,6 @@
-# BarberPass Android
+# Stylo Android
 
-Aplicación móvil Flutter de BarberPass.
+Aplicación móvil Flutter de Stylo.
 
 ## Desarrollo
 
