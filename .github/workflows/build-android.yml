@@ -8,6 +8,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: barberpass-android-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
