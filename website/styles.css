@@ -163,3 +163,10 @@ body{background:#100e0b;color:#c5ad83}
     background:linear-gradient(0deg,rgba(9,7,5,.42),transparent 70%);
   }
 }
+
+
+/* STYLO wordmark */
+.brand{gap:0;letter-spacing:4px;font:800 19px Manrope,sans-serif;color:#f2e7d4}
+.brand-wordmark{display:inline-block;letter-spacing:4px;font-weight:800}
+.brand:hover .brand-wordmark{color:var(--gold);transition:color .25s ease}
+@media(max-width:800px){.brand{font-size:18px}}
