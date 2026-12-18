@@ -1,8 +1,8 @@
-# BARBERPASS
+# STYLO
 
 **Tu estilo. Tu tiempo.**
 
-BarberPass es una aplicación Flutter para descubrir barberías, consultar servicios y solicitar citas. Incluye una web de presentación premium y Supabase como backend.
+Stylo es una aplicación Flutter para descubrir barberías, consultar servicios y solicitar citas. Incluye una web de presentación premium y Supabase como backend.
 
 ## Componentes
 
