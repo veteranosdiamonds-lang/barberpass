@@ -160,3 +160,69 @@
   .countdown-colon{font-size:31px}
   .countdown-caption{font-size:7px;letter-spacing:1.8px;margin-top:34px}
 }
+
+
+/* STYLO x haute horlogerie: a single nocturnal launch environment */
+.app-cta{
+  position:relative;
+  isolation:isolate;
+  color:#eee5d5;
+  background:
+    radial-gradient(ellipse at 78% 58%,rgba(174,132,70,.12),transparent 34%),
+    radial-gradient(ellipse at 48% 0%,rgba(255,255,255,.035),transparent 42%),
+    #070706;
+}
+.app-cta:before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  pointer-events:none;
+  opacity:.22;
+  background:linear-gradient(115deg,transparent 0 47%,rgba(205,170,111,.055) 47.1%,transparent 47.3% 100%);
+}
+.app-cta .dark-eyebrow{color:#c2a16c}
+.app-cta .dark-eyebrow b{background:#c2a16c}
+.app-cta h2{color:#f0e8da}
+.app-cta h2 em{color:#c9a66f}
+.app-cta .cta-layout>div:first-child>p{color:#b6aa96}
+.app-cta .availability{
+  border-color:rgba(199,163,106,.38);
+  color:#d1b17b;
+}
+.app-cta .availability i{background:#c7a36a;box-shadow:0 0 12px rgba(199,163,106,.38)}
+.app-cta .payment-note{border-color:rgba(199,163,106,.17);color:#8f826d}
+.app-cta .emblem-ring{border-color:rgba(199,163,106,.65);box-shadow:0 0 70px rgba(174,137,82,.09),inset 0 0 50px rgba(174,137,82,.05)}
+.app-cta .emblem-word{color:#d1ad75;text-shadow:0 0 36px rgba(199,163,106,.16)}
+.app-cta .emblem-word span{color:#f0d5a4}
+.app-cta .cta-emblem small{color:#b29a72}
+.app-cta .launch-countdown{
+  background:transparent;
+  margin-top:48px;
+  margin-bottom:76px;
+  padding:78px 6vw 72px;
+}
+.app-cta .launch-countdown:before{
+  width:min(64vw,720px);
+  border-color:rgba(199,163,106,.075);
+  box-shadow:0 0 110px rgba(169,126,66,.065),inset 0 0 100px rgba(169,126,66,.035);
+}
+.app-cta .launch-countdown:after{
+  background:linear-gradient(90deg,transparent,rgba(210,174,113,.3),transparent);
+}
+.app-cta .countdown-kicker{color:#b99a68}
+.app-cta .countdown-number{
+  color:#f0e2c7;
+  -webkit-text-fill-color:currentColor;
+  text-shadow:0 1px 0 rgba(255,245,224,.15),0 12px 44px rgba(199,163,106,.10);
+  font-size:clamp(88px,12.5vw,158px);
+  font-weight:400;
+  letter-spacing:-.07em;
+}
+.app-cta .countdown-label{color:#b99a68}
+.app-cta .countdown-colon{color:#8d7048}
+.app-cta .countdown-caption{color:#b7a27e}
+@media(max-width:700px){
+  .app-cta .launch-countdown{padding:62px 4vw 56px;margin-top:30px;margin-bottom:55px}
+  .app-cta .countdown-number{font-size:clamp(51px,13.3vw,86px)}
+}
