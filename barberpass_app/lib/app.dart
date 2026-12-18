@@ -1497,6 +1497,219 @@ class _CreateBookingPageState extends State<CreateBookingPage> {
   );
 }
 
+
+class RescheduleBookingPage extends StatefulWidget {
+  final Map<String, dynamic> booking;
+  const RescheduleBookingPage({super.key, required this.booking});
+  @override
+  State<RescheduleBookingPage> createState() => _RescheduleBookingPageState();
+}
+class _RescheduleBookingPageState extends State<RescheduleBookingPage> {
+  Map<String, dynamic>? shop, service;
+  DateTime? date;
+  String? selectedSlot;
+  List<Map<String, dynamic>> availableSlots = [];
+  bool loadingDetails = true, loadingSlots = false, saving = false;
+  String? loadError;
+  int slotRequest = 0;
+  @override
+  void initState() {
+    super.initState();
+    date = DateUtils.dateOnly(DateTime.now().add(const Duration(days: 1)));
+    loadDetails();
+  }
+  String dateParameter(DateTime value) =>
+      value.year.toString().padLeft(4, '0') + '-' +
+      value.month.toString().padLeft(2, '0') + '-' +
+      value.day.toString().padLeft(2, '0');
+  Future<void> loadDetails() async {
+    try {
+      final client = Supabase.instance.client;
+      final results = await Future.wait([
+        client.from('barbershops').select('id, name, timezone').eq('id', widget.booking['shop_id']).single(),
+        client.from('barber_services').select('id, name, duration_minutes').eq('id', widget.booking['service_id']).single(),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        shop = Map<String, dynamic>.from(results[0]);
+        service = Map<String, dynamic>.from(results[1]);
+        loadingDetails = false;
+      });
+      await loadSlots();
+    } catch (_) {
+      if (mounted) setState(() {
+        loadingDetails = false;
+        loadError = 'No pudimos cargar los datos de esta cita.';
+      });
+    }
+  }
+  Future<void> loadSlots() async {
+    final request = ++slotRequest;
+    final selectedDate = date;
+    final currentShop = shop;
+    final currentService = service;
+    if (selectedDate == null || currentShop == null || currentService == null) return;
+    setState(() {
+      loadingSlots = true;
+      selectedSlot = null;
+      availableSlots = [];
+    });
+    try {
+      final rows = await Supabase.instance.client.rpc('get_available_booking_slots', params: {
+        'p_shop_id': currentShop['id'],
+        'p_barber_id': widget.booking['barber_id'],
+        'p_service_id': currentService['id'],
+        'p_date': dateParameter(selectedDate),
+      });
+      if (!mounted || request != slotRequest) return;
+      setState(() {
+        availableSlots = List<Map<String, dynamic>>.from(rows as List);
+        loadingSlots = false;
+      });
+    } catch (_) {
+      if (mounted && request == slotRequest) {
+        setState(() {
+          loadingSlots = false;
+          availableSlots = [];
+        });
+        showMessage(context, 'No pudimos consultar los horarios. Inténtalo de nuevo.');
+      }
+    }
+  }
+  Future<void> saveReschedule() async {
+    if (selectedSlot == null || service == null) {
+      showMessage(context, 'Selecciona una nueva fecha y hora disponible.');
+      return;
+    }
+    final start = DateTime.parse(selectedSlot!).toUtc();
+    if (!start.isAfter(DateTime.now().toUtc())) {
+      showMessage(context, 'Ese horario ya pasó. Elige otro.');
+      await loadSlots();
+      return;
+    }
+    setState(() => saving = true);
+    try {
+      final minutes = (service!['duration_minutes'] as num?)?.toInt() ?? 30;
+      await Supabase.instance.client.from('bookings').update({
+        'starts_at': start.toIso8601String(),
+        'ends_at': start.add(Duration(minutes: minutes)).toIso8601String(),
+      }).eq('id', widget.booking['id']).select('id').single();
+      if (!mounted) return;
+      showMessage(context, 'Cita reprogramada. Se notificó a los participantes.');
+      Navigator.pop(context, true);
+    } on PostgrestException catch (e) {
+      if (!mounted) return;
+      showMessage(context, e.code == '23P01'
+          ? 'Ese horario acaba de ocuparse. Selecciona otro.'
+          : e.code == '23514'
+              ? 'Ese horario ya no está disponible o está fuera del horario de atención.'
+              : 'No se pudo reprogramar la cita.');
+      await loadSlots();
+    } catch (_) {
+      if (mounted) showMessage(context, 'No pudimos reprogramar la cita. Inténtalo de nuevo.');
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
+  }
+  @override
+  Widget build(BuildContext context) {
+    if (loadingDetails) return Scaffold(appBar: AppBar(title: const Text('Reprogramar cita')),
+      body: const Center(child: CircularProgressIndicator(color: gold)));
+    if (loadError != null || shop == null || service == null) {
+      return Scaffold(appBar: AppBar(title: const Text('Reprogramar cita')),
+        body: EmptyPanel(title: 'No se pudo abrir la cita',
+          detail: loadError ?? 'Revisa la conexión e inténtalo de nuevo.'));
+    }
+    return Scaffold(
+      appBar: AppBar(title: const Text('Reprogramar cita')),
+      body: ListView(padding: const EdgeInsets.fromLTRB(18, 12, 18, 28), children: [
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+              colors: [Color(0xFF403426), Color(0xFF2A2117)]),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: gold.withValues(alpha: .24)),
+            boxShadow: [BoxShadow(color: gold.withValues(alpha: .07), blurRadius: 20, offset: const Offset(0, 7))],
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('CAMBIA EL MOMENTO, CONSERVA TU CITA',
+              style: TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
+            const SizedBox(height: 10),
+            Text(shop!['name']?.toString() ?? 'Barbería',
+              style: const TextStyle(color: ink, fontSize: 20, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 4),
+            Text(service!['name']?.toString() ?? 'Servicio',
+              style: const TextStyle(color: muted, fontSize: 12)),
+            const SizedBox(height: 9),
+            const Text('Tu reserva actual se actualizará; no se creará una cita duplicada.',
+              style: TextStyle(color: ink, fontSize: 11, height: 1.4)),
+          ]),
+        ),
+        const SizedBox(height: 22),
+        const Text('NUEVA FECHA', style: TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.3)),
+        const SizedBox(height: 9),
+        OutlinedButton.icon(
+          onPressed: saving ? null : () async {
+            final today = DateUtils.dateOnly(DateTime.now());
+            final picked = await showDatePicker(
+              context: context,
+              initialDate: date ?? today.add(const Duration(days: 1)),
+              firstDate: today,
+              lastDate: today.add(const Duration(days: 90)),
+              builder: (context, child) => Theme(
+                data: Theme.of(context).copyWith(colorScheme: Theme.of(context).colorScheme.copyWith(
+                  primary: gold, onPrimary: dark, surface: const Color(0xFF3A3024))),
+                child: child!,
+              ),
+            );
+            if (picked != null && mounted) {
+              setState(() { date = DateUtils.dateOnly(picked); selectedSlot = null; });
+              await loadSlots();
+            }
+          },
+          icon: const Icon(Icons.calendar_month_rounded),
+          label: Text(date == null ? 'Elegir fecha' :
+            date!.day.toString().padLeft(2, '0') + '/' +
+            date!.month.toString().padLeft(2, '0') + '/' + date!.year.toString()),
+        ),
+        const SizedBox(height: 16),
+        const Text('HORARIOS DISPONIBLES', style: TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.3)),
+        const SizedBox(height: 9),
+        if (loadingSlots)
+          const Center(child: Padding(padding: EdgeInsets.all(18),
+            child: CircularProgressIndicator(color: gold)))
+        else if (availableSlots.isEmpty)
+          const Text('No hay horas disponibles ese día. Prueba con otra fecha.',
+            style: TextStyle(color: muted, fontSize: 12))
+        else
+          DropdownButtonFormField<String>(
+            initialValue: selectedSlot,
+            decoration: const InputDecoration(labelText: 'Hora local del establecimiento'),
+            items: availableSlots.map((slot) => DropdownMenuItem(
+              value: slot['starts_at'].toString(),
+              child: Text(slot['local_time'].toString()),
+            )).toList(),
+            onChanged: saving ? null : (value) => setState(() => selectedSlot = value),
+          ),
+        const SizedBox(height: 22),
+        FilledButton.icon(
+          onPressed: saving || loadingSlots || selectedSlot == null ? null : saveReschedule,
+          icon: saving ? const SizedBox(width: 17, height: 17,
+            child: CircularProgressIndicator(strokeWidth: 2, color: dark))
+            : const Icon(Icons.event_repeat_rounded),
+          label: Text(saving ? 'ACTUALIZANDO...' : 'CONFIRMAR NUEVO HORARIO'),
+          style: FilledButton.styleFrom(backgroundColor: gold, foregroundColor: dark,
+            padding: const EdgeInsets.symmetric(vertical: 17)),
+        ),
+        const SizedBox(height: 9),
+        const Text('El horario se valida con la agenda y la zona horaria de la barbería.',
+          textAlign: TextAlign.center, style: TextStyle(color: muted, fontSize: 10)),
+      ]),
+    );
+  }
+}
+
 class BookingPage extends StatefulWidget {
   final bool professionalMode;
   const BookingPage({super.key, this.professionalMode = false});
@@ -1731,15 +1944,26 @@ class _BookingPageState extends State<BookingPage> {
                             const Icon(Icons.schedule_rounded, color: gold, size: 16),
                             const SizedBox(width: 7),
                             Expanded(child: Text(when, style: const TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w700))),
-                            if ((isCustomer && state == 'pending') || (isStaff && (state == 'pending' || state == 'confirmed')))
-                              Wrap(spacing: 7, children: [
-                                if (isStaff && state == 'pending')
-                                  _BookingAction(label: 'CONFIRMAR', onTap: () => updateStatus(b['id'].toString(), 'confirmed')),
-                                if (isStaff && state == 'confirmed')
-                                  _BookingAction(label: 'COMPLETAR', onTap: () => updateStatus(b['id'].toString(), 'completed')),
-                                if ((isCustomer || isStaff) && state == 'pending')
-                                  _BookingAction(label: 'CANCELAR', secondary: true, onTap: () => updateStatus(b['id'].toString(), 'cancelled')),
-                              ]),
+                          ]),
+                          ]),
+                          if ((isCustomer || isStaff) &&
+                              (state == 'pending' || state == 'confirmed') &&
+                              date != null && date.isAfter(DateTime.now())) ...[
+                            const SizedBox(height: 12),
+                            Wrap(alignment: WrapAlignment.end, spacing: 7, runSpacing: 7, children: [
+                              if (isStaff && state == 'pending')
+                                _BookingAction(label: 'CONFIRMAR', onTap: () => updateStatus(b['id'].toString(), 'confirmed')),
+                              if (isStaff && state == 'confirmed')
+                                _BookingAction(label: 'COMPLETAR', onTap: () => updateStatus(b['id'].toString(), 'completed')),
+                              _BookingAction(label: 'REPROGRAMAR', onTap: () async {
+                                final changed = await Navigator.push<bool>(context,
+                                  MaterialPageRoute(builder: (_) => RescheduleBookingPage(booking: b)));
+                                if (changed == true && mounted) await refresh();
+                              }),
+                              if (state == 'pending')
+                                _BookingAction(label: 'CANCELAR', secondary: true, onTap: () => updateStatus(b['id'].toString(), 'cancelled')),
+                            ]),
+                          ],
                           ]),
                         ]),
                       ),
