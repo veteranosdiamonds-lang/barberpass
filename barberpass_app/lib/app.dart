@@ -696,7 +696,7 @@ class _ManageServicesPageState extends State<ManageServicesPage> {
               title: Text(service['name']?.toString() ?? 'Servicio', style: const TextStyle(color: ink, fontWeight: FontWeight.w800)),
               subtitle: Text('${service['currency'] ?? 'USD'} ${(service['price'] as num?)?.toStringAsFixed(2) ?? '0.00'} · ${service['duration_minutes'] ?? 30} min',
                 style: const TextStyle(color: muted)),
-              trailing: Wrap(mainAxisSize: MainAxisSize.min, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                 IconButton(icon: const Icon(Icons.edit_outlined, color: gold), tooltip: 'Editar servicio', onPressed: shop == null ? null : () async {
                   await Navigator.push(context, MaterialPageRoute(builder: (_) => CreateServicePage(shop: shop!, service: service)));
                   if (mounted) await refresh();
