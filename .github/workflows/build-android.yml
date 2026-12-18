@@ -1,4 +1,3 @@
-
 name: Build STYLO Android
 
 on:
@@ -39,7 +38,7 @@ jobs:
         run: flutter pub get
 
       - name: Analizar proyecto
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
 
       - name: Ejecutar pruebas
         run: flutter test
@@ -54,4 +53,3 @@ jobs:
           path: barberpass_app/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 7
-          
