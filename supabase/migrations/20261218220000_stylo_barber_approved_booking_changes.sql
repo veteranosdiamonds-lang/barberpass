@@ -24,7 +24,10 @@ create index if not exists booking_change_requests_booking_created_idx
 
 alter table public.booking_change_requests enable row level security;
 revoke all on public.booking_change_requests from anon, authenticated;
-grant select, insert, update on public.booking_change_requests to authenticated;
+grant select, insert on public.booking_change_requests to authenticated;
+create schema if not exists private;
+revoke all on schema private from public, anon;
+grant usage on schema private to authenticated;
 
 create policy "Booking participants can read change requests"
 on public.booking_change_requests for select to authenticated
@@ -56,26 +59,7 @@ with check (
   )
 );
 
-create policy "Assigned staff can review booking change requests"
-on public.booking_change_requests for update to authenticated
-using (
-  status = 'pending'
-  and exists (
-    select 1 from public.bookings b
-    where b.id = booking_change_requests.booking_id
-      and exists (select 1 from public.barbers br where br.id = b.barber_id and br.user_id = (select auth.uid()))
-  )
-)
-with check (
-  status in ('approved', 'rejected')
-  and reviewed_by = (select auth.uid())
-  and reviewed_at is not null
-  and exists (
-    select 1 from public.bookings b
-    where b.id = booking_change_requests.booking_id
-      and exists (select 1 from public.barbers br where br.id = b.barber_id and br.user_id = (select auth.uid()))
-  )
-);
+drop policy if exists "Assigned staff can review booking change requests" on public.booking_change_requests;
 
 create or replace function public.create_booking_change_request(
   p_booking_id uuid,
@@ -125,18 +109,19 @@ begin
 end;
 $$;
 
-create or replace function public.respond_booking_change_request(
+
+create or replace function private.respond_booking_change_request(
   p_request_id uuid,
   p_approve boolean
 )
 returns void
 language plpgsql
-security invoker
+security definer
 set search_path = ''
 as $$
 declare
   v_request public.booking_change_requests%rowtype;
-  v_is_staff boolean;
+  v_is_assigned_barber boolean;
 begin
   if (select auth.uid()) is null then
     raise exception 'Authentication required' using errcode = '42501';
@@ -154,11 +139,12 @@ begin
   select exists (
     select 1
     from public.bookings b
+    join public.barbers br on br.id = b.barber_id
     where b.id = v_request.booking_id
-      and exists (select 1 from public.barbers br where br.id = b.barber_id and br.user_id = (select auth.uid()))
-  ) into v_is_staff;
+      and br.user_id = (select auth.uid())
+  ) into v_is_assigned_barber;
 
-  if not v_is_staff then
+  if not v_is_assigned_barber then
     raise exception 'Only the assigned barber can review this request' using errcode = '42501';
   end if;
 
@@ -177,9 +163,22 @@ begin
 end;
 $$;
 
-revoke all on function public.create_booking_change_request(uuid, timestamptz) from public, anon;
+revoke all on function private.respond_booking_change_request(uuid, boolean) from public, anon;
+grant execute on function private.respond_booking_change_request(uuid, boolean) to authenticated;
+
+create or replace function public.respond_booking_change_request(
+  p_request_id uuid,
+  p_approve boolean
+)
+returns void
+language sql
+security invoker
+set search_path = ''
+as $$
+  select private.respond_booking_change_request(p_request_id, p_approve);
+$$;
+
 revoke all on function public.respond_booking_change_request(uuid, boolean) from public, anon;
-grant execute on function public.create_booking_change_request(uuid, timestamptz) to authenticated;
 grant execute on function public.respond_booking_change_request(uuid, boolean) to authenticated;
 
 -- A booking's time can only move when a matching request has been approved by staff.
