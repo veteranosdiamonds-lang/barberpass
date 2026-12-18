@@ -95,3 +95,68 @@
   .countdown-caption{font-size:7px;letter-spacing:1.8px;margin-top:31px}
 }
 @media(prefers-reduced-motion:reduce){.countdown-number{transform:none}}
+
+
+/* Stylo launch moment — immersive midnight and restrained gold */
+.launch-countdown{
+  width:100vw;
+  margin:54px calc(50% - 50vw) 82px;
+  padding:76px 6vw 68px;
+  overflow:hidden;
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 50% 48%,rgba(150,111,54,.18) 0%,rgba(70,49,25,.12) 34%,transparent 69%),
+    radial-gradient(ellipse at 50% 115%,rgba(199,163,106,.10),transparent 55%),
+    linear-gradient(112deg,#080807 0%,#12100c 48%,#090908 100%);
+  color:#ead8b7;
+}
+.launch-countdown:before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:min(68vw,760px);
+  aspect-ratio:1;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  border-radius:50%;
+  border:1px solid rgba(199,163,106,.10);
+  box-shadow:0 0 100px rgba(169,126,66,.08),inset 0 0 90px rgba(169,126,66,.05);
+}
+.launch-countdown:after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  left:50%;
+  bottom:0;
+  width:min(44vw,480px);
+  height:1px;
+  transform:translateX(-50%);
+  background:linear-gradient(90deg,transparent,rgba(210,174,113,.48),transparent);
+}
+.countdown-kicker{
+  color:#c6a36d;
+  letter-spacing:4px;
+  margin-bottom:42px;
+}
+.countdown-number{
+  font:500 clamp(78px,11.6vw,148px)/.88 var(--serif);
+  letter-spacing:-.055em;
+  color:#e5c58e;
+  -webkit-text-fill-color:currentColor;
+  text-shadow:0 2px 0 rgba(255,235,195,.12),0 14px 42px rgba(199,163,106,.13);
+  font-variant-numeric:lining-nums tabular-nums;
+}
+.countdown-label{color:#b99a68;letter-spacing:2.8px}
+.countdown-colon{color:#a98551}
+.countdown-caption{color:#c5b18e;letter-spacing:3.4px}
+@media(max-width:700px){
+  .launch-countdown{width:100vw;margin:34px calc(50% - 50vw) 56px;padding:60px 4vw 54px}
+  .countdown-kicker{font-size:7px;letter-spacing:2.2px;margin-bottom:35px}
+  .countdown-display{gap:clamp(7px,2vw,15px)}
+  .countdown-number{font-size:clamp(49px,13vw,82px);letter-spacing:-.065em}
+  .countdown-unit{gap:14px}
+  .countdown-label{font-size:6px;letter-spacing:1.35px}
+  .countdown-colon{font-size:31px}
+  .countdown-caption{font-size:7px;letter-spacing:1.8px;margin-top:34px}
+}
