@@ -1281,7 +1281,7 @@ class _CreateBookingPageState extends State<CreateBookingPage> {
     final selectedBarber = barberId;
     final selectedDate = date;
     if (selectedBarber == null || selectedDate == null) {
-      if (mounted) setState(() { availableSlots = []; selectedSlot = null; });
+      if (mounted) setState(() { availableSlots = []; selectedSlot = null; loadingSlots = false; });
       return;
     }
 
