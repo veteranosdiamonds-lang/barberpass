@@ -227,30 +227,39 @@ class _AuthScreenState extends State<AuthScreen> {
       const SizedBox(height: 20),
       FilledButton(onPressed: loading ? null : submit, style: FilledButton.styleFrom(backgroundColor: dark, foregroundColor: gold, padding: const EdgeInsets.symmetric(vertical: 16)), child: Text(loading ? 'UN MOMENTO...' : registering ? 'CREAR CUENTA' : 'INICIAR SESIÓN')),
       if (!registering) ...[
-        const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: Row(children: [
-          Expanded(child: Divider(color: paper)),
-          Padding(padding: EdgeInsets.symmetric(horizontal: 12), child: Text('O CONTINÚA CON', style: TextStyle(color: muted, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1))),
-          Expanded(child: Divider(color: paper)),
-        ])),
-        OutlinedButton(
-          onPressed: loading ? null : signInWithGoogle,
-          style: OutlinedButton.styleFrom(
-            foregroundColor: ink,
-            side: BorderSide(color: gold.withValues(alpha: .35)),
-            backgroundColor: const Color(0xFFFCFAF6),
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-          ),
-          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Container(
-              width: 25, height: 25,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: paper)),
-              child: const Text('G', style: TextStyle(color: Color(0xFF4285F4), fontSize: 17, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 18),
+        Center(
+          child: Tooltip(
+            message: 'Google',
+            child: InkWell(
+              onTap: loading ? null : signInWithGoogle,
+              customBorder: const CircleBorder(),
+              child: Container(
+                width: 58,
+                height: 58,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: paper),
+                  boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 12, offset: Offset(0, 3))],
+                ),
+                alignment: Alignment.center,
+                child: ShaderMask(
+                  shaderCallback: (bounds) => const SweepGradient(
+                    colors: [
+                      Color(0xFF4285F4),
+                      Color(0xFF34A853),
+                      Color(0xFFFBBC05),
+                      Color(0xFFEA4335),
+                      Color(0xFF4285F4),
+                    ],
+                  ).createShader(bounds),
+                  blendMode: BlendMode.srcIn,
+                  child: const Text('G', style: TextStyle(fontSize: 34, fontWeight: FontWeight.w800)),
+                ),
+              ),
             ),
-            const SizedBox(width: 12),
-            const Text('Continuar con Google', style: TextStyle(fontWeight: FontWeight.w700)),
-          ]),
+          ),
         ),
       ],
       TextButton(onPressed: loading ? null : () => setState(() { registering = !registering; message = null; }), child: Text(registering ? 'Ya tengo cuenta · Iniciar sesión' : '¿Eres nuevo? · Crear cuenta', style: const TextStyle(color: ink))),
