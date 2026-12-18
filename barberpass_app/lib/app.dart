@@ -529,6 +529,7 @@ class _BookingPageState extends State<BookingPage> {
               Text(shop?['name']?.toString() ?? 'Barbería', style: const TextStyle(color: ink, fontWeight: FontWeight.w900)),
               Text(service?['name']?.toString() ?? 'Servicio', style: const TextStyle(color: muted)),
               Text('Barbero: ${barber?['display_name']?.toString() ?? 'Por asignar'}', style: const TextStyle(color: muted, fontSize: 12)),
+              Text('Pago: ${b['payment_method'] == 'pago_movil' ? 'Pago Móvil' : b['payment_method'] == 'cash' ? 'Efectivo en el local' : 'Directo al negocio'}', style: const TextStyle(color: muted, fontSize: 12)),
               const SizedBox(height: 9),
               Row(children: [
                 const Icon(Icons.calendar_month, color: gold, size: 16),
