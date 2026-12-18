@@ -1167,7 +1167,7 @@ class _BusinessPaymentInfoPageState extends State<BusinessPaymentInfoPage> {
   );
 }
 
-String weekdayName(int day) => const ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'][day.clamp(0, 6)];
+String weekdayName(int day) => const ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'][day.clamp(0, 6).toInt()];
 int parseClockMinutes(dynamic value) {
   final parts = value.toString().split(':');
   return int.parse(parts[0]) * 60 + int.parse(parts[1]);
