@@ -1336,7 +1336,6 @@ class _CreateBookingPageState extends State<CreateBookingPage> {
         'starts_at': start.toIso8601String(),
         'ends_at': start.add(Duration(minutes: mins)).toIso8601String(),
         'status': 'pending',
-        'payment_method': paymentMethod,
         'price_at_booking': widget.service['price'],
         'currency': widget.service['currency'] ?? 'USD',
       });
