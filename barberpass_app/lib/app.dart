@@ -952,6 +952,7 @@ class _CreateBookingPageState extends State<CreateBookingPage> {
   DateTime? date;
   bool loading = false, loadingPaymentInfo = true, loadingSlots = false;
   Map<String, dynamic>? paymentInfo;
+  String paymentMethod = 'pay_at_shop';
   List<Map<String, dynamic>> availableSlots = [];
 
   @override
@@ -1035,6 +1036,7 @@ class _CreateBookingPageState extends State<CreateBookingPage> {
         'starts_at': start.toIso8601String(),
         'ends_at': start.add(Duration(minutes: mins)).toIso8601String(),
         'status': 'pending',
+        'payment_method': paymentMethod,
         'price_at_booking': widget.service['price'],
         'currency': widget.service['currency'] ?? 'USD',
       });
@@ -1079,9 +1081,15 @@ class _CreateBookingPageState extends State<CreateBookingPage> {
         },
       ),
       const SizedBox(height: 14),
+      const Text('FORMA DE PAGO', style: TextStyle(color: ink, fontSize: 14, fontWeight: FontWeight.w900)),
+      const SizedBox(height: 8),
+      Wrap(spacing: 8, children: [
+        ChoiceChip(label: const Text('Pagar al llegar'), selected: paymentMethod == 'pay_at_shop', onSelected: (_) => setState(() => paymentMethod = 'pay_at_shop')),
+        if (paymentInfo != null) ChoiceChip(label: const Text('Pago Móvil'), selected: paymentMethod == 'pago_movil', onSelected: (_) => setState(() => paymentMethod = 'pago_movil')),
+      ]),
       if (loadingPaymentInfo)
         const Padding(padding: EdgeInsets.all(10), child: LinearProgressIndicator(color: gold))
-      else if (paymentInfo != null)
+      else if (paymentInfo != null && paymentMethod == 'pago_movil')
         Container(
           margin: const EdgeInsets.only(top: 14),
           padding: const EdgeInsets.all(14),
@@ -1104,7 +1112,7 @@ class _CreateBookingPageState extends State<CreateBookingPage> {
       else
         const Padding(
           padding: EdgeInsets.only(top: 12),
-          child: Text('El negocio no ha publicado datos de Pago Móvil. Puedes coordinar el pago directamente con el establecimiento.',
+          child: Text(paymentMethod == 'pay_at_shop' ? 'Pagarás directamente en la barbería al llegar. Stylo no recibe ni procesa dinero.' : 'El negocio no ha publicado datos de Pago Móvil.',
               style: TextStyle(color: muted, fontSize: 12)),
         ),
       const SizedBox(height: 14),
