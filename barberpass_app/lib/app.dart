@@ -266,6 +266,19 @@ class _ShopDetailsPageState extends State<ShopDetailsPage> {
       c.from('barber_services').select().eq('shop_id', id).eq('is_active', true).order('name'),
     ]);
   }
+  Widget buildServiceCard(Map<String, dynamic> service, List<Map<String, dynamic>> barbers) {
+    final assignedBarberId = service['barber_id']?.toString();
+    final eligibleBarbers = assignedBarberId == null
+        ? barbers
+        : barbers.where((barber) => barber['id'].toString() == assignedBarberId).toList();
+    return ServiceCard(
+      service: service,
+      onBook: eligibleBarbers.isEmpty
+          ? () => showMessage(context, 'No hay un barbero disponible para este servicio.')
+          : () => Navigator.push(context, MaterialPageRoute(
+              builder: (_) => CreateBookingPage(shop: widget.shop, service: service, barbers: eligibleBarbers))),
+    );
+  }
   @override
   Widget build(BuildContext context) {
     final img = (widget.shop['image_url'] ?? '').toString();
@@ -281,7 +294,7 @@ class _ShopDetailsPageState extends State<ShopDetailsPage> {
         if ((widget.shop['description'] ?? '').toString().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(widget.shop['description'].toString())),
         const SizedBox(height: 22), const Text('Servicios disponibles', style: TextStyle(color: ink, fontSize: 20, fontWeight: FontWeight.w900)),
         if (services.isEmpty) const EmptyPanel(title: 'Todavía no hay servicios', detail: 'Esta barbería aún no ha publicado sus servicios.'),
-        for (final service in services) ServiceCard(service: service, onBook: barbers.isEmpty ? () => showMessage(context, 'Esta barbería aún no tiene barberos registrados.') : () => Navigator.push(context, MaterialPageRoute(builder: (_) => CreateBookingPage(shop: widget.shop, service: service, barbers: barbers)))),
+        for (final service in services) buildServiceCard(service, barbers),
       ]);
     }));
   }
