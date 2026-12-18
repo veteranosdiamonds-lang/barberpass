@@ -412,6 +412,12 @@ class _ProfessionalHomePageState extends State<ProfessionalHomePage> {
             ),
             const SizedBox(height: 14),
             OutlinedButton.icon(
+              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ShopHoursPage(shop: currentShop))),
+              icon: const Icon(Icons.schedule_outlined),
+              label: const Text('HORARIOS DE ATENCIÓN'),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
               onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ShopGalleryPage(shop: currentShop))),
               icon: const Icon(Icons.photo_library_outlined),
               label: const Text('FOTOS DE MI BARBERÍA'),
@@ -770,6 +776,7 @@ class _ShopDetailsPageState extends State<ShopDetailsPage> {
     return Future.wait([
       c.from('barbers').select().eq('shop_id', id).eq('is_active', true).order('display_name'),
       c.from('barber_services').select().eq('shop_id', id).eq('is_active', true).order('name'),
+      c.from('shop_opening_hours').select().eq('shop_id', id).order('weekday'),
     ]);
   }
   Widget buildServiceCard(Map<String, dynamic> service, List<Map<String, dynamic>> barbers) {
@@ -793,12 +800,25 @@ class _ShopDetailsPageState extends State<ShopDetailsPage> {
       if (snap.hasError) return const Center(child: Text('No pudimos cargar los servicios.'));
       final barbers = List<Map<String, dynamic>>.from(snap.data![0]);
       final services = List<Map<String, dynamic>>.from(snap.data![1]);
+      final hours = List<Map<String, dynamic>>.from(snap.data![2]);
       return ListView(padding: const EdgeInsets.all(20), children: [
         ClipRRect(borderRadius: BorderRadius.circular(20), child: SizedBox(height: 175, child: img.isEmpty ? Container(color: dark, child: const Icon(Icons.content_cut, color: gold, size: 60)) : Image.network(img, fit: BoxFit.cover, errorBuilder: (_, _, _) => Container(color: dark, child: const Icon(Icons.content_cut, color: gold, size: 60))))),
         const SizedBox(height: 15), Text(widget.shop['name']?.toString() ?? 'Barbería', style: const TextStyle(color: ink, fontSize: 24, fontWeight: FontWeight.w900)),
         Text([widget.shop['address'], widget.shop['city'], widget.shop['country']].where((v) => v != null && v.toString().isNotEmpty).join(' · '), style: const TextStyle(color: muted)),
         if ((widget.shop['description'] ?? '').toString().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(widget.shop['description'].toString())),
         ShopGalleryStrip(shopId: widget.shop['id'].toString()),
+        const SizedBox(height: 22),
+        const Text('Horarios de atención', style: TextStyle(color: ink, fontSize: 20, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 9),
+        if (hours.isEmpty) const Text('Horario no publicado.', style: TextStyle(color: muted, fontSize: 12)),
+        for (final day in hours) Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(children: [
+            Expanded(child: Text(weekdayName((day['weekday'] as num).toInt()), style: const TextStyle(color: ink, fontSize: 13))),
+            Text(day['is_closed'] == true ? 'Cerrado' : '${formatClock(day['opens_at'])} – ${formatClock(day['closes_at'])}',
+              style: const TextStyle(color: muted, fontSize: 12)),
+          ]),
+        ),
         const SizedBox(height: 22), const Text('Servicios disponibles', style: TextStyle(color: ink, fontSize: 20, fontWeight: FontWeight.w900)),
         if (services.isEmpty) const EmptyPanel(title: 'Todavía no hay servicios', detail: 'Esta barbería aún no ha publicado sus servicios.'),
         for (final service in services) buildServiceCard(service, barbers),
@@ -849,13 +869,34 @@ class _CreateBookingPageState extends State<CreateBookingPage> {
   }
   Future<void> reserve() async {
     if (barberId == null || date == null || time == null) { showMessage(context, 'Selecciona profesional, fecha y hora.'); return; }
-    final local = DateTime(date!.year, date!.month, date!.day, time!.hour, time!.minute);
-    if (!local.isAfter(DateTime.now())) { showMessage(context, 'Elige una fecha y hora futuras.'); return; }
+    final client = Supabase.instance.client;
+    final mins = (widget.service['duration_minutes'] as num?)?.toInt() ?? 30;
+    final day = DateTime(date!.year, date!.month, date!.day);
+    final weekday = day.weekday % 7;
+    final startMinute = time!.hour * 60 + time!.minute;
+    final endMinute = startMinute + mins;
     setState(() => loading = true);
     try {
-      final user = Supabase.instance.client.auth.currentUser!;
-      final start = local.toUtc(), mins = (widget.service['duration_minutes'] as num?)?.toInt() ?? 30;
-      await Supabase.instance.client.from('bookings').insert({
+      // Booking times are interpreted in the shop's Venezuela time zone (UTC-4).
+      final start = DateTime.utc(day.year, day.month, day.day, time!.hour + 4, time!.minute);
+      if (!start.isAfter(DateTime.now().toUtc())) {
+        showMessage(context, 'Elige una fecha y hora futuras.');
+        return;
+      }
+      final hours = await client.from('shop_opening_hours').select()
+          .eq('shop_id', widget.shop['id']).eq('weekday', weekday).maybeSingle();
+      if (hours == null || hours['is_closed'] == true) {
+        showMessage(context, 'La barbería está cerrada ese día.');
+        return;
+      }
+      final opens = parseClockMinutes(hours['opens_at']);
+      final closes = parseClockMinutes(hours['closes_at']);
+      if (startMinute < opens || endMinute > closes) {
+        showMessage(context, 'Ese servicio queda fuera del horario de atención. Revisa la duración y elige otra hora.');
+        return;
+      }
+      final user = client.auth.currentUser!;
+      await client.from('bookings').insert({
         'customer_id': user.id, 'shop_id': widget.shop['id'], 'barber_id': barberId,
         'service_id': widget.service['id'], 'starts_at': start.toIso8601String(),
         'ends_at': start.add(Duration(minutes: mins)).toIso8601String(),
@@ -1035,6 +1076,7 @@ class _ProfilePageState extends State<ProfilePage> {
     ],
     const SizedBox(height: 22), const Text('Para profesionales', style: TextStyle(color: ink, fontSize: 18, fontWeight: FontWeight.w900)),
     OutlinedButton.icon(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CreateShopPage())), icon: const Icon(Icons.storefront), label: const Text('REGISTRAR / EDITAR BARBERÍA')),
+    const SizedBox(height: 8), OutlinedButton.icon(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ShopHoursPage())), icon: const Icon(Icons.schedule_outlined), label: const Text('HORARIOS DE ATENCIÓN')),
     const SizedBox(height: 8), OutlinedButton.icon(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ManageServicesPage())), icon: const Icon(Icons.content_cut), label: const Text('GESTIONAR MIS SERVICIOS')),
     const SizedBox(height: 8), OutlinedButton.icon(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BusinessPaymentInfoPage())), icon: const Icon(Icons.account_balance_outlined), label: const Text('CONFIGURAR PAGO MÓVIL')),
     const SizedBox(height: 20),
@@ -1122,6 +1164,137 @@ class _BusinessPaymentInfoPageState extends State<BusinessPaymentInfoPage> {
         const SizedBox(height: 18),
         FilledButton(onPressed: saving ? null : save, style: FilledButton.styleFrom(backgroundColor: dark, foregroundColor: gold), child: Text(saving ? 'GUARDANDO...' : 'GUARDAR DATOS')),
       ]),
+  );
+}
+
+String weekdayName(int day) => const ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'][day.clamp(0, 6)];
+int parseClockMinutes(dynamic value) {
+  final parts = value.toString().split(':');
+  return int.parse(parts[0]) * 60 + int.parse(parts[1]);
+}
+String formatClock(dynamic value) {
+  final minutes = parseClockMinutes(value);
+  final hour = minutes ~/ 60, minute = minutes % 60;
+  final suffix = hour >= 12 ? 'p. m.' : 'a. m.';
+  final displayHour = hour % 12 == 0 ? 12 : hour % 12;
+  return '$displayHour:${minute.toString().padLeft(2, '0')} $suffix';
+}
+
+class ShopHoursPage extends StatefulWidget {
+  final Map<String, dynamic>? shop;
+  const ShopHoursPage({super.key, this.shop});
+  @override
+  State<ShopHoursPage> createState() => _ShopHoursPageState();
+}
+class _ShopHoursPageState extends State<ShopHoursPage> {
+  List<Map<String, dynamic>> days = [];
+  bool loading = true, saving = false;
+  String? shopId;
+  @override
+  void initState() { super.initState(); load(); }
+
+  Future<void> load() async {
+    try {
+      final client = Supabase.instance.client;
+      final user = client.auth.currentUser;
+      if (user == null) throw Exception('Inicia sesión para administrar los horarios.');
+      if (widget.shop != null) {
+        shopId = widget.shop!['id'].toString();
+      } else {
+        final rows = await client.from('barbershops').select('id')
+            .eq('owner_id', user.id).order('created_at').limit(1);
+        if (rows.isNotEmpty) shopId = rows.first['id'].toString();
+      }
+      if (shopId != null) {
+        final rows = await client.from('shop_opening_hours').select()
+            .eq('shop_id', shopId!).order('weekday');
+        days = List<Map<String, dynamic>>.from(rows);
+      }
+    } catch (_) {
+      if (mounted) showMessage(context, 'No pudimos cargar los horarios.');
+    }
+    if (mounted) setState(() => loading = false);
+  }
+
+  Future<void> chooseTime(int index, String field) async {
+    final current = days[index][field].toString().split(':');
+    final initial = TimeOfDay(hour: int.parse(current[0]), minute: int.parse(current[1]));
+    final picked = await showTimePicker(context: context, initialTime: initial);
+    if (picked == null || !mounted) return;
+    setState(() => days[index][field] =
+      '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}:00');
+  }
+
+  Future<void> save() async {
+    if (shopId == null) return;
+    for (final day in days) {
+      if (day['is_closed'] != true &&
+          parseClockMinutes(day['opens_at']) >= parseClockMinutes(day['closes_at'])) {
+        showMessage(context, 'La hora de apertura debe ser anterior al cierre.');
+        return;
+      }
+    }
+    setState(() => saving = true);
+    try {
+      final client = Supabase.instance.client;
+      for (final day in days) {
+        await client.from('shop_opening_hours').update({
+          'is_closed': day['is_closed'],
+          'opens_at': day['opens_at'],
+          'closes_at': day['closes_at'],
+          'updated_at': DateTime.now().toUtc().toIso8601String(),
+        }).eq('shop_id', shopId!).eq('weekday', day['weekday']);
+      }
+      if (mounted) showMessage(context, 'Horarios actualizados.');
+    } on PostgrestException catch (e) {
+      if (mounted) showMessage(context, 'No se pudieron guardar los horarios: ${e.message}');
+    } catch (_) {
+      if (mounted) showMessage(context, 'No se pudieron guardar los horarios.');
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Horarios de atención')),
+    body: loading ? const Center(child: CircularProgressIndicator(color: gold))
+      : shopId == null ? const Center(child: EmptyPanel(
+          title: 'Registra primero tu barbería',
+          detail: 'Después podrás configurar los días y horas en que recibes clientes.',
+        ))
+      : ListView(padding: const EdgeInsets.all(20), children: [
+          const Text('Tu horario, a tu manera.', style: TextStyle(color: ink, fontSize: 23, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 6),
+          const Text('Configura la hora local de tu establecimiento. Estos horarios se mostrarán a los clientes y limitarán las solicitudes de reserva.', style: TextStyle(color: muted)),
+          const SizedBox(height: 15),
+          for (var i = 0; i < days.length; i++) Card(
+            child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(weekdayName((days[i]['weekday'] as num).toInt()), style: const TextStyle(color: ink, fontWeight: FontWeight.w800)),
+                subtitle: Text(days[i]['is_closed'] == true ? 'Cerrado' : 'Abierto', style: const TextStyle(color: muted)),
+                value: days[i]['is_closed'] != true,
+                onChanged: (open) => setState(() => days[i]['is_closed'] = !open),
+              ),
+              if (days[i]['is_closed'] != true) Row(children: [
+                Expanded(child: OutlinedButton.icon(
+                  onPressed: () => chooseTime(i, 'opens_at'),
+                  icon: const Icon(Icons.wb_sunny_outlined, size: 17),
+                  label: Text('Abre ${formatClock(days[i]['opens_at'])}'),
+                )),
+                const SizedBox(width: 8),
+                Expanded(child: OutlinedButton.icon(
+                  onPressed: () => chooseTime(i, 'closes_at'),
+                  icon: const Icon(Icons.nights_stay_outlined, size: 17),
+                  label: Text('Cierra ${formatClock(days[i]['closes_at'])}'),
+                )),
+              ]),
+            ])),
+          ),
+          const SizedBox(height: 14),
+          FilledButton(onPressed: saving ? null : save, child: Text(saving ? 'GUARDANDO...' : 'GUARDAR HORARIOS')),
+        ]),
   );
 }
 
