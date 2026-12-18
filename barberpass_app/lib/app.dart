@@ -1931,6 +1931,7 @@ class _BookingPageState extends State<BookingPage> {
                     final statusColor = state == 'confirmed' ? const Color(0xFFD6B34A) : state == 'cancelled' ? const Color(0xFFE58D80) : state == 'completed' ? const Color(0xFFB8A8E8) : const Color(0xFFF3D99A);
                     final isCustomer = b['customer_id'] == userId;
                     final isStaff = shop?['owner_id'] == userId || barber?['user_id'] == userId;
+                    final isAssignedBarber = barber?['user_id'] == userId;
                     final changeRequests = (b['booking_change_requests'] as List? ?? [])
                         .map((r) => Map<String, dynamic>.from(r as Map)).toList();
                     final pendingChanges = changeRequests.where((r) => r['status'] == 'pending').toList();
@@ -1977,7 +1978,7 @@ class _BookingPageState extends State<BookingPage> {
                             const SizedBox(width: 7),
                             Expanded(child: Text(when, style: const TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w700))),
                           ]),
-                          if (isStaff && pendingChange != null) ...[
+                          if (isAssignedBarber && pendingChange != null) ...[
                             const SizedBox(height: 12),
                             Container(
                               width: double.infinity,
