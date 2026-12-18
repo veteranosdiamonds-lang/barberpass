@@ -8,7 +8,7 @@ void main() {
     await tester.pumpWidget(const BarberPass(enableAuthentication: false));
 
     expect(find.text('BARBERPASS'), findsOneWidget);
-    expect(find.textContaining('TU PRÓXIMO CORTE'), findsOneWidget);
+    expect(find.text('TU PRÓXIMO CORTE\nCOMIENZA AQUÍ.'), findsOneWidget);
     expect(find.text('Explorar'), findsOneWidget);
     expect(find.text('Reservas'), findsOneWidget);
   });
