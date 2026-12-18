@@ -212,7 +212,7 @@ class _ExplorePageState extends State<ExplorePage> {
       if (snap.hasError) return const EmptyPanel(title: 'No pudimos cargar los negocios', detail: 'Desliza hacia abajo para volver a intentarlo.');
       final list = (snap.data ?? []).where((s) => (s['name'] ?? '').toString().toLowerCase().contains(query) || (s['city'] ?? '').toString().toLowerCase().contains(query)).toList();
       if (list.isEmpty) return EmptyPanel(title: query.isEmpty ? 'Aún no hay barberías registradas' : 'No hay resultados', detail: query.isEmpty ? 'Puedes ser uno de los primeros negocios en aparecer.' : 'Prueba otra búsqueda.', action: query.isEmpty ? 'REGISTRAR MI BARBERÍA' : 'LIMPIAR', onAction: query.isEmpty ? () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CreateShopPage())).then((_) => refresh()) : () => setState(() { query = ''; search.clear(); }));
-      return Column(children: list.map((s) => ShopCard(shop: s, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ShopDetailsPage(shop: s)))).toList());
+      return Column(children: list.map((s) => ShopCard(shop: s, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ShopDetailsPage(shop: s))))).toList());
     }),
   ])));
 }
