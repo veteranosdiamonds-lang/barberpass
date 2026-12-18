@@ -39,6 +39,7 @@ void main() {
       )),
     ));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Cambiar a modo profesional'), 350);
 
     expect(find.text('Cambiar a modo profesional'), findsOneWidget);
     expect(find.text('HERRAMIENTAS'), findsNothing);
@@ -56,9 +57,11 @@ void main() {
       )),
     ));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('HERRAMIENTAS'), 350);
 
     expect(find.text('HERRAMIENTAS'), findsOneWidget);
     expect(find.text('Gestionar mis servicios'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Cambiar a modo cliente'), 350);
     expect(find.text('Cambiar a modo cliente'), findsOneWidget);
 
     await tester.tap(find.text('Cambiar a modo cliente'));
