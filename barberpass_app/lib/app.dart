@@ -1006,7 +1006,7 @@ class _CreateBookingPageState extends State<CreateBookingPage> {
           final selected = await showDatePicker(
             context: context,
             initialDate: DateTime.now().add(const Duration(days: 1)),
-            firstDate: DateTime.now(),
+            firstDate: DateTime.now().subtract(const Duration(days: 1)),
             lastDate: DateTime.now().add(const Duration(days: 90)),
           );
           if (selected != null) {
@@ -1036,7 +1036,7 @@ class _CreateBookingPageState extends State<CreateBookingPage> {
         else
           DropdownButtonFormField<String>(
             initialValue: selectedSlot,
-            decoration: const InputDecoration(labelText: 'Hora disponible de la barbería'),
+            decoration: const InputDecoration(labelText: 'Hora local del establecimiento'),
             items: availableSlots.map((slot) => DropdownMenuItem(
               value: slot['starts_at'].toString(),
               child: Text(slot['local_time'].toString()),
@@ -1283,8 +1283,21 @@ class CreateShopPage extends StatefulWidget {
   State<CreateShopPage> createState() => _CreateShopPageState();
 }
 class _CreateShopPageState extends State<CreateShopPage> {
+  static const timezoneOptions = <String, String>{
+    'America/Caracas': 'Caracas · Venezuela',
+    'America/New_York': 'Miami · Nueva York',
+    'America/Chicago': 'Chicago',
+    'America/Denver': 'Denver',
+    'America/Los_Angeles': 'Los Ángeles',
+    'America/Bogota': 'Bogotá',
+    'America/Mexico_City': 'Ciudad de México',
+    'America/Santiago': 'Santiago',
+    'America/Panama': 'Panamá',
+    'Europe/Madrid': 'Madrid',
+  };
   final form = GlobalKey<FormState>();
   final name = TextEditingController(), description = TextEditingController(), address = TextEditingController(), city = TextEditingController(), country = TextEditingController(), phone = TextEditingController(), image = TextEditingController();
+  String timezone = 'America/Caracas';
   bool loading = false, loadingExisting = true;
   @override
   void initState() { super.initState(); loadExisting(); }
@@ -1301,6 +1314,7 @@ class _CreateShopPageState extends State<CreateShopPage> {
           address.text = (shop['address'] ?? '').toString();
           city.text = (shop['city'] ?? '').toString();
           country.text = (shop['country'] ?? '').toString();
+          timezone = (shop['timezone'] ?? 'America/Caracas').toString();
           phone.text = (shop['phone'] ?? '').toString();
           image.text = (shop['image_url'] ?? '').toString();
         }
@@ -1319,6 +1333,7 @@ class _CreateShopPageState extends State<CreateShopPage> {
       final shopData = {
         'owner_id': user.id, 'name': name.text.trim(), 'description': description.text.trim(),
         'address': address.text.trim(), 'city': city.text.trim(), 'country': country.text.trim(),
+        'timezone': timezone,
         'phone': phone.text.trim(), 'image_url': image.text.trim().isEmpty ? null : image.text.trim(),
       };
       // Reuse the owner's existing shop instead of creating duplicate listings.
@@ -1353,6 +1368,16 @@ class _CreateShopPageState extends State<CreateShopPage> {
     const SizedBox(height: 10), TextFormField(controller: address, decoration: const InputDecoration(labelText: 'Dirección')),
     const SizedBox(height: 10), TextFormField(controller: city, decoration: const InputDecoration(labelText: 'Ciudad'), validator: (v) => v == null || v.trim().isEmpty ? 'Escribe la ciudad' : null),
     const SizedBox(height: 10), TextFormField(controller: country, decoration: const InputDecoration(labelText: 'País'), validator: (v) => v == null || v.trim().isEmpty ? 'Escribe el país' : null),
+    const SizedBox(height: 10),
+    DropdownButtonFormField<String>(
+      initialValue: timezoneOptions.containsKey(timezone) ? timezone : 'America/Caracas',
+      decoration: const InputDecoration(labelText: 'Zona horaria del negocio'),
+      items: timezoneOptions.entries.map((entry) => DropdownMenuItem(
+        value: entry.key,
+        child: Text(entry.value),
+      )).toList(),
+      onChanged: (value) => setState(() => timezone = value ?? 'America/Caracas'),
+    ),
     const SizedBox(height: 10), TextFormField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Teléfono')),
     const SizedBox(height: 10), TextFormField(controller: image, keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'URL de foto (opcional)')),
     const SizedBox(height: 18), FilledButton(onPressed: loading ? null : create, style: FilledButton.styleFrom(backgroundColor: dark, foregroundColor: gold), child: Text(loading ? 'GUARDANDO...' : 'GUARDAR BARBERÍA')),
