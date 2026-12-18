@@ -383,10 +383,53 @@ class _MainShellState extends State<MainShell> {
           );
         },
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: selected,
-        onDestinationSelected: (v) => setState(() => selected = v),
-        destinations: destinations,
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(13, 5, 13, 10),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 7),
+            decoration: BoxDecoration(
+              color: const Color(0xF01B1716),
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(color: gold.withValues(alpha: .20)),
+              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .34), blurRadius: 22, offset: const Offset(0, 8))],
+            ),
+            child: Row(
+              children: List.generate(destinations.length, (index) {
+                final destination = destinations[index];
+                final active = selected == index;
+                return Expanded(
+                  child: Semantics(
+                    button: true,
+                    selected: active,
+                    label: destination.label,
+                    child: InkWell(
+                      onTap: () => setState(() => selected = index),
+                      borderRadius: BorderRadius.circular(22),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 220),
+                        curve: Curves.easeOutCubic,
+                        padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 3),
+                        decoration: BoxDecoration(
+                          gradient: active ? LinearGradient(colors: [gold.withValues(alpha: .24), gold.withValues(alpha: .08)], begin: Alignment.topCenter, end: Alignment.bottomCenter) : null,
+                          borderRadius: BorderRadius.circular(21),
+                          border: Border.all(color: active ? gold.withValues(alpha: .30) : Colors.transparent),
+                        ),
+                        child: Column(mainAxisSize: MainAxisSize.min, children: [
+                          Icon(active ? (index == 0 && !professionalMode ? Icons.home_rounded : index == 1 && !professionalMode ? Icons.search_rounded : index == 0 && professionalMode ? Icons.storefront_rounded : index == (professionalMode ? 1 : 2) ? Icons.calendar_month_rounded : Icons.person_rounded) : destination.icon is Icon ? (destination.icon as Icon).icon : Icons.circle_outlined,
+                            color: active ? gold : muted, size: 20),
+                          const SizedBox(height: 4),
+                          Text(destination.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: active ? gold : muted, fontSize: 9, fontWeight: active ? FontWeight.w900 : FontWeight.w600)),
+                        ]),
+                      ),
+                    ),
+                  ),
+                );
+              }),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -1385,16 +1428,22 @@ class BookingPage extends StatefulWidget {
 }
 class _BookingPageState extends State<BookingPage> {
   late Future<List<Map<String, dynamic>>> bookings;
+  DateTime? selectedDay;
+  String statusFilter = 'Todas';
+
   @override
   void initState() { super.initState(); bookings = load(); }
+
   Future<List<Map<String, dynamic>>> load() async {
     final rows = await Supabase.instance.client
         .from('bookings')
         .select('*, barbershops(name, owner_id), barber_services(name), barbers(display_name, user_id)')
-        .order('starts_at', ascending: !widget.professionalMode);
+        .order('starts_at', ascending: true);
     return List<Map<String, dynamic>>.from(rows);
   }
+
   Future<void> refresh() async { setState(() => bookings = load()); await bookings; }
+
   Future<void> updateStatus(String id, String status) async {
     try {
       await Supabase.instance.client.from('bookings').update({'status': status}).eq('id', id);
@@ -1406,60 +1455,272 @@ class _BookingPageState extends State<BookingPage> {
       if (mounted) showMessage(context, 'No se pudo actualizar la reserva.');
     }
   }
+
+  String dayLabel(DateTime date) {
+    const names = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
+    return names[date.weekday - 1];
+  }
+
+  String monthLabel(DateTime date) {
+    const months = ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO', 'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'];
+    return '${months[date.month - 1]} ${date.year}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final userId = Supabase.instance.client.auth.currentUser?.id;
-    return SafeArea(child: RefreshIndicator(onRefresh: refresh, child: ListView(padding: const EdgeInsets.all(20), children: [
-      Text(widget.professionalMode ? 'Agenda del negocio' : 'Mis citas', style: const TextStyle(color: ink, fontSize: 27, fontWeight: FontWeight.w900)),
-      const SizedBox(height: 6), Text(widget.professionalMode ? 'Organiza tu día, confirma solicitudes y mantén cada servicio en hora.' : 'Tus próximas experiencias y el historial de tus reservas.', style: const TextStyle(color: muted)),
-      const SizedBox(height: 18),
-      FutureBuilder<List<Map<String, dynamic>>>(future: bookings, builder: (context, snap) {
-        if (snap.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: gold));
-        if (snap.hasError) return const EmptyPanel(title: 'No pudimos cargar las reservas', detail: 'Desliza hacia abajo para volver a intentarlo.');
-        final rows = snap.data ?? [];
-        if (rows.isEmpty) return EmptyPanel(title: widget.professionalMode ? 'Tu agenda está despejada' : 'Todavía no tienes citas', detail: widget.professionalMode ? 'Cuando llegue una solicitud, podrás revisarla y confirmarla desde aquí.' : 'Cuando reserves un servicio, aparecerá aquí.');
-        return Column(children: rows.map((b) {
-          final shop = b['barbershops'] as Map<String, dynamic>?;
-          final service = b['barber_services'] as Map<String, dynamic>?;
-          final barber = b['barbers'] as Map<String, dynamic>?;
-          final date = DateTime.tryParse(b['starts_at']?.toString() ?? '')?.toLocal();
-          final state = b['status']?.toString() ?? 'pending';
-          final status = state == 'confirmed' ? 'Confirmada' : state == 'cancelled' ? 'Cancelada' : state == 'completed' ? 'Completada' : 'Pendiente';
-          final when = date == null ? 'Fecha pendiente' : '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year} · ${TimeOfDay.fromDateTime(date).format(context)}';
-          final isCustomer = b['customer_id'] == userId;
-          final isStaff = shop?['owner_id'] == userId || barber?['user_id'] == userId;
-          return Container(
-            margin: const EdgeInsets.only(bottom: 12),
-            padding: const EdgeInsets.all(15),
-            decoration: BoxDecoration(color: paper, borderRadius: BorderRadius.circular(16)),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(shop?['name']?.toString() ?? 'Barbería', style: const TextStyle(color: ink, fontWeight: FontWeight.w900)),
-              Text(service?['name']?.toString() ?? 'Servicio', style: const TextStyle(color: muted)),
-              Text('Barbero: ${barber?['display_name']?.toString() ?? 'Por asignar'}', style: const TextStyle(color: muted, fontSize: 12)),
-              const SizedBox(height: 9),
-              Row(children: [
-                const Icon(Icons.calendar_month, color: gold, size: 16),
-                const SizedBox(width: 5),
-                Expanded(child: Text(when, style: const TextStyle(color: ink, fontSize: 12))),
-                Text(status, style: const TextStyle(color: ink, fontWeight: FontWeight.w900, fontSize: 11)),
-              ]),
-              if ((isCustomer && state == 'pending') || (isStaff && (state == 'pending' || state == 'confirmed'))) ...[
-                const SizedBox(height: 10),
-                Wrap(spacing: 8, runSpacing: 6, children: [
-                  if (isStaff && state == 'pending')
-                    FilledButton(onPressed: () => updateStatus(b['id'].toString(), 'confirmed'), style: FilledButton.styleFrom(backgroundColor: dark, foregroundColor: gold), child: const Text('CONFIRMAR')),
-                  if (isStaff && state == 'confirmed')
-                    FilledButton(onPressed: () => updateStatus(b['id'].toString(), 'completed'), style: FilledButton.styleFrom(backgroundColor: dark, foregroundColor: gold), child: const Text('COMPLETAR')),
-                  if ((isCustomer || isStaff) && state == 'pending')
-                    OutlinedButton(onPressed: () => updateStatus(b['id'].toString(), 'cancelled'), child: const Text('CANCELAR')),
+    final today = DateUtils.dateOnly(DateTime.now());
+    return SafeArea(
+      child: RefreshIndicator(
+        onRefresh: refresh,
+        color: gold,
+        child: FutureBuilder<List<Map<String, dynamic>>>(
+          future: bookings,
+          builder: (context, snap) {
+            final allRows = snap.data ?? [];
+            final visibleRows = allRows.where((b) {
+              final date = DateTime.tryParse(b['starts_at']?.toString() ?? '')?.toLocal();
+              final state = b['status']?.toString() ?? 'pending';
+              final sameDay = selectedDay == null || (date != null && DateUtils.isSameDay(date, selectedDay));
+              final sameStatus = statusFilter == 'Todas' ||
+                  (statusFilter == 'Pendientes' && state == 'pending') ||
+                  (statusFilter == 'Confirmadas' && state == 'confirmed') ||
+                  (statusFilter == 'Finalizadas' && (state == 'completed' || state == 'cancelled'));
+              return sameDay && sameStatus;
+            }).toList();
+
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(19, 18, 19, 30),
+              children: [
+                Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(widget.professionalMode ? 'STYLO · AGENDA' : 'STYLO · TU EXPERIENCIA', style: const TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 2)),
+                    const SizedBox(height: 7),
+                    ShaderMask(
+                      shaderCallback: (bounds) => const LinearGradient(colors: [Color(0xFFFFE0BD), Color(0xFFE8AE76), Color(0xFFB9794D)]).createShader(bounds),
+                      child: Text(widget.professionalMode ? 'Mi agenda' : 'Mis citas', style: const TextStyle(color: Colors.white, fontSize: 34, height: 1, fontWeight: FontWeight.w900, letterSpacing: -.9)),
+                    ),
+                    const SizedBox(height: 7),
+                    Text(widget.professionalMode ? 'Cada detalle de tu jornada, en un solo lugar.' : 'Tus próximos momentos de estilo, siempre a mano.', style: const TextStyle(color: muted, fontSize: 11, height: 1.4)),
+                  ])),
+                  Container(
+                    width: 48, height: 48,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF493326), Color(0xFF211916)]),
+                      borderRadius: BorderRadius.circular(17),
+                      border: Border.all(color: gold.withValues(alpha: .32)),
+                      boxShadow: [BoxShadow(color: gold.withValues(alpha: .10), blurRadius: 20, offset: const Offset(0, 6))],
+                    ),
+                    child: const Icon(Icons.calendar_month_rounded, color: gold, size: 23),
+                  ),
                 ]),
+                const SizedBox(height: 20),
+                Container(
+                  padding: const EdgeInsets.fromLTRB(15, 15, 15, 13),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF382820), Color(0xFF211A18)]),
+                    borderRadius: BorderRadius.circular(25),
+                    border: Border.all(color: gold.withValues(alpha: .22)),
+                    boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .20), blurRadius: 18, offset: const Offset(0, 8))],
+                  ),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(children: [
+                      const Icon(Icons.calendar_today_rounded, color: gold, size: 15),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text(selectedDay == null ? 'CALENDARIO DE CITAS' : monthLabel(selectedDay!), style: const TextStyle(color: gold, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.35))),
+                      TextButton(
+                        onPressed: () async {
+                          final picked = await showDatePicker(
+                            context: context,
+                            initialDate: selectedDay ?? today,
+                            firstDate: DateTime(today.year - 1),
+                            lastDate: DateTime(today.year + 2),
+                            builder: (context, child) => Theme(data: Theme.of(context).copyWith(colorScheme: Theme.of(context).colorScheme.copyWith(primary: gold, onPrimary: dark, surface: paper)), child: child!),
+                          );
+                          if (picked != null) setState(() => selectedDay = DateUtils.dateOnly(picked));
+                        },
+                        style: TextButton.styleFrom(foregroundColor: ink, padding: const EdgeInsets.symmetric(horizontal: 8)),
+                        child: const Text('VER FECHA', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: .5)),
+                      ),
+                    ]),
+                    const SizedBox(height: 9),
+                    Row(children: [
+                      Expanded(child: _BookingDayTile(label: 'TODAS', number: '∞', selected: selectedDay == null, onTap: () => setState(() => selectedDay = null))),
+                      for (var i = 0; i < 7; i++) ...[
+                        const SizedBox(width: 5),
+                        Expanded(child: _BookingDayTile(
+                          label: dayLabel(today.add(Duration(days: i))),
+                          number: today.add(Duration(days: i)).day.toString(),
+                          selected: selectedDay != null && DateUtils.isSameDay(selectedDay, today.add(Duration(days: i))),
+                          onTap: () => setState(() => selectedDay = DateUtils.dateOnly(today.add(Duration(days: i)))),
+                        )),
+                      ],
+                    ]),
+                    const SizedBox(height: 12),
+                    Row(children: [
+                      const Icon(Icons.auto_awesome_rounded, color: Color(0xFFFFD2A7), size: 13),
+                      const SizedBox(width: 6),
+                      Expanded(child: Text(selectedDay == null ? 'Consulta todas tus reservas o elige un día.' : 'Mostrando citas del día seleccionado.', style: const TextStyle(color: Color(0xFFD6C4B6), fontSize: 10))),
+                      if (selectedDay != null) GestureDetector(onTap: () => setState(() => selectedDay = null), child: const Text('LIMPIAR', style: TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900))),
+                    ]),
+                  ]),
+                ),
+                const SizedBox(height: 20),
+                Row(children: [
+                  const Expanded(child: Text('TU AGENDA', style: TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: -.2))),
+                  if (!snap.hasError && snap.connectionState == ConnectionState.done)
+                    Text('${visibleRows.length} ${visibleRows.length == 1 ? 'CITA' : 'CITAS'}', style: const TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1)),
+                ]),
+                const SizedBox(height: 11),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(children: [
+                    for (final label in ['Todas', 'Pendientes', 'Confirmadas', 'Finalizadas'])
+                      Padding(
+                        padding: const EdgeInsets.only(right: 7),
+                        child: ChoiceChip(
+                          label: Text(label),
+                          selected: statusFilter == label,
+                          onSelected: (_) => setState(() => statusFilter = label),
+                          showCheckmark: false,
+                          labelStyle: TextStyle(color: statusFilter == label ? dark : muted, fontSize: 10, fontWeight: FontWeight.w800),
+                          selectedColor: gold,
+                          backgroundColor: const Color(0xFF211B19),
+                          side: BorderSide(color: statusFilter == label ? gold : Colors.white.withValues(alpha: .10)),
+                          shape: const StadiumBorder(),
+                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+                        ),
+                      ),
+                  ]),
+                ),
+                const SizedBox(height: 9),
+                if (snap.connectionState == ConnectionState.waiting && !snap.hasData)
+                  const Padding(padding: EdgeInsets.all(35), child: Center(child: CircularProgressIndicator(color: gold)))
+                else if (snap.hasError)
+                  const EmptyPanel(title: 'No pudimos cargar las reservas', detail: 'Desliza hacia abajo para volver a intentarlo.')
+                else if (allRows.isEmpty)
+                  EmptyPanel(title: widget.professionalMode ? 'Tu agenda está despejada' : 'Todavía no tienes citas', detail: widget.professionalMode ? 'Cuando llegue una solicitud, podrás revisarla y confirmarla desde aquí.' : 'Cuando reserves un servicio, aparecerá aquí.')
+                else if (visibleRows.isEmpty)
+                  EmptyPanel(title: 'No hay citas para este filtro', detail: 'Prueba con otro día o cambia el estado seleccionado.', action: 'VER TODAS', onAction: () => setState(() { selectedDay = null; statusFilter = 'Todas'; }))
+                else
+                  ...visibleRows.map((b) {
+                    final shop = b['barbershops'] as Map<String, dynamic>?;
+                    final service = b['barber_services'] as Map<String, dynamic>?;
+                    final barber = b['barbers'] as Map<String, dynamic>?;
+                    final date = DateTime.tryParse(b['starts_at']?.toString() ?? '')?.toLocal();
+                    final state = b['status']?.toString() ?? 'pending';
+                    final status = state == 'confirmed' ? 'CONFIRMADA' : state == 'cancelled' ? 'CANCELADA' : state == 'completed' ? 'COMPLETADA' : 'PENDIENTE';
+                    final statusColor = state == 'confirmed' ? const Color(0xFF8BD5A0) : state == 'cancelled' ? const Color(0xFFE58D80) : state == 'completed' ? const Color(0xFFB8A8E8) : const Color(0xFFFFC995);
+                    final isCustomer = b['customer_id'] == userId;
+                    final isStaff = shop?['owner_id'] == userId || barber?['user_id'] == userId;
+                    final day = date == null ? '--' : date.day.toString().padLeft(2, '0');
+                    final month = date == null ? '---' : ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'][date.month - 1];
+                    final when = date == null ? 'Fecha pendiente' : '${TimeOfDay.fromDateTime(date).format(context)} · ${date.year}';
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 12),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF30241F), Color(0xFF1D1918)]),
+                        borderRadius: BorderRadius.circular(23),
+                        border: Border.all(color: gold.withValues(alpha: .15)),
+                        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .16), blurRadius: 15, offset: const Offset(0, 6))],
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Row(children: [
+                            Container(
+                              width: 58, height: 64,
+                              decoration: BoxDecoration(color: gold.withValues(alpha: .10), borderRadius: BorderRadius.circular(17), border: Border.all(color: gold.withValues(alpha: .22))),
+                              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                                Text(day, style: const TextStyle(color: ink, fontSize: 23, height: 1, fontWeight: FontWeight.w900)),
+                                const SizedBox(height: 4),
+                                Text(month, style: const TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: .7)),
+                              ]),
+                            ),
+                            const SizedBox(width: 13),
+                            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Text(shop?['name']?.toString() ?? 'Barbería', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: ink, fontSize: 14, fontWeight: FontWeight.w900)),
+                              const SizedBox(height: 4),
+                              Text(service?['name']?.toString() ?? 'Servicio', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFE5C6A9), fontSize: 11, fontWeight: FontWeight.w700)),
+                              const SizedBox(height: 5),
+                              Text('PROFESIONAL · ${barber?['display_name']?.toString() ?? 'Por asignar'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: muted, fontSize: 9, letterSpacing: .3)),
+                            ])),
+                            Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6), decoration: BoxDecoration(color: statusColor.withValues(alpha: .12), borderRadius: BorderRadius.circular(30), border: Border.all(color: statusColor.withValues(alpha: .35))), child: Text(status, style: TextStyle(color: statusColor, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: .35))),
+                          ]),
+                          const SizedBox(height: 13),
+                          Container(height: 1, color: Colors.white.withValues(alpha: .07)),
+                          const SizedBox(height: 11),
+                          Row(children: [
+                            const Icon(Icons.schedule_rounded, color: gold, size: 16),
+                            const SizedBox(width: 7),
+                            Expanded(child: Text(when, style: const TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w700))),
+                            if ((isCustomer && state == 'pending') || (isStaff && (state == 'pending' || state == 'confirmed')))
+                              Wrap(spacing: 7, children: [
+                                if (isStaff && state == 'pending')
+                                  _BookingAction(label: 'CONFIRMAR', onTap: () => updateStatus(b['id'].toString(), 'confirmed')),
+                                if (isStaff && state == 'confirmed')
+                                  _BookingAction(label: 'COMPLETAR', onTap: () => updateStatus(b['id'].toString(), 'completed')),
+                                if ((isCustomer || isStaff) && state == 'pending')
+                                  _BookingAction(label: 'CANCELAR', secondary: true, onTap: () => updateStatus(b['id'].toString(), 'cancelled')),
+                              ]),
+                          ]),
+                        ]),
+                      ),
+                    );
+                  }),
               ],
-            ]),
-          );
-        }).toList());
-      }),
-    ])));
+            );
+          },
+        ),
+      ),
+    );
   }
+}
+
+class _BookingDayTile extends StatelessWidget {
+  final String label, number;
+  final bool selected;
+  final VoidCallback onTap;
+  const _BookingDayTile({required this.label, required this.number, required this.selected, required this.onTap});
+  @override
+  Widget build(BuildContext context) => Material(
+    color: selected ? gold : Colors.white.withValues(alpha: .045),
+    borderRadius: BorderRadius.circular(14),
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: selected ? gold : Colors.white.withValues(alpha: .08))),
+        child: Column(children: [
+          Text(label, style: TextStyle(color: selected ? dark : muted, fontSize: 8, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 5),
+          Text(number, style: TextStyle(color: selected ? dark : ink, fontSize: 14, fontWeight: FontWeight.w900)),
+        ]),
+      ),
+    ),
+  );
+}
+
+class _BookingAction extends StatelessWidget {
+  final String label;
+  final VoidCallback onTap;
+  final bool secondary;
+  const _BookingAction({required this.label, required this.onTap, this.secondary = false});
+  @override
+  Widget build(BuildContext context) => Material(
+    color: secondary ? Colors.transparent : gold,
+    borderRadius: BorderRadius.circular(30),
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(30),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(30), border: Border.all(color: secondary ? Colors.white.withValues(alpha: .20) : gold)),
+        child: Text(label, style: TextStyle(color: secondary ? muted : dark, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: .35)),
+      ),
+    ),
+  );
 }
 
 class ProfilePage extends StatefulWidget {
@@ -1470,9 +1731,11 @@ class ProfilePage extends StatefulWidget {
   State<ProfilePage> createState() => _ProfilePageState();
 }
 class _ProfilePageState extends State<ProfilePage> {
-  final name = TextEditingController(), phone = TextEditingController(); bool loading = true, saving = false;
+  final name = TextEditingController(), phone = TextEditingController();
+  bool loading = true, saving = false;
   @override
   void initState() { super.initState(); loadProfile(); }
+
   Future<void> loadProfile() async {
     try {
       final user = Supabase.instance.client.auth.currentUser!;
@@ -1482,6 +1745,7 @@ class _ProfilePageState extends State<ProfilePage> {
     } catch (_) {}
     if (mounted) setState(() => loading = false);
   }
+
   Future<void> save() async {
     setState(() => saving = true);
     try {
@@ -1491,34 +1755,141 @@ class _ProfilePageState extends State<ProfilePage> {
     } catch (_) { if (mounted) showMessage(context, 'No pudimos guardar tu perfil.'); }
     finally { if (mounted) setState(() => saving = false); }
   }
+
   @override
   void dispose() { name.dispose(); phone.dispose(); super.dispose(); }
-  @override
-  Widget build(BuildContext context) => SafeArea(child: ListView(padding: const EdgeInsets.all(22), children: [
-    const Text('Mi perfil', style: TextStyle(color: ink, fontSize: 28, fontWeight: FontWeight.w900)),
-    const SizedBox(height: 18), const Center(child: CircleAvatar(radius: 42, backgroundColor: dark, child: Icon(Icons.person, color: gold, size: 42))),
-    const SizedBox(height: 9), Center(child: Text(Supabase.instance.client.auth.currentUser?.email ?? '', style: const TextStyle(color: muted))),
-    const SizedBox(height: 20),
-    if (loading) const Center(child: CircularProgressIndicator(color: gold)) else ...[
-      TextField(controller: name, decoration: const InputDecoration(labelText: 'Nombre completo')),
-      const SizedBox(height: 11), TextField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Teléfono')),
-      const SizedBox(height: 13), FilledButton(onPressed: saving ? null : save, style: FilledButton.styleFrom(backgroundColor: dark, foregroundColor: gold), child: Text(saving ? 'GUARDANDO...' : 'GUARDAR PERFIL')),
-    ],
-    const SizedBox(height: 22), const Text('Para profesionales', style: TextStyle(color: ink, fontSize: 18, fontWeight: FontWeight.w900)),
-    OutlinedButton.icon(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CreateShopPage())), icon: const Icon(Icons.storefront), label: const Text('REGISTRAR / EDITAR BARBERÍA')),
-    const SizedBox(height: 8), OutlinedButton.icon(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ManageServicesPage())), icon: const Icon(Icons.content_cut), label: const Text('GESTIONAR MIS SERVICIOS')),
-    const SizedBox(height: 8), OutlinedButton.icon(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BusinessPaymentInfoPage())), icon: const Icon(Icons.account_balance_outlined), label: const Text('CONFIGURAR PAGO MÓVIL')),
-    const SizedBox(height: 20),
-    OutlinedButton.icon(
-      onPressed: widget.onModeChanged == null ? null : () => widget.onModeChanged!(!widget.professionalMode),
-      icon: Icon(widget.professionalMode ? Icons.person_outline : Icons.storefront_outlined),
-      label: Text(widget.professionalMode ? 'CAMBIAR A MODO CLIENTE' : 'CAMBIAR A MODO PROFESIONAL'),
-    ),
-    const SizedBox(height: 10),
-    OutlinedButton.icon(onPressed: () async { await StyloPushNotifications.instance.unregisterCurrentDevice(); await Supabase.instance.client.auth.signOut(); }, icon: const Icon(Icons.logout), label: const Text('CERRAR SESIÓN')),
-  ]));
-}
 
+  Widget sectionLabel(String eyebrow, String title) => Padding(
+    padding: const EdgeInsets.only(bottom: 11, top: 22),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(eyebrow, style: const TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+      const SizedBox(height: 4),
+      Text(title, style: const TextStyle(color: ink, fontSize: 19, fontWeight: FontWeight.w900, letterSpacing: -.3)),
+    ]),
+  );
+
+  Widget profileAction({required IconData icon, required String title, required String detail, required VoidCallback onTap, bool danger = false}) => Container(
+    margin: const EdgeInsets.only(bottom: 9),
+    decoration: BoxDecoration(
+      color: paper,
+      borderRadius: BorderRadius.circular(21),
+      border: Border.all(color: danger ? const Color(0xFFE58D80).withValues(alpha: .20) : gold.withValues(alpha: .12)),
+    ),
+    child: Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(21),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+          child: Row(children: [
+            Container(width: 43, height: 43, decoration: BoxDecoration(color: (danger ? const Color(0xFFE58D80) : gold).withValues(alpha: .12), borderRadius: BorderRadius.circular(15)), child: Icon(icon, color: danger ? const Color(0xFFE58D80) : gold, size: 20)),
+            const SizedBox(width: 12),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title, style: const TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 3),
+              Text(detail, style: const TextStyle(color: muted, fontSize: 10)),
+            ])),
+            Icon(Icons.arrow_forward_ios_rounded, color: danger ? const Color(0xFFE58D80) : gold, size: 13),
+          ]),
+        ),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final user = Supabase.instance.client.auth.currentUser;
+    final email = user?.email ?? '';
+    final displayName = name.text.trim().isEmpty ? 'Tu perfil Stylo' : name.text.trim();
+    return SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(19, 18, 19, 32),
+        children: [
+          Row(children: [
+            const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('STYLO · IDENTIDAD', style: TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.8)),
+              SizedBox(height: 6),
+              Text('Mi perfil', style: TextStyle(color: ink, fontSize: 31, height: 1, fontWeight: FontWeight.w900, letterSpacing: -.8)),
+            ])),
+            Container(width: 45, height: 45, decoration: BoxDecoration(color: gold.withValues(alpha: .11), borderRadius: BorderRadius.circular(16), border: Border.all(color: gold.withValues(alpha: .22))), child: const Icon(Icons.person_rounded, color: gold, size: 22)),
+          ]),
+          const SizedBox(height: 19),
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF493326), Color(0xFF211916), Color(0xFF171414)]),
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(color: gold.withValues(alpha: .25)),
+              boxShadow: [BoxShadow(color: gold.withValues(alpha: .08), blurRadius: 24, offset: const Offset(0, 9))],
+            ),
+            child: Row(children: [
+              Container(
+                width: 67, height: 67,
+                decoration: BoxDecoration(shape: BoxShape.circle, gradient: const LinearGradient(colors: [Color(0xFFFFD7AE), Color(0xFFB9794D)]), boxShadow: [BoxShadow(color: gold.withValues(alpha: .22), blurRadius: 18)]),
+                child: const Icon(Icons.person_rounded, color: Color(0xFF241811), size: 36),
+              ),
+              const SizedBox(width: 15),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Text('BIENVENIDO A STYLO', style: TextStyle(color: Color(0xFFFFD2A7), fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 1.25)),
+                const SizedBox(height: 5),
+                Text(displayName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 4),
+                Text(email, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFD6C4B6), fontSize: 10)),
+              ])),
+            ]),
+          ),
+          sectionLabel('TUS DATOS', 'Información personal'),
+          if (loading)
+            const Center(child: Padding(padding: EdgeInsets.all(22), child: CircularProgressIndicator(color: gold)))
+          else
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(color: paper, borderRadius: BorderRadius.circular(24), border: Border.all(color: Colors.white.withValues(alpha: .07))),
+              child: Column(children: [
+                TextField(controller: name, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'Nombre completo', prefixIcon: Icon(Icons.badge_outlined, color: gold))),
+                const SizedBox(height: 12),
+                TextField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Teléfono', prefixIcon: Icon(Icons.phone_iphone_rounded, color: gold))),
+                const SizedBox(height: 14),
+                SizedBox(width: double.infinity, child: FilledButton.icon(
+                  onPressed: saving ? null : save,
+                  icon: saving ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: dark)) : const Icon(Icons.check_rounded, size: 18),
+                  label: Text(saving ? 'GUARDANDO...' : 'GUARDAR CAMBIOS'),
+                  style: FilledButton.styleFrom(backgroundColor: gold, foregroundColor: dark),
+                )),
+              ]),
+            ),
+          sectionLabel('HERRAMIENTAS', 'Tu espacio Stylo'),
+          profileAction(icon: Icons.storefront_rounded, title: 'Registrar / editar barbería', detail: 'Administra la información de tu negocio', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CreateShopPage()))),
+          profileAction(icon: Icons.content_cut_rounded, title: 'Gestionar mis servicios', detail: 'Actualiza servicios, precios y duración', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ManageServicesPage()))),
+          profileAction(icon: Icons.account_balance_rounded, title: 'Configurar Pago Móvil', detail: 'Publica los datos de pago de tu negocio', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BusinessPaymentInfoPage()))),
+          sectionLabel('PREFERENCIAS', 'Modo de uso'),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF30241F), Color(0xFF211A18)]), borderRadius: BorderRadius.circular(22), border: Border.all(color: gold.withValues(alpha: .15))),
+            child: Row(children: [
+              Container(width: 42, height: 42, decoration: BoxDecoration(color: gold.withValues(alpha: .13), borderRadius: BorderRadius.circular(14)), child: Icon(widget.professionalMode ? Icons.storefront_rounded : Icons.person_rounded, color: gold)),
+              const SizedBox(width: 11),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(widget.professionalMode ? 'Modo profesional' : 'Modo cliente', style: const TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 3),
+                const Text('Cambia entre descubrir y administrar.', style: TextStyle(color: muted, fontSize: 10)),
+              ])),
+              Switch(value: widget.professionalMode, activeThumbColor: gold, onChanged: widget.onModeChanged),
+            ]),
+          ),
+          const SizedBox(height: 19),
+          profileAction(icon: Icons.logout_rounded, title: 'Cerrar sesión', detail: 'Salir de tu cuenta Stylo', danger: true, onTap: () async {
+            await StyloPushNotifications.instance.unregisterCurrentDevice();
+            await Supabase.instance.client.auth.signOut();
+          }),
+          const SizedBox(height: 10),
+          const Center(child: Text('STYLO · EL ARTE DE VERTE BIEN', style: TextStyle(color: muted, fontSize: 8, fontWeight: FontWeight.w800, letterSpacing: 1.2))),
+        ],
+      ),
+    );
+  }
+}
 
 class BusinessPaymentInfoPage extends StatefulWidget {
   const BusinessPaymentInfoPage({super.key});
