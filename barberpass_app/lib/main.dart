@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 Future<void> main() async {
@@ -176,7 +176,7 @@ class HomePage extends StatelessWidget {
                   child: Image.network(
                     'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=1200&q=85',
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
+                    errorBuilder: (_, _, _) => Container(
                       color: ink,
                       child: const Center(
                         child: Icon(Icons.content_cut, color: gold, size: 70),
@@ -630,7 +630,7 @@ class BarberCard extends StatelessWidget {
             child: Image.network(
               image,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(
+              errorBuilder: (_, _, _) => Container(
                 color: ink,
                 child: const Icon(Icons.content_cut, color: gold, size: 34),
               ),
