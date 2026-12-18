@@ -829,10 +829,23 @@ class ShopCard extends StatelessWidget {
               borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
               child: SizedBox(
                 height: 148, width: double.infinity,
-                child: img.isEmpty
-                  ? Container(color: const Color(0xFF222326), child: const Center(child: Icon(Icons.content_cut, color: gold, size: 42)))
-                  : Image.network(img, fit: BoxFit.cover, errorBuilder: (_, _, _) =>
-                    Container(color: const Color(0xFF222326), child: const Center(child: Icon(Icons.content_cut, color: gold, size: 42)))),
+                child: Stack(fit: StackFit.expand, children: [
+                  Image.network(
+                    img.isEmpty ? 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=1200&q=88' : img,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => Image.network(
+                      'https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=1200&q=88',
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Container(color: const Color(0xFF30231D), child: const Icon(Icons.content_cut, color: gold, size: 42)),
+                    ),
+                  ),
+                  const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [Color(0xC9000000), Colors.transparent], stops: [0, .78]))),
+                  Positioned(left: 14, top: 13, child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                    decoration: BoxDecoration(color: Colors.black.withValues(alpha: .38), borderRadius: BorderRadius.circular(30), border: Border.all(color: Colors.white.withValues(alpha: .2))),
+                    child: const Row(children: [Icon(Icons.auto_awesome_rounded, color: Color(0xFFFFD2A7), size: 12), SizedBox(width: 5), Text('STYLO SELECTION', style: TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 1.1))]),
+                  )),
+                ]),
               ),
             ),
             Padding(
@@ -901,25 +914,68 @@ class _ShopDetailsPageState extends State<ShopDetailsPage> {
   @override
   Widget build(BuildContext context) {
     final img = (widget.shop['image_url'] ?? '').toString();
-    return Scaffold(appBar: AppBar(title: const Text('Barbería')), body: FutureBuilder<List<dynamic>>(future: data, builder: (context, snap) {
-      if (snap.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: gold));
-      if (snap.hasError) return const Center(child: Text('No pudimos cargar los servicios.'));
-      final barbers = List<Map<String, dynamic>>.from(snap.data![0]);
-      final services = List<Map<String, dynamic>>.from(snap.data![1]);
-      return ListView(padding: const EdgeInsets.all(20), children: [
-        ClipRRect(borderRadius: BorderRadius.circular(20), child: SizedBox(height: 175, child: img.isEmpty ? Container(color: dark, child: const Icon(Icons.content_cut, color: gold, size: 60)) : Image.network(img, fit: BoxFit.cover, errorBuilder: (_, _, _) => Container(color: dark, child: const Icon(Icons.content_cut, color: gold, size: 60))))),
-        const SizedBox(height: 15), Text(widget.shop['name']?.toString() ?? 'Barbería', style: const TextStyle(color: ink, fontSize: 24, fontWeight: FontWeight.w900)),
-        Text([widget.shop['address'], widget.shop['city'], widget.shop['country']].where((v) => v != null && v.toString().isNotEmpty).join(' · '), style: const TextStyle(color: muted)),
-        if ((widget.shop['description'] ?? '').toString().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(widget.shop['description'].toString())),
-        ShopGalleryStrip(shopId: widget.shop['id'].toString()),
-        const SizedBox(height: 22), const Text('Servicios disponibles', style: TextStyle(color: ink, fontSize: 20, fontWeight: FontWeight.w900)),
-        if (services.isEmpty) const EmptyPanel(title: 'Todavía no hay servicios', detail: 'Esta barbería aún no ha publicado sus servicios.'),
-        for (final service in services) buildServiceCard(service, barbers),
-      ]);
-    }));
+    final location = [widget.shop['city'], widget.shop['country']]
+        .where((v) => v != null && v.toString().trim().isNotEmpty).join(' · ');
+    return Scaffold(
+      appBar: AppBar(title: const Text('Barbería')),
+      body: FutureBuilder<List<dynamic>>(
+        future: data,
+        builder: (context, snap) {
+          if (snap.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: gold));
+          if (snap.hasError) return const Center(child: Text('No pudimos cargar los servicios.'));
+          final barbers = List<Map<String, dynamic>>.from(snap.data![0]);
+          final services = List<Map<String, dynamic>>.from(snap.data![1]);
+          return ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 30), children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(28),
+              child: SizedBox(
+                height: 250,
+                child: Stack(fit: StackFit.expand, children: [
+                  Image.network(
+                    img.isEmpty ? 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=1400&q=92' : img,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => Image.network(
+                      'https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=1400&q=92',
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Container(color: const Color(0xFF30231D), child: const Icon(Icons.content_cut, color: gold, size: 58)),
+                    ),
+                  ),
+                  const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [Color(0xE6000000), Color(0x08000000)], stops: [0, .85]))),
+                  Positioned(left: 18, right: 18, bottom: 18, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: gold, borderRadius: BorderRadius.circular(30)), child: const Text('EXPERIENCIA STYLO', style: TextStyle(color: dark, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 1.1))),
+                    const SizedBox(height: 9),
+                    Text(widget.shop['name']?.toString() ?? 'Barbería', style: const TextStyle(color: Colors.white, fontSize: 27, height: 1.05, fontWeight: FontWeight.w900)),
+                    if (location.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 5), child: Row(children: [const Icon(Icons.location_on_outlined, color: Color(0xFFFFD2A7), size: 14), const SizedBox(width: 4), Text(location, style: const TextStyle(color: Colors.white70, fontSize: 11))])),
+                  ])),
+                ]),
+              ),
+            ),
+            if ((widget.shop['address'] ?? '').toString().isNotEmpty)
+              Padding(padding: const EdgeInsets.only(top: 12), child: Row(children: [const Icon(Icons.place_outlined, color: gold, size: 16), const SizedBox(width: 7), Expanded(child: Text(widget.shop['address'].toString(), style: const TextStyle(color: muted, fontSize: 12)))])),
+            if ((widget.shop['description'] ?? '').toString().isNotEmpty)
+              Container(margin: const EdgeInsets.only(top: 17), padding: const EdgeInsets.all(16), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF34251F), Color(0xFF211A18)]), borderRadius: BorderRadius.circular(22), border: Border.all(color: gold.withValues(alpha: .16))), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Text('LA ESENCIA DEL LUGAR', style: TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.4)),
+                const SizedBox(height: 7),
+                Text(widget.shop['description'].toString(), style: const TextStyle(color: ink, fontSize: 13, height: 1.55)),
+              ])),
+            ShopGalleryStrip(shopId: widget.shop['id'].toString()),
+            const SizedBox(height: 25),
+            Row(children: [
+              const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('ELIGE TU EXPERIENCIA', style: TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.4)),
+                SizedBox(height: 5),
+                Text('Servicios disponibles', style: TextStyle(color: ink, fontSize: 21, fontWeight: FontWeight.w900)),
+              ])),
+              Container(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7), decoration: BoxDecoration(color: gold.withValues(alpha: .11), borderRadius: BorderRadius.circular(30)), child: Text('${services.length} opciones', style: const TextStyle(color: gold, fontSize: 10, fontWeight: FontWeight.w800))),
+            ]),
+            if (services.isEmpty) const EmptyPanel(title: 'Todavía no hay servicios', detail: 'Esta barbería aún no ha publicado sus servicios.'),
+            for (final service in services) buildServiceCard(service, barbers),
+          ]);
+        },
+      ),
+    );
   }
 }
-
 class ServiceCard extends StatelessWidget {
   final Map<String, dynamic> service; final VoidCallback onBook;
   const ServiceCard({super.key, required this.service, required this.onBook});
@@ -928,15 +984,34 @@ class ServiceCard extends StatelessWidget {
     final price = (service['price'] as num?)?.toStringAsFixed(2) ?? '0.00';
     final currency = service['currency']?.toString() ?? 'USD';
     final duration = service['duration_minutes']?.toString() ?? '30';
-    return Container(margin: const EdgeInsets.only(top: 10), padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: paper, borderRadius: BorderRadius.circular(16)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(service['name']?.toString() ?? 'Servicio', style: const TextStyle(color: ink, fontWeight: FontWeight.w900, fontSize: 15)),
-      if ((service['description'] ?? '').toString().isNotEmpty) Text(service['description'].toString(), style: const TextStyle(color: muted, fontSize: 12)),
-      const SizedBox(height: 9), Row(children: [
-        Text('$currency $price', style: const TextStyle(color: ink, fontWeight: FontWeight.w900)),
-        const SizedBox(width: 9), Text('$duration min', style: const TextStyle(color: muted, fontSize: 12)),
-        const Spacer(), FilledButton(onPressed: onBook, style: FilledButton.styleFrom(backgroundColor: dark, foregroundColor: gold), child: const Text('RESERVAR')),
+    return Container(
+      margin: const EdgeInsets.only(top: 11),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF30231F), Color(0xFF1D1918)]),
+        borderRadius: BorderRadius.circular(23),
+        border: Border.all(color: gold.withValues(alpha: .17)),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .16), blurRadius: 16, offset: const Offset(0, 7))],
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Container(width: 38, height: 38, decoration: BoxDecoration(color: gold.withValues(alpha: .14), borderRadius: BorderRadius.circular(13)), child: const Icon(Icons.content_cut_rounded, color: gold, size: 19)),
+          const SizedBox(width: 11),
+          Expanded(child: Text(service['name']?.toString() ?? 'Servicio', style: const TextStyle(color: ink, fontWeight: FontWeight.w900, fontSize: 16))),
+          Text('$duration MIN', style: const TextStyle(color: muted, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: .8)),
+        ]),
+        if ((service['description'] ?? '').toString().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(service['description'].toString(), style: const TextStyle(color: muted, fontSize: 11, height: 1.45))),
+        const SizedBox(height: 15),
+        Row(children: [
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('DESDE', style: TextStyle(color: muted, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
+            const SizedBox(height: 3),
+            Text('$currency $price', style: const TextStyle(color: Color(0xFFFFC995), fontSize: 18, fontWeight: FontWeight.w900)),
+          ])),
+          FilledButton.icon(onPressed: onBook, icon: const Icon(Icons.arrow_forward_rounded, size: 16), style: FilledButton.styleFrom(backgroundColor: gold, foregroundColor: dark, padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 13)), label: const Text('RESERVAR')),
+        ]),
       ]),
-    ]));
+    );
   }
 }
 
@@ -1474,30 +1549,98 @@ class _CreateShopPageState extends State<CreateShopPage> {
     finally { if (mounted) setState(() => loading = false); }
   }
   @override
-  Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text('Registrar barbería')), body: Form(key: form, child: ListView(padding: const EdgeInsets.all(20), children: [
-    const Text('Haz que te encuentren', style: TextStyle(color: ink, fontSize: 24, fontWeight: FontWeight.w900)),
-    const SizedBox(height: 7), const Text('Publica tu negocio para que los clientes puedan descubrirlo.', style: TextStyle(color: muted)),
-    const SizedBox(height: 17),
-    if (loadingExisting) const LinearProgressIndicator(color: gold),
-    TextFormField(controller: name, decoration: const InputDecoration(labelText: 'Nombre de la barbería'), validator: (v) => v == null || v.trim().length < 2 ? 'Escribe el nombre' : null),
-    const SizedBox(height: 10), TextFormField(controller: description, maxLines: 3, decoration: const InputDecoration(labelText: 'Descripción')),
-    const SizedBox(height: 10), TextFormField(controller: address, decoration: const InputDecoration(labelText: 'Dirección')),
-    const SizedBox(height: 10), TextFormField(controller: city, decoration: const InputDecoration(labelText: 'Ciudad'), validator: (v) => v == null || v.trim().isEmpty ? 'Escribe la ciudad' : null),
-    const SizedBox(height: 10), TextFormField(controller: country, decoration: const InputDecoration(labelText: 'País'), validator: (v) => v == null || v.trim().isEmpty ? 'Escribe el país' : null),
-    const SizedBox(height: 10),
-    DropdownButtonFormField<String>(
-      initialValue: timezoneOptions.containsKey(timezone) ? timezone : 'America/Caracas',
-      decoration: const InputDecoration(labelText: 'Zona horaria del negocio'),
-      items: timezoneOptions.entries.map((entry) => DropdownMenuItem(
-        value: entry.key,
-        child: Text(entry.value),
-      )).toList(),
-      onChanged: (value) => setState(() => timezone = value ?? 'America/Caracas'),
-    ),
-    const SizedBox(height: 10), TextFormField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Teléfono')),
-    const SizedBox(height: 10), TextFormField(controller: image, keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'URL de foto (opcional)')),
-    const SizedBox(height: 18), FilledButton(onPressed: loading ? null : create, style: FilledButton.styleFrom(backgroundColor: dark, foregroundColor: gold), child: Text(loading ? 'GUARDANDO...' : 'GUARDAR BARBERÍA')),
-  ])));
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Registrar barbería')),
+    body: Form(key: form, child: ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 30), children: [
+      Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF513326), Color(0xFF211916)]),
+          borderRadius: BorderRadius.circular(27),
+          border: Border.all(color: gold.withValues(alpha: .28)),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Container(width: 46, height: 46, decoration: BoxDecoration(color: gold.withValues(alpha: .17), borderRadius: BorderRadius.circular(16)), child: const Icon(Icons.storefront_rounded, color: Color(0xFFFFC995), size: 24)),
+          const SizedBox(height: 15),
+          const Text('TU MARCA MERECE
+SER DESCUBIERTA', style: TextStyle(color: Colors.white, fontSize: 24, height: 1.08, fontWeight: FontWeight.w900, letterSpacing: -.4)),
+          const SizedBox(height: 8),
+          const Text('Crea una presencia que refleje la calidad de tu trabajo y ayude a nuevos clientes a encontrarte.', style: TextStyle(color: Color(0xFFE5DAD1), fontSize: 12, height: 1.5)),
+          const SizedBox(height: 14),
+          const Row(children: [Icon(Icons.auto_awesome_rounded, color: Color(0xFFFFD2A7), size: 14), SizedBox(width: 6), Text('PERFIL PROFESIONAL STYLO', style: TextStyle(color: Color(0xFFFFD2A7), fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.1))]),
+        ]),
+      ),
+      if (loadingExisting) const Padding(padding: EdgeInsets.only(top: 14), child: LinearProgressIndicator(color: gold)),
+      const SizedBox(height: 22),
+      _ShopFormSection(
+        number: '01', title: 'Identidad del negocio', subtitle: 'Cuéntales quién eres y qué hace especial tu barbería.',
+        children: [
+          TextFormField(controller: name, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Nombre de la barbería', prefixIcon: Icon(Icons.storefront_outlined)), validator: (v) => v == null || v.trim().length < 2 ? 'Escribe el nombre' : null),
+          const SizedBox(height: 12),
+          TextFormField(controller: description, textCapitalization: TextCapitalization.sentences, maxLines: 3, decoration: const InputDecoration(labelText: 'Descripción', hintText: 'Describe el ambiente, tu experiencia y tu especialidad...', alignLabelWithHint: true, prefixIcon: Icon(Icons.edit_note_rounded))),
+        ],
+      ),
+      const SizedBox(height: 15),
+      _ShopFormSection(
+        number: '02', title: 'Dónde encontrarte', subtitle: 'Esta información ayudará a los clientes a ubicarte.',
+        children: [
+          TextFormField(controller: address, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Dirección', prefixIcon: Icon(Icons.location_on_outlined))),
+          const SizedBox(height: 12),
+          TextFormField(controller: city, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Ciudad', prefixIcon: Icon(Icons.location_city_outlined)), validator: (v) => v == null || v.trim().isEmpty ? 'Escribe la ciudad' : null),
+          const SizedBox(height: 12),
+          TextFormField(controller: country, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'País', prefixIcon: Icon(Icons.public_rounded)), validator: (v) => v == null || v.trim().isEmpty ? 'Escribe el país' : null),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+            initialValue: timezoneOptions.containsKey(timezone) ? timezone : 'America/Caracas',
+            decoration: const InputDecoration(labelText: 'Zona horaria del negocio', prefixIcon: Icon(Icons.schedule_rounded)),
+            items: timezoneOptions.entries.map((entry) => DropdownMenuItem(value: entry.key, child: Text(entry.value))).toList(),
+            onChanged: (value) => setState(() => timezone = value ?? 'America/Caracas'),
+          ),
+        ],
+      ),
+      const SizedBox(height: 15),
+      _ShopFormSection(
+        number: '03', title: 'Contacto e imagen', subtitle: 'Dale a tu perfil una imagen que invite a conocer el local.',
+        children: [
+          TextFormField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Teléfono', prefixIcon: Icon(Icons.phone_outlined))),
+          const SizedBox(height: 12),
+          TextFormField(controller: image, keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'URL de foto de portada', hintText: 'https://...', prefixIcon: Icon(Icons.image_outlined))),
+          const SizedBox(height: 9),
+          const Text('Consejo: utiliza una fotografía horizontal, luminosa y de buena calidad de tu propio establecimiento.', style: TextStyle(color: muted, fontSize: 10, height: 1.4)),
+        ],
+      ),
+      const SizedBox(height: 20),
+      SizedBox(width: double.infinity, child: FilledButton.icon(
+        onPressed: loading || loadingExisting ? null : create,
+        icon: loading ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2, color: dark)) : const Icon(Icons.check_circle_outline_rounded),
+        style: FilledButton.styleFrom(backgroundColor: gold, foregroundColor: dark, padding: const EdgeInsets.symmetric(vertical: 18)),
+        label: Text(loading ? 'GUARDANDO...' : 'PUBLICAR MI BARBERÍA', style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: .4)),
+      )),
+      const SizedBox(height: 9),
+      const Text('Podrás actualizar estos datos y agregar una galería de fotos cuando quieras.', textAlign: TextAlign.center, style: TextStyle(color: muted, fontSize: 10)),
+    ])),
+  );
+}
+class _ShopFormSection extends StatelessWidget {
+  final String number, title, subtitle;
+  final List<Widget> children;
+  const _ShopFormSection({required this.number, required this.title, required this.subtitle, required this.children});
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(color: paper, borderRadius: BorderRadius.circular(24), border: Border.all(color: gold.withValues(alpha: .13))),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Container(width: 30, height: 30, alignment: Alignment.center, decoration: BoxDecoration(color: gold.withValues(alpha: .15), borderRadius: BorderRadius.circular(10)), child: Text(number, style: const TextStyle(color: gold, fontSize: 10, fontWeight: FontWeight.w900))),
+        const SizedBox(width: 10),
+        Expanded(child: Text(title, style: const TextStyle(color: ink, fontSize: 15, fontWeight: FontWeight.w900))),
+      ]),
+      const SizedBox(height: 6),
+      Text(subtitle, style: const TextStyle(color: muted, fontSize: 10, height: 1.4)),
+      const SizedBox(height: 15),
+      ...children,
+    ]),
+  );
 }
 
 class OpeningHoursPage extends StatefulWidget {
