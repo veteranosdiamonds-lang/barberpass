@@ -1,5 +1,5 @@
 
-name: Build BARBERPASS Android
+name: Build STYLO Android
 
 on:
   push:
@@ -50,7 +50,7 @@ jobs:
       - name: Guardar APK
         uses: actions/upload-artifact@v4
         with:
-          name: barberpass-android-apk
+          name: stylo-android-apk
           path: barberpass_app/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 7
