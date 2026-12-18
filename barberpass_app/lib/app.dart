@@ -442,37 +442,153 @@ class _ProfessionalHomePageState extends State<ProfessionalHomePage> {
 class HomePage extends StatelessWidget {
   final VoidCallback onExplore;
   const HomePage({super.key, required this.onExplore});
+
   @override
-  Widget build(BuildContext context) => SafeArea(child: ListView(padding: const EdgeInsets.all(20), children: [
-    const Text('STYLO', style: TextStyle(color: ink, fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
-    const SizedBox(height: 15),
-    ClipRRect(borderRadius: BorderRadius.circular(24), child: Stack(children: [
-      SizedBox(height: 270, width: double.infinity, child: Image.network('https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=1200&q=85', fit: BoxFit.cover, errorBuilder: (_, _, _) => Container(color: dark, child: const Icon(Icons.content_cut, color: gold, size: 65)))),
-      Container(height: 270, decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Colors.black.withValues(alpha: .85)]))),
-      Positioned(left: 20, right: 20, bottom: 20, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('TU PRÓXIMO CORTE\nCOMIENZA AQUÍ.', style: TextStyle(color: Color(0xFFFFF8EC), fontSize: 28, height: 1.1, fontWeight: FontWeight.w900)),
-        const SizedBox(height: 10),
-        FilledButton(onPressed: onExplore, style: FilledButton.styleFrom(backgroundColor: gold, foregroundColor: ink), child: const Text('EXPLORAR BARBERÍAS')),
-      ])),
-    ])),
-    const SizedBox(height: 24),
-    const Text('Una experiencia a tu medida', style: TextStyle(color: ink, fontSize: 20, fontWeight: FontWeight.w900)),
-    const SizedBox(height: 10),
-    const Row(children: [
-      CategoryTile(icon: Icons.content_cut, label: 'Cortes'), SizedBox(width: 10),
-      CategoryTile(icon: Icons.face_retouching_natural, label: 'Barba'), SizedBox(width: 10),
-      CategoryTile(icon: Icons.spa_outlined, label: 'Cuidado'),
-    ]),
-    const SizedBox(height: 20),
-    OutlinedButton(onPressed: onExplore, child: const Text('VER BARBERÍAS')),
-  ]));
+  Widget build(BuildContext context) => SafeArea(
+    child: ListView(
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+      children: [
+        Row(children: [
+          Container(
+            width: 38, height: 38,
+            decoration: BoxDecoration(
+              color: gold.withValues(alpha: .13),
+              borderRadius: BorderRadius.circular(13),
+              border: Border.all(color: gold.withValues(alpha: .25)),
+            ),
+            child: const Icon(Icons.content_cut, color: gold, size: 20),
+          ),
+          const SizedBox(width: 11),
+          const Text('STYLO', style: TextStyle(
+            color: ink, fontSize: 20, fontWeight: FontWeight.w900, letterSpacing: 2.2,
+          )),
+          const Spacer(),
+          const Text('ESTILO A TU MANERA', style: TextStyle(
+            color: muted, fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1.1,
+          )),
+        ]),
+        const SizedBox(height: 24),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(30),
+          child: Stack(children: [
+            SizedBox(
+              height: 320, width: double.infinity,
+              child: Image.network(
+                'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=1200&q=90',
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => Container(
+                  color: const Color(0xFF222326),
+                  child: const Center(child: Icon(Icons.content_cut, color: gold, size: 70)),
+                ),
+              ),
+            ),
+            Container(
+              height: 320,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                  colors: [Colors.black.withValues(alpha: .05), Colors.black.withValues(alpha: .88)],
+                ),
+              ),
+            ),
+            Positioned(
+              left: 22, right: 22, bottom: 23,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                  decoration: BoxDecoration(
+                    color: gold.withValues(alpha: .18),
+                    borderRadius: BorderRadius.circular(30),
+                    border: Border.all(color: gold.withValues(alpha: .38)),
+                  ),
+                  child: const Text('TU ESTILO, TU MOMENTO', style: TextStyle(
+                    color: Color(0xFFFFE5B2), fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.3,
+                  )),
+                ),
+                const SizedBox(height: 13),
+                const Text('Encuentra tu\npróximo corte.', style: TextStyle(
+                  color: Colors.white, fontSize: 34, height: 1.04, fontWeight: FontWeight.w900, letterSpacing: -.7,
+                )),
+                const SizedBox(height: 10),
+                const Text('Descubre barberías, conoce sus servicios y reserva en pocos pasos.',
+                  style: TextStyle(color: Color(0xFFD8D4CE), fontSize: 13, height: 1.45)),
+                const SizedBox(height: 18),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: onExplore,
+                    child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Text('EXPLORAR BARBERÍAS'),
+                      SizedBox(width: 8),
+                      Icon(Icons.arrow_forward_rounded, size: 18),
+                    ]),
+                  ),
+                ),
+              ]),
+            ),
+          ]),
+        ),
+        const SizedBox(height: 27),
+        const Text('Una experiencia a tu medida', style: TextStyle(
+          color: ink, fontSize: 20, fontWeight: FontWeight.w900, letterSpacing: -.3,
+        )),
+        const SizedBox(height: 6),
+        const Text('Todo lo que necesitas para tu próximo look.', style: TextStyle(color: muted, fontSize: 12)),
+        const SizedBox(height: 15),
+        const Row(children: [
+          CategoryTile(icon: Icons.content_cut, label: 'Cortes'),
+          SizedBox(width: 10),
+          CategoryTile(icon: Icons.face_retouching_natural, label: 'Barba'),
+          SizedBox(width: 10),
+          CategoryTile(icon: Icons.spa_outlined, label: 'Cuidado'),
+        ]),
+        const SizedBox(height: 22),
+        InkWell(
+          onTap: onExplore,
+          borderRadius: BorderRadius.circular(22),
+          child: Container(
+            padding: const EdgeInsets.all(17),
+            decoration: BoxDecoration(
+              color: paper, borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: Colors.white.withValues(alpha: .07)),
+            ),
+            child: const Row(children: [
+              Icon(Icons.location_on_outlined, color: gold, size: 22),
+              SizedBox(width: 12),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('¿Listo para reservar?', style: TextStyle(color: ink, fontWeight: FontWeight.w800)),
+                SizedBox(height: 3),
+                Text('Explora opciones y elige la que más te guste.', style: TextStyle(color: muted, fontSize: 11)),
+              ])),
+              Icon(Icons.arrow_forward_ios_rounded, color: gold, size: 15),
+            ]),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class CategoryTile extends StatelessWidget {
-  final IconData icon; final String label;
+  final IconData icon;
+  final String label;
   const CategoryTile({super.key, required this.icon, required this.label});
+
   @override
-  Widget build(BuildContext context) => Expanded(child: Container(padding: const EdgeInsets.symmetric(vertical: 16), decoration: BoxDecoration(color: paper, borderRadius: BorderRadius.circular(16), border: Border.all(color: gold.withValues(alpha: .2))), child: Column(children: [Icon(icon, color: gold, size: 26), const SizedBox(height: 7), Text(label, style: const TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w700))])));
+  Widget build(BuildContext context) => Expanded(
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 17, horizontal: 5),
+      decoration: BoxDecoration(
+        color: paper, borderRadius: BorderRadius.circular(21),
+        border: Border.all(color: Colors.white.withValues(alpha: .07)),
+      ),
+      child: Column(children: [
+        Icon(icon, color: gold, size: 23),
+        const SizedBox(height: 9),
+        Text(label, style: const TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w700)),
+      ]),
+    ),
+  );
 }
 
 class ExplorePage extends StatefulWidget {
@@ -480,51 +596,154 @@ class ExplorePage extends StatefulWidget {
   @override
   State<ExplorePage> createState() => _ExplorePageState();
 }
+
 class _ExplorePageState extends State<ExplorePage> {
-  final search = TextEditingController(); String query = '';
+  final search = TextEditingController();
+  String query = '';
   late Future<List<Map<String, dynamic>>> shops;
+
   @override
   void initState() { super.initState(); shops = load(); }
+
   Future<List<Map<String, dynamic>>> load() async {
     final rows = await Supabase.instance.client.from('barbershops').select().eq('is_active', true).order('name');
     return List<Map<String, dynamic>>.from(rows);
   }
+
   Future<void> refresh() async { setState(() => shops = load()); await shops; }
+
   @override
   void dispose() { search.dispose(); super.dispose(); }
+
   @override
-  Widget build(BuildContext context) => SafeArea(child: RefreshIndicator(onRefresh: refresh, child: ListView(padding: const EdgeInsets.all(20), children: [
-    const Text('Descubre tu barbería', style: TextStyle(color: ink, fontSize: 27, fontWeight: FontWeight.w900)),
-    const SizedBox(height: 6), const Text('Negocios registrados en Stylo.', style: TextStyle(color: muted)),
-    const SizedBox(height: 16),
-    TextField(controller: search, onChanged: (v) => setState(() => query = v.toLowerCase().trim()), decoration: const InputDecoration(prefixIcon: Icon(Icons.search, color: gold), hintText: 'Buscar por nombre o ciudad...')),
-    const SizedBox(height: 15),
-    FutureBuilder<List<Map<String, dynamic>>>(future: shops, builder: (context, snap) {
-      if (snap.connectionState == ConnectionState.waiting) return const Center(child: Padding(padding: EdgeInsets.all(35), child: CircularProgressIndicator(color: gold)));
-      if (snap.hasError) return const EmptyPanel(title: 'No pudimos cargar los negocios', detail: 'Desliza hacia abajo para volver a intentarlo.');
-      final list = (snap.data ?? []).where((s) => (s['name'] ?? '').toString().toLowerCase().contains(query) || (s['city'] ?? '').toString().toLowerCase().contains(query)).toList();
-      if (list.isEmpty) return EmptyPanel(title: query.isEmpty ? 'Aún no hay barberías registradas' : 'No hay resultados', detail: query.isEmpty ? 'Puedes ser uno de los primeros negocios en aparecer.' : 'Prueba otra búsqueda.', action: query.isEmpty ? 'REGISTRAR MI BARBERÍA' : 'LIMPIAR', onAction: query.isEmpty ? () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CreateShopPage())).then((_) => refresh()) : () => setState(() { query = ''; search.clear(); }));
-      return Column(children: list.map((s) => ShopCard(shop: s, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ShopDetailsPage(shop: s))))).toList());
-    }),
-  ])));
+  Widget build(BuildContext context) => SafeArea(
+    child: RefreshIndicator(
+      onRefresh: refresh,
+      child: ListView(padding: const EdgeInsets.fromLTRB(20, 22, 20, 28), children: [
+        const Text('EXPLORA STYLO', style: TextStyle(
+          color: gold, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.7,
+        )),
+        const SizedBox(height: 9),
+        const Text('Encuentra tu barbería', style: TextStyle(
+          color: ink, fontSize: 27, fontWeight: FontWeight.w900, letterSpacing: -.5,
+        )),
+        const SizedBox(height: 6),
+        const Text('Negocios y profesionales cerca de tu estilo.', style: TextStyle(color: muted, fontSize: 12)),
+        const SizedBox(height: 19),
+        TextField(
+          controller: search,
+          onChanged: (v) => setState(() => query = v.toLowerCase().trim()),
+          decoration: const InputDecoration(
+            prefixIcon: Icon(Icons.search_rounded, color: gold),
+            hintText: 'Buscar por nombre o ciudad...',
+          ),
+        ),
+        const SizedBox(height: 20),
+        FutureBuilder<List<Map<String, dynamic>>>(
+          future: shops,
+          builder: (context, snap) {
+            if (snap.connectionState == ConnectionState.waiting) {
+              return const Center(child: Padding(
+                padding: EdgeInsets.all(35),
+                child: CircularProgressIndicator(color: gold),
+              ));
+            }
+            if (snap.hasError) return const EmptyPanel(
+              title: 'No pudimos cargar los negocios',
+              detail: 'Desliza hacia abajo para volver a intentarlo.',
+            );
+            final list = (snap.data ?? []).where((s) =>
+              (s['name'] ?? '').toString().toLowerCase().contains(query) ||
+              (s['city'] ?? '').toString().toLowerCase().contains(query)
+            ).toList();
+            if (list.isEmpty) return EmptyPanel(
+              title: query.isEmpty ? 'Aún no hay barberías registradas' : 'No hay resultados',
+              detail: query.isEmpty ? 'Puedes ser uno de los primeros negocios en aparecer.' : 'Prueba otra búsqueda.',
+              action: query.isEmpty ? 'REGISTRAR MI BARBERÍA' : 'LIMPIAR',
+              onAction: query.isEmpty
+                ? () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CreateShopPage())).then((_) => refresh())
+                : () => setState(() { query = ''; search.clear(); }),
+            );
+            return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text('${list.length} ${list.length == 1 ? 'BARBERÍA DISPONIBLE' : 'BARBERÍAS DISPONIBLES'}',
+                  style: const TextStyle(color: muted, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.1)),
+              ),
+              ...list.map((s) => ShopCard(
+                shop: s,
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ShopDetailsPage(shop: s))),
+              )),
+            ]);
+          },
+        ),
+      ]),
+    ),
+  );
 }
 
 class ShopCard extends StatelessWidget {
-  final Map<String, dynamic> shop; final VoidCallback onTap;
+  final Map<String, dynamic> shop;
+  final VoidCallback onTap;
   const ShopCard({super.key, required this.shop, required this.onTap});
+
   @override
   Widget build(BuildContext context) {
     final img = (shop['image_url'] ?? '').toString();
-    final location = [shop['city'], shop['address']].where((v) => v != null && v.toString().isNotEmpty).join(' · ');
-    return Card(color: paper, elevation: 0, margin: const EdgeInsets.only(bottom: 12), clipBehavior: Clip.antiAlias, child: InkWell(onTap: onTap, child: Row(children: [
-      SizedBox(width: 105, height: 110, child: img.isEmpty ? Container(color: dark, child: const Icon(Icons.content_cut, color: gold)) : Image.network(img, fit: BoxFit.cover, errorBuilder: (_, _, _) => Container(color: dark, child: const Icon(Icons.content_cut, color: gold)))),
-      Expanded(child: Padding(padding: const EdgeInsets.all(13), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(shop['name']?.toString() ?? 'Barbería', style: const TextStyle(color: ink, fontWeight: FontWeight.w900)),
-        const SizedBox(height: 5), Text(location.isEmpty ? 'Ubicación no especificada' : location, style: const TextStyle(color: muted, fontSize: 11)),
-        const SizedBox(height: 8), const Text('Ver servicios y reservar', style: TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w700)),
-      ]))),
-      const Icon(Icons.chevron_right, color: muted), const SizedBox(width: 8),
-    ])));
+    final location = [shop['city'], shop['address']]
+      .where((v) => v != null && v.toString().isNotEmpty).join(' · ');
+    return Container(
+      margin: const EdgeInsets.only(bottom: 15),
+      decoration: BoxDecoration(
+        color: paper, borderRadius: BorderRadius.circular(25),
+        border: Border.all(color: Colors.white.withValues(alpha: .07)),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(25),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            ClipRRect(
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+              child: SizedBox(
+                height: 148, width: double.infinity,
+                child: img.isEmpty
+                  ? Container(color: const Color(0xFF222326), child: const Center(child: Icon(Icons.content_cut, color: gold, size: 42)))
+                  : Image.network(img, fit: BoxFit.cover, errorBuilder: (_, _, _) =>
+                    Container(color: const Color(0xFF222326), child: const Center(child: Icon(Icons.content_cut, color: gold, size: 42)))),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 15, 16),
+              child: Row(children: [
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(shop['name']?.toString() ?? 'Barbería', style: const TextStyle(
+                    color: ink, fontSize: 15, fontWeight: FontWeight.w900,
+                  )),
+                  const SizedBox(height: 5),
+                  Row(children: [
+                    const Icon(Icons.location_on_outlined, color: gold, size: 14),
+                    const SizedBox(width: 4),
+                    Expanded(child: Text(
+                      location.isEmpty ? 'Ubicación no especificada' : location,
+                      style: const TextStyle(color: muted, fontSize: 11),
+                      maxLines: 1, overflow: TextOverflow.ellipsis,
+                    )),
+                  ]),
+                ])),
+                const SizedBox(width: 10),
+                Container(
+                  width: 39, height: 39,
+                  decoration: BoxDecoration(color: gold, borderRadius: BorderRadius.circular(14)),
+                  child: const Icon(Icons.arrow_forward_rounded, color: Color(0xFF17130D), size: 19),
+                ),
+              ]),
+            ),
+          ]),
+        ),
+      ),
+    );
   }
 }
 
