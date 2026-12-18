@@ -1821,6 +1821,10 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Future<void> save() async {
+    if (name.text.trim().length < 2 || phone.text.trim().length < 7) {
+      showMessage(context, 'Completa tu nombre y un teléfono válido para continuar.');
+      return;
+    }
     setState(() => saving = true);
     try {
       final user = Supabase.instance.client.auth.currentUser!;
@@ -1916,42 +1920,34 @@ class _ProfilePageState extends State<ProfilePage> {
               ])),
             ]),
           ),
-          sectionLabel('TUS DATOS', 'Información personal'),
-          if (loading)
-            const Center(child: Padding(padding: EdgeInsets.all(22), child: CircularProgressIndicator(color: gold)))
-          else if (profileSaved)
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: paper, borderRadius: BorderRadius.circular(24), border: Border.all(color: gold.withValues(alpha: .18))),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  const Icon(Icons.verified_rounded, color: Color(0xFF8BD5A0), size: 19),
-                  const SizedBox(width: 8),
-                  const Expanded(child: Text('Datos guardados', style: TextStyle(color: ink, fontSize: 13, fontWeight: FontWeight.w900))),
-                  TextButton(onPressed: () => setState(() => profileSaved = false), child: const Text('EDITAR', style: TextStyle(color: gold, fontSize: 10, fontWeight: FontWeight.w900))),
+          if (!profileSaved) ...[
+            sectionLabel('TUS DATOS', 'Información personal'),
+            if (loading)
+              const Center(child: Padding(padding: EdgeInsets.all(22), child: CircularProgressIndicator(color: gold)))
+            else
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(color: paper, borderRadius: BorderRadius.circular(24), border: Border.all(color: gold.withValues(alpha: .16))),
+                child: Column(children: [
+                  TextField(controller: name, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Nombre completo', prefixIcon: Icon(Icons.badge_outlined, color: gold))),
+                  const SizedBox(height: 12),
+                  TextField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Teléfono', prefixIcon: Icon(Icons.phone_iphone_rounded, color: gold))),
+                  const SizedBox(height: 14),
+                  SizedBox(width: double.infinity, child: FilledButton.icon(
+                    onPressed: saving ? null : save,
+                    icon: saving ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: dark)) : const Icon(Icons.check_rounded, size: 18),
+                    label: Text(saving ? 'GUARDANDO...' : 'GUARDAR MIS DATOS'),
+                    style: FilledButton.styleFrom(backgroundColor: gold, foregroundColor: dark),
+                  )),
                 ]),
-                const SizedBox(height: 8),
-                Row(children: [const Icon(Icons.person_outline, color: gold, size: 17), const SizedBox(width: 9), Expanded(child: Text(name.text.trim(), style: const TextStyle(color: ink, fontSize: 13, fontWeight: FontWeight.w700)))]),
-                const SizedBox(height: 10),
-                Row(children: [const Icon(Icons.phone_iphone_rounded, color: gold, size: 17), const SizedBox(width: 9), Expanded(child: Text(phone.text.trim(), style: const TextStyle(color: muted, fontSize: 12)))]),
-              ]),
-            )
-          else
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: paper, borderRadius: BorderRadius.circular(24), border: Border.all(color: Colors.white.withValues(alpha: .07))),
-              child: Column(children: [
-                TextField(controller: name, decoration: const InputDecoration(labelText: 'Nombre completo', prefixIcon: Icon(Icons.badge_outlined, color: gold))),
-                const SizedBox(height: 12),
-                TextField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Teléfono', prefixIcon: Icon(Icons.phone_iphone_rounded, color: gold))),
-                const SizedBox(height: 14),
-                SizedBox(width: double.infinity, child: FilledButton.icon(
-                  onPressed: saving ? null : save,
-                  icon: saving ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: dark)) : const Icon(Icons.check_rounded, size: 18),
-                  label: Text(saving ? 'GUARDANDO...' : 'GUARDAR CAMBIOS'),
-                  style: FilledButton.styleFrom(backgroundColor: gold, foregroundColor: dark),
-                )),
-              ]),
+              ),
+          ],
+          if (profileSaved)
+            profileAction(
+              icon: Icons.edit_outlined,
+              title: 'Editar mis datos',
+              detail: 'Actualiza tu nombre o teléfono',
+              onTap: () => setState(() => profileSaved = false),
             ),
           if (widget.professionalMode) ...[
             sectionLabel('HERRAMIENTAS', 'Tu espacio Stylo'),
@@ -1977,7 +1973,7 @@ class _ProfilePageState extends State<ProfilePage> {
               SizedBox(width: double.infinity, child: OutlinedButton.icon(
                 onPressed: widget.onModeChanged == null ? null : () => widget.onModeChanged!(!widget.professionalMode),
                 icon: Icon(widget.professionalMode ? Icons.person_outline_rounded : Icons.storefront_outlined, color: gold),
-                label: Text(widget.professionalMode ? 'CAMBIAR A MODO CLIENTE' : 'CAMBIAR A MODO PROFESIONAL', textAlign: TextAlign.center),
+                label: Text(widget.professionalMode ? 'Cambiar a modo cliente' : 'Cambiar a modo profesional', textAlign: TextAlign.center),
                 style: OutlinedButton.styleFrom(foregroundColor: gold, side: BorderSide(color: gold.withValues(alpha: .38))),
               )),
             ]),
