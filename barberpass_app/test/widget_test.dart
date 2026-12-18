@@ -10,7 +10,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await Supabase.initialize(
       url: 'https://example.supabase.co',
-      anonKey: 'stylo-widget-test-key',
+      publishableKey: 'sb_publishable_test_key',
     );
   });
 
@@ -64,8 +64,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('HERRAMIENTAS'), findsOneWidget);
-        expect(find.text('Gestionar mis servicios'), findsOneWidget);
-        expect(find.text('Cambiar a modo cliente'), findsOneWidget);
+    expect(find.text('Gestionar mis servicios'), findsOneWidget);
+    expect(find.text('Cambiar a modo cliente'), findsOneWidget);
 
     await tester.tap(find.text('Cambiar a modo cliente'));
     expect(switchedToClient, isTrue);
