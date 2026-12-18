@@ -300,7 +300,7 @@ class _MainShellState extends State<MainShell> {
     final pages = professionalMode
         ? <Widget>[
             const ProfessionalHomePage(),
-            const BookingPage(),
+            BookingPage(professionalMode: professionalMode),
             ProfilePage(
               professionalMode: professionalMode,
               onModeChanged: (value) => changeMode(value),
@@ -309,7 +309,7 @@ class _MainShellState extends State<MainShell> {
         : <Widget>[
             HomePage(onExplore: () => setState(() => selected = 1)),
             const ExplorePage(),
-            const BookingPage(),
+            BookingPage(professionalMode: professionalMode),
             ProfilePage(
               professionalMode: professionalMode,
               onModeChanged: (value) => changeMode(value),
@@ -442,10 +442,12 @@ class _ProfessionalHomePageState extends State<ProfessionalHomePage> {
                 ])),
               ]),
             ),
+            const SizedBox(height: 20),
+            _ProfessionalAgendaOverview(shopId: currentShop['id'].toString()),
             const SizedBox(height: 22),
-            const Text('CUIDA CADA DETALLE', style: TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+            const Text('ADMINISTRA TU NEGOCIO', style: TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
             const SizedBox(height: 5),
-            const Text('Tu barbería merece lo mejor.', style: TextStyle(color: ink, fontSize: 21, fontWeight: FontWeight.w900)),
+            const Text('Todo bajo control, sin perder tiempo.', style: TextStyle(color: ink, fontSize: 21, fontWeight: FontWeight.w900)),
             const SizedBox(height: 13),
             _ProfessionalActionTile(icon: Icons.photo_library_outlined, title: 'Galería de la barbería', detail: 'Enseña el ambiente y tu trabajo', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ShopGalleryPage(shop: currentShop)))),
             _ProfessionalActionTile(icon: Icons.schedule_rounded, title: 'Horarios de atención', detail: 'Mantén tus horas al día', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => OpeningHoursPage(shop: currentShop)))),
@@ -453,12 +455,76 @@ class _ProfessionalHomePageState extends State<ProfessionalHomePage> {
             _ProfessionalActionTile(icon: Icons.account_balance_outlined, title: 'Método de pago', detail: 'Configura la información para tus clientes', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BusinessPaymentInfoPage()))),
             _ProfessionalActionTile(icon: Icons.edit_outlined, title: 'Editar información', detail: 'Actualiza los datos de tu negocio', onTap: () async { await Navigator.push(context, MaterialPageRoute(builder: (_) => const CreateShopPage())); if (mounted) await refresh(); }),
             const SizedBox(height: 8),
-            const Text('Las solicitudes y citas están en la pestaña Reservas.', textAlign: TextAlign.center, style: TextStyle(color: muted, fontSize: 11)),
+            const Text('Tu agenda primero. Los detalles del negocio, siempre a mano.', textAlign: TextAlign.center, style: TextStyle(color: muted, fontSize: 11)),
           ]);
         },
       ),
     ),
   );
+}
+
+
+class _ProfessionalAgendaOverview extends StatefulWidget {
+  final String shopId;
+  const _ProfessionalAgendaOverview({required this.shopId});
+  @override
+  State<_ProfessionalAgendaOverview> createState() => _ProfessionalAgendaOverviewState();
+}
+class _ProfessionalAgendaOverviewState extends State<_ProfessionalAgendaOverview> {
+  late Future<List<Map<String, dynamic>>> agenda;
+  @override
+  void initState() { super.initState(); agenda = load(); }
+  Future<List<Map<String, dynamic>>> load() async {
+    final rows = await Supabase.instance.client.from('bookings').select('id, status, starts_at, barber_services(name)')
+        .eq('shop_id', widget.shopId).inFilter('status', ['pending', 'confirmed']).order('starts_at').limit(100);
+    return List<Map<String, dynamic>>.from(rows);
+  }
+  @override
+  Widget build(BuildContext context) => FutureBuilder<List<Map<String, dynamic>>>(
+    future: agenda,
+    builder: (context, snapshot) {
+      final rows = snapshot.data ?? [];
+      final pending = rows.where((r) => r['status'] == 'pending').length;
+      final now = DateTime.now().toUtc();
+      final upcoming = rows.where((r) { final d = DateTime.tryParse(r['starts_at']?.toString() ?? ''); return d != null && d.isAfter(now); }).toList();
+      final next = upcoming.isEmpty ? null : upcoming.first;
+      final nextDate = next == null ? null : DateTime.tryParse(next['starts_at'].toString())?.toLocal();
+      return Container(
+        padding: const EdgeInsets.all(17),
+        decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF382820), Color(0xFF211A18)]), borderRadius: BorderRadius.circular(24), border: Border.all(color: gold.withValues(alpha: .24))),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [const Expanded(child: Text('TU AGENDA', style: TextStyle(color: gold, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.5))), if (snapshot.connectionState == ConnectionState.waiting) const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: gold)) else const Icon(Icons.event_available_rounded, color: gold, size: 18)]),
+          const SizedBox(height: 12),
+          if (snapshot.hasError) const Text('No pudimos consultar las citas. Entra en Reservas para actualizar tu agenda.', style: TextStyle(color: muted, fontSize: 12))
+          else ...[
+            Row(children: [
+              Expanded(child: _AgendaMetric(value: snapshot.connectionState == ConnectionState.waiting ? '—' : '$pending', label: 'Por confirmar', icon: Icons.mark_email_unread_outlined)),
+              const SizedBox(width: 10),
+              Expanded(child: _AgendaMetric(value: snapshot.connectionState == ConnectionState.waiting ? '—' : '${upcoming.length}', label: 'Próximas citas', icon: Icons.schedule_rounded)),
+            ]),
+            const SizedBox(height: 14),
+            Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.black.withValues(alpha: .17), borderRadius: BorderRadius.circular(16)), child: Row(children: [
+              const Icon(Icons.next_plan_outlined, color: gold, size: 21), const SizedBox(width: 10),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(next == null ? 'Tu próxima cita' : (next['barber_services'] as Map<String, dynamic>?)?['name']?.toString() ?? 'Servicio reservado', style: const TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 3),
+                Text(nextDate == null ? (snapshot.connectionState == ConnectionState.waiting ? 'Consultando agenda…' : 'No tienes citas próximas') : '${nextDate.day.toString().padLeft(2, '0')}/${nextDate.month.toString().padLeft(2, '0')} · ${TimeOfDay.fromDateTime(nextDate).format(context)}', style: const TextStyle(color: muted, fontSize: 11)),
+              ])),
+              if (next != null) const Icon(Icons.circle, color: Color(0xFF8BD5A0), size: 8),
+            ])),
+          ],
+          const SizedBox(height: 13),
+          SizedBox(width: double.infinity, child: FilledButton(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BookingPage(professionalMode: true))), style: FilledButton.styleFrom(backgroundColor: gold, foregroundColor: dark, padding: const EdgeInsets.symmetric(vertical: 13)), child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [Text('ABRIR AGENDA'), SizedBox(width: 8), Icon(Icons.arrow_forward_rounded, size: 17)]))),
+        ]),
+      );
+    },
+  );
+}
+class _AgendaMetric extends StatelessWidget {
+  final String value, label; final IconData icon;
+  const _AgendaMetric({required this.value, required this.label, required this.icon});
+  @override
+  Widget build(BuildContext context) => Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.white.withValues(alpha: .045), borderRadius: BorderRadius.circular(16)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(icon, color: gold, size: 17), const SizedBox(height: 8), Text(value, style: const TextStyle(color: ink, fontSize: 24, fontWeight: FontWeight.w900)), Text(label, style: const TextStyle(color: muted, fontSize: 10))]));
 }
 
 class _ProfessionalActionTile extends StatelessWidget {
@@ -1101,7 +1167,8 @@ class _CreateBookingPageState extends State<CreateBookingPage> {
 }
 
 class BookingPage extends StatefulWidget {
-  const BookingPage({super.key});
+  final bool professionalMode;
+  const BookingPage({super.key, this.professionalMode = false});
   @override
   State<BookingPage> createState() => _BookingPageState();
 }
@@ -1113,7 +1180,7 @@ class _BookingPageState extends State<BookingPage> {
     final rows = await Supabase.instance.client
         .from('bookings')
         .select('*, barbershops(name, owner_id), barber_services(name), barbers(display_name, user_id)')
-        .order('starts_at', ascending: false);
+        .order('starts_at', ascending: !widget.professionalMode);
     return List<Map<String, dynamic>>.from(rows);
   }
   Future<void> refresh() async { setState(() => bookings = load()); await bookings; }
@@ -1132,14 +1199,14 @@ class _BookingPageState extends State<BookingPage> {
   Widget build(BuildContext context) {
     final userId = Supabase.instance.client.auth.currentUser?.id;
     return SafeArea(child: RefreshIndicator(onRefresh: refresh, child: ListView(padding: const EdgeInsets.all(20), children: [
-      const Text('Mis reservas', style: TextStyle(color: ink, fontSize: 27, fontWeight: FontWeight.w900)),
-      const SizedBox(height: 6), const Text('Tus citas y solicitudes.', style: TextStyle(color: muted)),
+      Text(widget.professionalMode ? 'Agenda del negocio' : 'Mis citas', style: const TextStyle(color: ink, fontSize: 27, fontWeight: FontWeight.w900)),
+      const SizedBox(height: 6), Text(widget.professionalMode ? 'Organiza tu día, confirma solicitudes y mantén cada servicio en hora.' : 'Tus próximas experiencias y el historial de tus reservas.', style: const TextStyle(color: muted)),
       const SizedBox(height: 18),
       FutureBuilder<List<Map<String, dynamic>>>(future: bookings, builder: (context, snap) {
         if (snap.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: gold));
         if (snap.hasError) return const EmptyPanel(title: 'No pudimos cargar las reservas', detail: 'Desliza hacia abajo para volver a intentarlo.');
         final rows = snap.data ?? [];
-        if (rows.isEmpty) return const EmptyPanel(title: 'Todavía no tienes citas', detail: 'Cuando reserves un servicio, aparecerá aquí.');
+        if (rows.isEmpty) return EmptyPanel(title: widget.professionalMode ? 'Tu agenda está despejada' : 'Todavía no tienes citas', detail: widget.professionalMode ? 'Cuando llegue una solicitud, podrás revisarla y confirmarla desde aquí.' : 'Cuando reserves un servicio, aparecerá aquí.');
         return Column(children: rows.map((b) {
           final shop = b['barbershops'] as Map<String, dynamic>?;
           final service = b['barber_services'] as Map<String, dynamic>?;
