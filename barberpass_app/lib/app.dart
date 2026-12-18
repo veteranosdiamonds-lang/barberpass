@@ -1591,12 +1591,12 @@ class _RescheduleBookingPageState extends State<RescheduleBookingPage> {
     setState(() => saving = true);
     try {
       final minutes = (service!['duration_minutes'] as num?)?.toInt() ?? 30;
-      await Supabase.instance.client.from('bookings').update({
-        'starts_at': start.toIso8601String(),
-        'ends_at': start.add(Duration(minutes: minutes)).toIso8601String(),
-      }).eq('id', widget.booking['id']).select('id').single();
+      await Supabase.instance.client.rpc('create_booking_change_request', params: {
+        'p_booking_id': widget.booking['id'],
+        'p_new_starts_at': start.toIso8601String(),
+      });
       if (!mounted) return;
-      showMessage(context, 'Cita reprogramada. Se notificó a los participantes.');
+      showMessage(context, 'Solicitud enviada. Tu horario actual se mantiene hasta que el barbero la apruebe.');
       Navigator.pop(context, true);
     } on PostgrestException catch (e) {
       if (!mounted) return;
@@ -1643,7 +1643,7 @@ class _RescheduleBookingPageState extends State<RescheduleBookingPage> {
             Text(service!['name']?.toString() ?? 'Servicio',
               style: const TextStyle(color: muted, fontSize: 12)),
             const SizedBox(height: 9),
-            const Text('Tu reserva actual se actualizará; no se creará una cita duplicada.',
+            const Text('Tu cita actual no cambiará hasta que el barbero apruebe la nueva fecha y hora.',
               style: TextStyle(color: ink, fontSize: 11, height: 1.4)),
           ]),
         ),
@@ -1699,7 +1699,7 @@ class _RescheduleBookingPageState extends State<RescheduleBookingPage> {
           icon: saving ? const SizedBox(width: 17, height: 17,
             child: CircularProgressIndicator(strokeWidth: 2, color: dark))
             : const Icon(Icons.event_repeat_rounded),
-          label: Text(saving ? 'ACTUALIZANDO...' : 'CONFIRMAR NUEVO HORARIO'),
+          label: Text(saving ? 'ENVIANDO SOLICITUD...' : 'ENVIAR SOLICITUD AL BARBERO'),
           style: FilledButton.styleFrom(backgroundColor: gold, foregroundColor: dark,
             padding: const EdgeInsets.symmetric(vertical: 17)),
         ),
@@ -1729,12 +1729,35 @@ class _BookingPageState extends State<BookingPage> {
   Future<List<Map<String, dynamic>>> load() async {
     final rows = await Supabase.instance.client
         .from('bookings')
-        .select('*, barbershops(name, owner_id), barber_services(name), barbers(display_name, user_id)')
+        .select('*, barbershops(name, owner_id), barber_services(name), barbers(display_name, user_id), booking_change_requests(*)')
         .order('starts_at', ascending: true);
     return List<Map<String, dynamic>>.from(rows);
   }
 
   Future<void> refresh() async { setState(() => bookings = load()); await bookings; }
+
+  Future<void> respondChangeRequest(String requestId, bool approve) async {
+    if (updatingBookings.contains(requestId)) return;
+    setState(() => updatingBookings.add(requestId));
+    try {
+      await Supabase.instance.client.rpc('respond_booking_change_request', params: {
+        'p_request_id': requestId,
+        'p_approve': approve,
+      });
+      if (mounted) showMessage(context, approve
+          ? 'Cambio aprobado. La cita y las notificaciones se actualizaron.'
+          : 'Solicitud rechazada. La cita original se mantiene.');
+      await refresh();
+    } on PostgrestException catch (e) {
+      if (mounted) showMessage(context, e.code == '23P01'
+          ? 'Ese horario ya fue ocupado. La cita original se mantiene.'
+          : 'No se pudo procesar la solicitud. Actualiza la agenda e inténtalo de nuevo.');
+    } catch (_) {
+      if (mounted) showMessage(context, 'No se pudo procesar la solicitud.');
+    } finally {
+      if (mounted) setState(() => updatingBookings.remove(requestId));
+    }
+  }
 
   Future<void> updateStatus(String id, String status) async {
     if (updatingBookings.contains(id)) return;
@@ -1909,6 +1932,10 @@ class _BookingPageState extends State<BookingPage> {
                     final statusColor = state == 'confirmed' ? const Color(0xFFD6B34A) : state == 'cancelled' ? const Color(0xFFE58D80) : state == 'completed' ? const Color(0xFFB8A8E8) : const Color(0xFFF3D99A);
                     final isCustomer = b['customer_id'] == userId;
                     final isStaff = shop?['owner_id'] == userId || barber?['user_id'] == userId;
+                    final changeRequests = (b['booking_change_requests'] as List? ?? [])
+                        .map((r) => Map<String, dynamic>.from(r as Map)).toList();
+                    final pendingChanges = changeRequests.where((r) => r['status'] == 'pending').toList();
+                    final pendingChange = pendingChanges.isEmpty ? null : pendingChanges.first;
                     final day = date == null ? '--' : date.day.toString().padLeft(2, '0');
                     final month = date == null ? '---' : ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'][date.month - 1];
                     final when = date == null ? 'Fecha pendiente' : '${TimeOfDay.fromDateTime(date).format(context)} · ${date.year}';
@@ -1951,6 +1978,39 @@ class _BookingPageState extends State<BookingPage> {
                             const SizedBox(width: 7),
                             Expanded(child: Text(when, style: const TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w700))),
                           ]),
+                          if (isStaff && pendingChange != null) ...[
+                            const SizedBox(height: 12),
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(13),
+                              decoration: BoxDecoration(
+                                color: gold.withValues(alpha: .08),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(color: gold.withValues(alpha: .28)),
+                              ),
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                const Text('SOLICITUD DE CAMBIO PENDIENTE',
+                                  style: TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: .8)),
+                                const SizedBox(height: 5),
+                                Text(() {
+                                  final proposed = DateTime.tryParse(pendingChange['new_starts_at']?.toString() ?? '')?.toLocal();
+                                  return proposed == null ? 'Nuevo horario solicitado' :
+                                    'Nuevo horario: ${proposed.day.toString().padLeft(2, '0')}/${proposed.month.toString().padLeft(2, '0')}/${proposed.year} · ${TimeOfDay.fromDateTime(proposed).format(context)}';
+                                }(), style: const TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w700)),
+                                const SizedBox(height: 10),
+                                Wrap(spacing: 8, runSpacing: 7, children: [
+                                  _BookingAction(label: 'APROBAR', onTap: () => respondChangeRequest(pendingChange['id'].toString(), true)),
+                                  _BookingAction(label: 'RECHAZAR', secondary: true, onTap: () => respondChangeRequest(pendingChange['id'].toString(), false)),
+                                ]),
+                              ]),
+                            ),
+                          ],
+                          if (isCustomer && pendingChange != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 12),
+                              child: Text('CAMBIO SOLICITADO · PENDIENTE DE APROBACIÓN',
+                                style: TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: .5)),
+                            ),
                           if ((isCustomer || isStaff) &&
                               (state == 'pending' || state == 'confirmed') &&
                               date != null && date.isAfter(DateTime.now())) ...[
@@ -1960,11 +2020,12 @@ class _BookingPageState extends State<BookingPage> {
                                 _BookingAction(label: 'CONFIRMAR', onTap: () => updateStatus(b['id'].toString(), 'confirmed')),
                               if (isStaff && state == 'confirmed')
                                 _BookingAction(label: 'COMPLETAR', onTap: () => updateStatus(b['id'].toString(), 'completed')),
-                              _BookingAction(label: 'REPROGRAMAR', onTap: () async {
-                                final changed = await Navigator.push<bool>(context,
-                                  MaterialPageRoute(builder: (_) => RescheduleBookingPage(booking: b)));
-                                if (changed == true && mounted) await refresh();
-                              }),
+                              if (isCustomer && pendingChange == null)
+                                _BookingAction(label: 'SOLICITAR CAMBIO', onTap: () async {
+                                  final changed = await Navigator.push<bool>(context,
+                                    MaterialPageRoute(builder: (_) => RescheduleBookingPage(booking: b)));
+                                  if (changed == true && mounted) await refresh();
+                                }),
                               if (state == 'pending')
                                 _BookingAction(label: 'CANCELAR', secondary: true, onTap: () => updateStatus(b['id'].toString(), 'cancelled')),
                             ]),
