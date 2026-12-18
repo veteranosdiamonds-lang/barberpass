@@ -1,56 +1,55 @@
-const progress = document.getElementById("progressBar");
-const nav = document.getElementById("nav");
-const toggle = document.getElementById("menuToggle");
-const year = document.getElementById("year");
-
-// Keep the page readable if an optional animation feature is unavailable.
-document.documentElement.classList.add("js-enabled");
-
-if (year) year.textContent = String(new Date().getFullYear());
-
-function updateProgress() {
-  if (!progress) return;
-  const max = document.documentElement.scrollHeight - window.innerHeight;
-  const value = max > 0 ? (window.scrollY / max) * 100 : 0;
-  progress.style.width = `${Math.min(100, Math.max(0, value))}%`;
-}
-
-if (progress) {
-  window.addEventListener("scroll", updateProgress, { passive: true });
-  updateProgress();
-}
-
-if (toggle && nav) {
-  toggle.addEventListener("click", () => {
-    const open = nav.classList.toggle("open");
-    toggle.setAttribute("aria-expanded", String(open));
-    toggle.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+const progress=document.getElementById("progressBar");
+const nav=document.getElementById("nav");
+const toggle=document.getElementById("menuToggle");
+const year=document.getElementById("year");
+const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(year)year.textContent=String(new Date().getFullYear());
+if(toggle&&nav){
+  toggle.addEventListener("click",()=>{
+    const open=nav.classList.toggle("open");
+    toggle.setAttribute("aria-expanded",String(open));
+    toggle.setAttribute("aria-label",open?"Cerrar menú":"Abrir menú");
   });
-
-  nav.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => {
-      nav.classList.remove("open");
-      toggle.setAttribute("aria-expanded", "false");
-      toggle.setAttribute("aria-label", "Abrir menú");
-    });
-  });
+  nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{
+    nav.classList.remove("open");
+    toggle.setAttribute("aria-expanded","false");
+    toggle.setAttribute("aria-label","Abrir menú");
+  }));
 }
-
-const items = document.querySelectorAll(".reveal");
-const reduceMotion = window.matchMedia &&
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-if (!("IntersectionObserver" in window) || reduceMotion) {
-  items.forEach((item) => item.classList.add("visible"));
-} else {
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("visible");
-        observer.unobserve(entry.target);
-      }
+const revealTargets=document.querySelectorAll(".eyebrow,.intro h2,.intro-aside,.wide-image,.manifesto-copy,.experience-head,.step,.duo-copy,.venezuela-copy,.cta-layout>div,.payment-note");
+revealTargets.forEach(el=>el.classList.add("reveal-up"));
+if(reduced||!("IntersectionObserver"in window)){
+  revealTargets.forEach(el=>el.classList.add("is-visible"));
+}else{
+  const observer=new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){entry.target.classList.add("is-visible");observer.unobserve(entry.target);}
     });
-  }, { threshold: 0.14, rootMargin: "0px 0px -35px 0px" });
-
-  items.forEach((item) => observer.observe(item));
+  },{threshold:.12,rootMargin:"0px 0px -35px 0px"});
+  revealTargets.forEach(el=>observer.observe(el));
 }
+// Scroll-linked 3D: transforms are derived from the current scroll position,
+// so objects travel forward and return naturally when the visitor scrolls up.
+const objects=[...document.querySelectorAll(".motion-object")];
+let ticking=false;
+function paintScroll(){
+  const max=Math.max(1,document.documentElement.scrollHeight-innerHeight);
+  const y=window.scrollY;
+  if(progress)progress.style.width=(y/max*100)+"%";
+  if(!reduced){
+    objects.forEach((obj,index)=>{
+      const rect=obj.getBoundingClientRect();
+      const center=rect.top+rect.height*.5;
+      const normalized=(center-innerHeight*.5)/Math.max(innerHeight,1);
+      const depth=Number(obj.dataset.depth||1);
+      const travel=Math.max(-1.5,Math.min(1.5,normalized));
+      obj.style.setProperty("--scroll-y",(travel*68*depth)+"px");
+      obj.style.setProperty("--scroll-rotate",(travel*17*depth+(index%2? -5:5))+"deg");
+    });
+  }
+  ticking=false;
+}
+function requestPaint(){if(!ticking){ticking=true;requestAnimationFrame(paintScroll);}}
+window.addEventListener("scroll",requestPaint,{passive:true});
+window.addEventListener("resize",requestPaint,{passive:true});
+paintScroll();
