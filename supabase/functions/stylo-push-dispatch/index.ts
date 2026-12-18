@@ -23,6 +23,49 @@ function json(data: unknown, status = 200) {
   });
 }
 
+
+function parseFirebaseServiceAccount(raw: string): Record<string, string> {
+  let value = raw.trim();
+  const assignmentPrefix = "FIREBASE_SERVICE_ACCOUNT_JSON";
+  if (value.toUpperCase().startsWith(assignmentPrefix)) {
+    const equals = value.indexOf("=");
+    if (equals >= 0) value = value.slice(equals + 1).trim();
+  }
+
+  if (value.startsWith("```")) {
+    const newline = value.indexOf("\n");
+    value = newline >= 0 ? value.slice(newline + 1) : value.slice(3);
+    if (value.endsWith("```")) value = value.slice(0, -3).trim();
+  }
+  if (value.startsWith("'") && value.endsWith("'")) {
+    value = value.slice(1, -1).trim();
+  }
+
+  const candidates = [value];
+  try {
+    const decoded = atob(value.split(/\s+/).join(""));
+    candidates.push(new TextDecoder().decode(
+      Uint8Array.from(decoded, (character) => character.charCodeAt(0)),
+    ));
+  } catch {
+    // The value is not base64; continue with the raw JSON candidate.
+  }
+
+  for (const candidate of candidates) {
+    try {
+      let parsed: unknown = JSON.parse(candidate);
+      if (typeof parsed === "string") parsed = JSON.parse(parsed);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        return parsed as Record<string, string>;
+      }
+    } catch {
+      // Try the next supported representation without logging secret contents.
+    }
+  }
+
+  throw new Error("Firebase service account secret is not valid JSON or base64-encoded JSON");
+}
+
 async function getGoogleAccessToken(serviceAccount: Record<string, string>) {
   if (cachedAccessToken && Date.now() < cachedAccessTokenExpiry - 60_000) {
     return cachedAccessToken;
@@ -76,20 +119,8 @@ Deno.serve(async (req: Request) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const firebaseJson = Deno.env.get("FIREBASE_SERVICE_ACCOUNT_JSON");
-  if (!supabaseUrl || !serviceRoleKey || !firebaseJson) {
+  if (!supabaseUrl || !serviceRoleKey) {
     return json({ error: "Push server configuration is incomplete" }, 503);
-  }
-
-  let serviceAccount: Record<string, string>;
-  try {
-    serviceAccount = JSON.parse(firebaseJson);
-  } catch {
-    return json({ error: "Firebase service account secret is not valid JSON" }, 503);
-  }
-
-  const projectId = serviceAccount.project_id;
-  if (!projectId || !serviceAccount.client_email || !serviceAccount.private_key) {
-    return json({ error: "Firebase service account is missing required fields" }, 503);
   }
 
   const supabase = createClient(supabaseUrl, serviceRoleKey, {
@@ -99,6 +130,28 @@ Deno.serve(async (req: Request) => {
   try {
     const { data: remindersCreated, error: reminderError } = await supabase.rpc("dispatch_due_booking_reminders");
     if (reminderError) throw reminderError;
+
+    if (!firebaseJson) {
+      return json({ error: "FIREBASE_SERVICE_ACCOUNT_JSON secret is missing" }, 503);
+    }
+
+    let serviceAccount: Record<string, string>;
+    try {
+      serviceAccount = parseFirebaseServiceAccount(firebaseJson);
+    } catch {
+      return json({
+        error: "FIREBASE_SERVICE_ACCOUNT_JSON must contain the raw service-account JSON file or its base64 encoding",
+        remindersCreated: remindersCreated ?? 0,
+      }, 503);
+    }
+
+    const projectId = serviceAccount.project_id;
+    if (!projectId || !serviceAccount.client_email || !serviceAccount.private_key) {
+      return json({
+        error: "Firebase service account is missing project_id, client_email, or private_key",
+        remindersCreated: remindersCreated ?? 0,
+      }, 503);
+    }
 
     const accessToken = await getGoogleAccessToken(serviceAccount);
     const { data: pending, error: pendingError } = await supabase
