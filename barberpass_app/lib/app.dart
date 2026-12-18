@@ -236,7 +236,7 @@ class HomePage extends StatelessWidget {
       SizedBox(height: 270, width: double.infinity, child: Image.network('https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=1200&q=85', fit: BoxFit.cover, errorBuilder: (_, _, _) => Container(color: dark, child: const Icon(Icons.content_cut, color: gold, size: 65)))),
       Container(height: 270, decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Colors.black.withValues(alpha: .85)]))),
       Positioned(left: 20, right: 20, bottom: 20, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('TU PRÓXIMO CORTE\nCOMIENZA AQUÍ.', style: TextStyle(color: ink, fontSize: 28, height: 1.1, fontWeight: FontWeight.w900)),
+        const Text('TU PRÓXIMO CORTE\nCOMIENZA AQUÍ.', style: TextStyle(color: Color(0xFFFFF8EC), fontSize: 28, height: 1.1, fontWeight: FontWeight.w900)),
         const SizedBox(height: 10),
         FilledButton(onPressed: onExplore, style: FilledButton.styleFrom(backgroundColor: gold, foregroundColor: ink), child: const Text('EXPLORAR BARBERÍAS')),
       ])),
