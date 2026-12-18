@@ -83,6 +83,10 @@ class StyloPushNotifications {
     }
   }
 
+  Future<void> unregisterCurrentDevice() async {
+    await _removeCurrentToken();
+  }
+
   Future<void> _removeCurrentToken() async {
     try {
       final token = _lastToken;
