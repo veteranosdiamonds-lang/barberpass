@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-const ink = Color(0xFFE0CBA8), dark = Color(0xFF17130F), cream = Color(0xFF100E0B), paper = Color(0xFF241D15), gold = Color(0xFFD0A45F), muted = Color(0xFFB09A79);
+const ink = Color(0xFF2C241B), dark = Color(0xFF191510), cream = Color(0xFFF6F0E6), paper = Color(0xFFECE2D2), gold = Color(0xFFB88A4F), muted = Color(0xFF786A57);
 
 Future<void> launchBarberPass() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,11 +20,11 @@ class BarberPass extends StatelessWidget {
     title: 'BARBERPASS', debugShowCheckedModeBanner: false,
     theme: ThemeData(
       useMaterial3: true, scaffoldBackgroundColor: cream,
-      colorScheme: ColorScheme.fromSeed(seedColor: gold, brightness: Brightness.dark, surface: paper),
+      colorScheme: ColorScheme.fromSeed(seedColor: gold, brightness: Brightness.light, surface: paper),
       appBarTheme: const AppBarTheme(backgroundColor: cream, foregroundColor: ink, elevation: 0),
       navigationBarTheme: NavigationBarThemeData(backgroundColor: paper, indicatorColor: gold.withValues(alpha: .18)),
       inputDecorationTheme: InputDecorationTheme(
-        filled: true, fillColor: paper,
+        filled: true, fillColor: const Color(0xFFFCFAF6),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide.none),
         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide(color: gold.withValues(alpha: .18))),
       ),
