@@ -1110,10 +1110,10 @@ class _CreateBookingPageState extends State<CreateBookingPage> {
           ]),
         )
       else
-        const Padding(
-          padding: EdgeInsets.only(top: 12),
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
           child: Text(paymentMethod == 'pay_at_shop' ? 'Pagarás directamente en la barbería al llegar. Stylo no recibe ni procesa dinero.' : 'El negocio no ha publicado datos de Pago Móvil.',
-              style: TextStyle(color: muted, fontSize: 12)),
+              style: const TextStyle(color: muted, fontSize: 12)),
         ),
       const SizedBox(height: 14),
       OutlinedButton.icon(
