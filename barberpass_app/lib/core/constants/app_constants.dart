@@ -1,5 +1,5 @@
 class AppConstants {
-  static const String appName = 'BARBERPASS';
+  static const String appName = 'STYLO';
   static const String slogan = 'TU ESTILO, TU MOMENTO';
 
   static const String country = 'Venezuela';
