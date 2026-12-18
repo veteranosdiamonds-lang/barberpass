@@ -760,9 +760,9 @@ class _ProfilePageState extends State<ProfilePage> {
     const SizedBox(height: 8), OutlinedButton.icon(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BusinessPaymentInfoPage())), icon: const Icon(Icons.account_balance_outlined), label: const Text('CONFIGURAR PAGO MÓVIL')),
     const SizedBox(height: 20),
     OutlinedButton.icon(
-      onPressed: onModeChanged == null ? null : () => onModeChanged!(!professionalMode),
-      icon: Icon(professionalMode ? Icons.person_outline : Icons.storefront_outlined),
-      label: Text(professionalMode ? 'CAMBIAR A MODO CLIENTE' : 'CAMBIAR A MODO PROFESIONAL'),
+      onPressed: widget.onModeChanged == null ? null : () => widget.onModeChanged!(!widget.professionalMode),
+      icon: Icon(widget.professionalMode ? Icons.person_outline : Icons.storefront_outlined),
+      label: Text(widget.professionalMode ? 'CAMBIAR A MODO CLIENTE' : 'CAMBIAR A MODO PROFESIONAL'),
     ),
     const SizedBox(height: 10),
     OutlinedButton.icon(onPressed: () async { await Supabase.instance.client.auth.signOut(); }, icon: const Icon(Icons.logout), label: const Text('CERRAR SESIÓN')),
