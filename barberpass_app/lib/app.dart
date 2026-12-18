@@ -290,15 +290,21 @@ class _MainShellState extends State<MainShell> {
     final auth = Supabase.instance.client.auth;
     final user = auth.currentUser;
     if (user == null) return;
-    await auth.updateUser(UserAttributes(data: {
-      ...(user.userMetadata ?? <String, dynamic>{}),
-      'active_mode': professional ? 'professional' : 'client',
-    }));
-    if (!mounted) return;
-    setState(() {
-      professionalMode = professional;
-      selected = 0;
-    });
+    try {
+      await auth.updateUser(UserAttributes(data: {
+        ...(user.userMetadata ?? <String, dynamic>{}),
+        'active_mode': professional ? 'professional' : 'client',
+      }));
+      if (!mounted) return;
+      setState(() {
+        professionalMode = professional;
+        selected = 0;
+      });
+    } on AuthException catch (e) {
+      if (mounted) showMessage(context, 'No se pudo cambiar de modo: ${e.message}');
+    } catch (_) {
+      if (mounted) showMessage(context, 'No se pudo cambiar de modo. Inténtalo de nuevo.');
+    }
   }
 
   @override
@@ -2019,7 +2025,7 @@ class _CreateShopPageState extends State<CreateShopPage> {
   final form = GlobalKey<FormState>();
   final name = TextEditingController(), description = TextEditingController(), address = TextEditingController(), city = TextEditingController(), country = TextEditingController(), phone = TextEditingController(), image = TextEditingController();
   String timezone = 'America/Caracas';
-  bool loading = false, loadingExisting = true;
+  bool loading = false, loadingExisting = true, hasExistingShop = false;
   @override
   void initState() { super.initState(); loadExisting(); }
   Future<void> loadExisting() async {
@@ -2029,6 +2035,7 @@ class _CreateShopPageState extends State<CreateShopPage> {
         final rows = await Supabase.instance.client.from('barbershops').select()
             .eq('owner_id', user.id).order('created_at').limit(1);
         if (rows.isNotEmpty) {
+          hasExistingShop = true;
           final shop = rows.first;
           name.text = (shop['name'] ?? '').toString();
           description.text = (shop['description'] ?? '').toString();
@@ -2072,15 +2079,19 @@ class _CreateShopPageState extends State<CreateShopPage> {
         await Supabase.instance.client.from('barbers').update({'shop_id': shop['id'], 'display_name': name.text.trim(), 'is_active': true}).eq('user_id', user.id);
       }
       if (!mounted) return;
-      showMessage(context, isUpdate ? 'Barbería actualizada. Ahora puedes agregar servicios.' : 'Barbería creada. Ahora agrega servicios.');
-      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => CreateServicePage(shop: shop)));
+      showMessage(context, isUpdate ? 'Barbería actualizada.' : 'Barbería creada. Ahora agrega tus servicios.');
+      if (isUpdate) {
+        Navigator.pop(context, true);
+      } else {
+        Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => CreateServicePage(shop: shop)));
+      }
     } on PostgrestException catch (e) { if (mounted) showMessage(context, 'No se pudo registrar: ${e.message}'); }
     catch (_) { if (mounted) showMessage(context, 'No se pudo registrar la barbería.'); }
     finally { if (mounted) setState(() => loading = false); }
   }
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Registrar barbería')),
+    appBar: AppBar(title: Text(hasExistingShop ? 'Editar mi barbería' : 'Registrar barbería')),
     body: Form(key: form, child: ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 30), children: [
       Container(
         padding: const EdgeInsets.all(20),
@@ -2143,7 +2154,7 @@ class _CreateShopPageState extends State<CreateShopPage> {
         onPressed: loading || loadingExisting ? null : create,
         icon: loading ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2, color: dark)) : const Icon(Icons.check_circle_outline_rounded),
         style: FilledButton.styleFrom(backgroundColor: gold, foregroundColor: dark, padding: const EdgeInsets.symmetric(vertical: 18)),
-        label: Text(loading ? 'GUARDANDO...' : 'PUBLICAR MI BARBERÍA', style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: .4)),
+        label: Text(loading ? 'GUARDANDO...' : hasExistingShop ? 'GUARDAR CAMBIOS' : 'PUBLICAR MI BARBERÍA', style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: .4)),
       )),
       const SizedBox(height: 9),
       const Text('Podrás actualizar estos datos y agregar una galería de fotos cuando quieras.', textAlign: TextAlign.center, style: TextStyle(color: muted, fontSize: 10)),
@@ -2385,8 +2396,13 @@ class _CreateServicePageState extends State<CreateServicePage> {
         await Supabase.instance.client.from('barber_services').update(serviceData).eq('id', widget.service!['id']);
       }
       if (mounted) {
-        if (widget.service == null) { name.clear(); description.clear(); price.clear(); duration.text = '30'; }
-        showMessage(context, widget.service == null ? 'Servicio agregado. Puedes agregar otro.' : 'Servicio actualizado.');
+        if (widget.service == null) {
+          name.clear(); description.clear(); price.clear(); duration.text = '30';
+          showMessage(context, 'Servicio agregado. Puedes agregar otro.');
+        } else {
+          showMessage(context, 'Servicio actualizado.');
+          Navigator.pop(context, true);
+        }
       }
     } on PostgrestException catch (e) { if (mounted) showMessage(context, 'No se pudo guardar: ${e.message}'); }
     catch (_) { if (mounted) showMessage(context, 'No se pudo guardar el servicio.'); }
@@ -2402,7 +2418,7 @@ class _CreateServicePageState extends State<CreateServicePage> {
     const SizedBox(height: 10), DropdownButtonFormField<String>(initialValue: currency, decoration: const InputDecoration(labelText: 'Moneda'), items: const [DropdownMenuItem(value: 'USD', child: Text('USD · Dólares')), DropdownMenuItem(value: 'VES', child: Text('VES · Bolívares'))], onChanged: (v) => setState(() => currency = v ?? 'USD')),
     const SizedBox(height: 10), TextField(controller: duration, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Duración en minutos')),
     const SizedBox(height: 18), FilledButton(onPressed: loading ? null : save, style: FilledButton.styleFrom(backgroundColor: dark, foregroundColor: gold), child: Text(loading ? 'GUARDANDO...' : widget.service == null ? 'AGREGAR SERVICIO' : 'GUARDAR CAMBIOS')),
-    const SizedBox(height: 8), OutlinedButton(onPressed: () => Navigator.popUntil(context, (r) => r.isFirst), child: const Text('TERMINAR')),
+    const SizedBox(height: 8), OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('VOLVER A MIS SERVICIOS')),
   ]));
 }
 
