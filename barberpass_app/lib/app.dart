@@ -1945,7 +1945,6 @@ class _BookingPageState extends State<BookingPage> {
                             const SizedBox(width: 7),
                             Expanded(child: Text(when, style: const TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w700))),
                           ]),
-                          ]),
                           if ((isCustomer || isStaff) &&
                               (state == 'pending' || state == 'confirmed') &&
                               date != null && date.isAfter(DateTime.now())) ...[
