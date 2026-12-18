@@ -63,10 +63,7 @@ using (
   and exists (
     select 1 from public.bookings b
     where b.id = booking_change_requests.booking_id
-      and (
-        exists (select 1 from public.barbers br where br.id = b.barber_id and br.user_id = (select auth.uid()))
-        or exists (select 1 from public.barbershops s where s.id = b.shop_id and s.owner_id = (select auth.uid()))
-      )
+      and exists (select 1 from public.barbers br where br.id = b.barber_id and br.user_id = (select auth.uid()))
   )
 )
 with check (
@@ -76,10 +73,7 @@ with check (
   and exists (
     select 1 from public.bookings b
     where b.id = booking_change_requests.booking_id
-      and (
-        exists (select 1 from public.barbers br where br.id = b.barber_id and br.user_id = (select auth.uid()))
-        or exists (select 1 from public.barbershops s where s.id = b.shop_id and s.owner_id = (select auth.uid()))
-      )
+      and exists (select 1 from public.barbers br where br.id = b.barber_id and br.user_id = (select auth.uid()))
   )
 );
 
@@ -161,14 +155,11 @@ begin
     select 1
     from public.bookings b
     where b.id = v_request.booking_id
-      and (
-        exists (select 1 from public.barbers br where br.id = b.barber_id and br.user_id = (select auth.uid()))
-        or exists (select 1 from public.barbershops s where s.id = b.shop_id and s.owner_id = (select auth.uid()))
-      )
+      and exists (select 1 from public.barbers br where br.id = b.barber_id and br.user_id = (select auth.uid()))
   ) into v_is_staff;
 
   if not v_is_staff then
-    raise exception 'Only the assigned barber or shop owner can review this request' using errcode = '42501';
+    raise exception 'Only the assigned barber can review this request' using errcode = '42501';
   end if;
 
   update public.booking_change_requests
@@ -305,12 +296,7 @@ begin
   where b.id = new.booking_id;
 
   if tg_op = 'INSERT' then
-    if v_owner is not null and v_owner <> new.requested_by then
-      insert into public.notifications(user_id, booking_id, type, title, body)
-      values (v_owner, new.booking_id, 'booking_change_requested', 'Solicitud de cambio de cita',
-        'Un cliente solicita cambiar la fecha u hora de su cita.');
-    end if;
-    if v_barber_user is not null and v_barber_user <> new.requested_by and v_barber_user is distinct from v_owner then
+    if v_barber_user is not null and v_barber_user <> new.requested_by then
       insert into public.notifications(user_id, booking_id, type, title, body)
       values (v_barber_user, new.booking_id, 'booking_change_requested', 'Solicitud de cambio de cita',
         'Un cliente solicita cambiar la fecha u hora de su cita.');
