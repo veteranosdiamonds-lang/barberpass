@@ -151,7 +151,14 @@ class _AuthScreenState extends State<AuthScreen> {
       }
     } on AuthException catch (e) { if (mounted) setState(() => message = e.message); }
     on PostgrestException catch (e) { if (mounted) setState(() => message = e.message); }
-    catch (_) { if (mounted) setState(() => message = 'No pudimos completar la operación. Inténtalo de nuevo.'); }
+    catch (e) {
+      if (!mounted) return;
+      final details = e.toString();
+      final networkFailure = details.contains('Failed host lookup') || details.contains('SocketException') || details.contains('Network is unreachable');
+      setState(() => message = networkFailure
+          ? 'No se puede conectar con Stylo. Revisa tu conexión, desactiva temporalmente la VPN o el DNS privado y vuelve a intentarlo.'
+          : 'No pudimos completar la operación. Inténtalo de nuevo.');
+    }
     finally { if (mounted) setState(() => loading = false); }
   }
   Future<void> resetPassword() async {
