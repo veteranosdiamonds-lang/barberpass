@@ -126,3 +126,10 @@ body{background:#100e0b;color:#c5ad83}
   .manifesto-overlay{background:linear-gradient(90deg,rgba(9,7,5,.62),rgba(9,7,5,.26)),linear-gradient(0deg,rgba(9,7,5,.28),transparent 60%)}
   .barber-section::after{background:linear-gradient(90deg,rgba(9,7,5,.66),rgba(9,7,5,.25)),linear-gradient(0deg,rgba(9,7,5,.38),transparent 65%)}
 }
+
+/* Accessibility polish */
+:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+[id]{scroll-margin-top:24px}
+@media(prefers-reduced-motion:reduce){
+  html.js-enabled .reveal{opacity:1;transform:none;transition:none}
+}
