@@ -1732,7 +1732,7 @@ class ProfilePage extends StatefulWidget {
 }
 class _ProfilePageState extends State<ProfilePage> {
   final name = TextEditingController(), phone = TextEditingController();
-  bool loading = true, saving = false;
+  bool loading = true, saving = false, profileSaved = false;
   @override
   void initState() { super.initState(); loadProfile(); }
 
@@ -1742,6 +1742,7 @@ class _ProfilePageState extends State<ProfilePage> {
       final p = await Supabase.instance.client.from('profiles').select().eq('id', user.id).maybeSingle();
       name.text = (p?['full_name'] ?? user.userMetadata?['full_name'] ?? '').toString();
       phone.text = (p?['phone'] ?? user.userMetadata?['phone'] ?? '').toString();
+      profileSaved = name.text.trim().isNotEmpty && phone.text.trim().isNotEmpty;
     } catch (_) {}
     if (mounted) setState(() => loading = false);
   }
@@ -1751,7 +1752,10 @@ class _ProfilePageState extends State<ProfilePage> {
     try {
       final user = Supabase.instance.client.auth.currentUser!;
       await Supabase.instance.client.from('profiles').upsert({'id': user.id, 'full_name': name.text.trim(), 'phone': phone.text.trim(), 'updated_at': DateTime.now().toUtc().toIso8601String()});
-      if (mounted) showMessage(context, 'Perfil actualizado.');
+      if (mounted) {
+        setState(() => profileSaved = true);
+        showMessage(context, 'Perfil actualizado.');
+      }
     } catch (_) { if (mounted) showMessage(context, 'No pudimos guardar tu perfil.'); }
     finally { if (mounted) setState(() => saving = false); }
   }
@@ -1842,12 +1846,29 @@ class _ProfilePageState extends State<ProfilePage> {
           sectionLabel('TUS DATOS', 'Información personal'),
           if (loading)
             const Center(child: Padding(padding: EdgeInsets.all(22), child: CircularProgressIndicator(color: gold)))
+          else if (profileSaved)
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(color: paper, borderRadius: BorderRadius.circular(24), border: Border.all(color: gold.withValues(alpha: .18))),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  const Icon(Icons.verified_rounded, color: Color(0xFF8BD5A0), size: 19),
+                  const SizedBox(width: 8),
+                  const Expanded(child: Text('Datos guardados', style: TextStyle(color: ink, fontSize: 13, fontWeight: FontWeight.w900))),
+                  TextButton(onPressed: () => setState(() => profileSaved = false), child: const Text('EDITAR', style: TextStyle(color: gold, fontSize: 10, fontWeight: FontWeight.w900))),
+                ]),
+                const SizedBox(height: 8),
+                Row(children: [const Icon(Icons.person_outline, color: gold, size: 17), const SizedBox(width: 9), Expanded(child: Text(name.text.trim(), style: const TextStyle(color: ink, fontSize: 13, fontWeight: FontWeight.w700)))]),
+                const SizedBox(height: 10),
+                Row(children: [const Icon(Icons.phone_iphone_rounded, color: gold, size: 17), const SizedBox(width: 9), Expanded(child: Text(phone.text.trim(), style: const TextStyle(color: muted, fontSize: 12)))]),
+              ]),
+            )
           else
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(color: paper, borderRadius: BorderRadius.circular(24), border: Border.all(color: Colors.white.withValues(alpha: .07))),
               child: Column(children: [
-                TextField(controller: name, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'Nombre completo', prefixIcon: Icon(Icons.badge_outlined, color: gold))),
+                TextField(controller: name, decoration: const InputDecoration(labelText: 'Nombre completo', prefixIcon: Icon(Icons.badge_outlined, color: gold))),
                 const SizedBox(height: 12),
                 TextField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Teléfono', prefixIcon: Icon(Icons.phone_iphone_rounded, color: gold))),
                 const SizedBox(height: 14),
@@ -1859,23 +1880,33 @@ class _ProfilePageState extends State<ProfilePage> {
                 )),
               ]),
             ),
-          sectionLabel('HERRAMIENTAS', 'Tu espacio Stylo'),
-          profileAction(icon: Icons.storefront_rounded, title: 'Registrar / editar barbería', detail: 'Administra la información de tu negocio', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CreateShopPage()))),
-          profileAction(icon: Icons.content_cut_rounded, title: 'Gestionar mis servicios', detail: 'Actualiza servicios, precios y duración', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ManageServicesPage()))),
-          profileAction(icon: Icons.account_balance_rounded, title: 'Configurar Pago Móvil', detail: 'Publica los datos de pago de tu negocio', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BusinessPaymentInfoPage()))),
+          if (widget.professionalMode) ...[
+            sectionLabel('HERRAMIENTAS', 'Tu espacio Stylo'),
+            profileAction(icon: Icons.storefront_rounded, title: 'Registrar / editar barbería', detail: 'Administra la información de tu negocio', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CreateShopPage()))),
+            profileAction(icon: Icons.content_cut_rounded, title: 'Gestionar mis servicios', detail: 'Actualiza servicios, precios y duración', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ManageServicesPage()))),
+            profileAction(icon: Icons.account_balance_rounded, title: 'Configurar Pago Móvil', detail: 'Publica los datos de pago de tu negocio', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BusinessPaymentInfoPage()))),
+          ],
           sectionLabel('PREFERENCIAS', 'Modo de uso'),
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF30241F), Color(0xFF211A18)]), borderRadius: BorderRadius.circular(22), border: Border.all(color: gold.withValues(alpha: .15))),
-            child: Row(children: [
-              Container(width: 42, height: 42, decoration: BoxDecoration(color: gold.withValues(alpha: .13), borderRadius: BorderRadius.circular(14)), child: Icon(widget.professionalMode ? Icons.storefront_rounded : Icons.person_rounded, color: gold)),
-              const SizedBox(width: 11),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(widget.professionalMode ? 'Modo profesional' : 'Modo cliente', style: const TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w900)),
-                const SizedBox(height: 3),
-                const Text('Cambia entre descubrir y administrar.', style: TextStyle(color: muted, fontSize: 10)),
-              ])),
-              Switch(value: widget.professionalMode, activeThumbColor: gold, onChanged: widget.onModeChanged),
+            child: Column(children: [
+              Row(children: [
+                Container(width: 42, height: 42, decoration: BoxDecoration(color: gold.withValues(alpha: .13), borderRadius: BorderRadius.circular(14)), child: Icon(widget.professionalMode ? Icons.storefront_rounded : Icons.person_rounded, color: gold)),
+                const SizedBox(width: 11),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(widget.professionalMode ? 'Modo profesional activo' : 'Modo cliente activo', style: const TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w900)),
+                  const SizedBox(height: 3),
+                  const Text('Puedes cambiar de experiencia cuando quieras.', style: TextStyle(color: muted, fontSize: 10)),
+                ])),
+              ]),
+              const SizedBox(height: 13),
+              SizedBox(width: double.infinity, child: OutlinedButton.icon(
+                onPressed: widget.onModeChanged == null ? null : () => widget.onModeChanged!(!widget.professionalMode),
+                icon: Icon(widget.professionalMode ? Icons.person_outline_rounded : Icons.storefront_outlined, color: gold),
+                label: Text(widget.professionalMode ? 'CAMBIAR A MODO CLIENTE' : 'CAMBIAR A MODO PROFESIONAL', textAlign: TextAlign.center),
+                style: OutlinedButton.styleFrom(foregroundColor: gold, side: BorderSide(color: gold.withValues(alpha: .38))),
+              )),
             ]),
           ),
           const SizedBox(height: 19),
