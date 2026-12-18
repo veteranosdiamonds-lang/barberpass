@@ -491,7 +491,7 @@ class ProfilePage extends StatelessWidget {
           const SizedBox(height: 12),
           const Center(
             child: Text(
-              'Bienvenido a BARBERPASS',
+              'Tu espacio de estilo',
               style: TextStyle(
                 color: ink,
                 fontSize: 18,
