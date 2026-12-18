@@ -161,28 +161,6 @@ class _AuthScreenState extends State<AuthScreen> {
     }
     finally { if (mounted) setState(() => loading = false); }
   }
-  Future<void> signInWithGoogle() async {
-    setState(() { loading = true; message = null; messageSuccess = false; });
-    try {
-      await Supabase.instance.client.auth.signInWithOAuth(
-        OAuthProvider.google,
-        redirectTo: 'com.barberpass.barberpass_app://login-callback',
-        queryParams: {'prompt': 'select_account'},
-      );
-    } on AuthException catch (e) {
-      if (mounted) setState(() => message = e.message);
-    } catch (e) {
-      if (!mounted) return;
-      final details = e.toString();
-      final networkFailure = details.contains('Failed host lookup') || details.contains('SocketException') || details.contains('Network is unreachable');
-      setState(() => message = networkFailure
-          ? 'No se puede conectar con Stylo. Revisa tu conexión e inténtalo de nuevo.'
-          : 'No pudimos iniciar sesión con Google. Verifica la configuración e inténtalo otra vez.');
-    } finally {
-      if (mounted) setState(() => loading = false);
-    }
-  }
-
   Future<void> resetPassword() async {
     final address = email.text.trim();
     if (!address.contains('@')) { setState(() => message = 'Escribe tu correo para enviarte el enlace.'); return; }
@@ -226,42 +204,6 @@ class _AuthScreenState extends State<AuthScreen> {
       if (message != null) Padding(padding: const EdgeInsets.only(top: 14), child: Text(message!, style: TextStyle(color: messageSuccess ? Colors.greenAccent : Colors.redAccent))),
       const SizedBox(height: 20),
       FilledButton(onPressed: loading ? null : submit, style: FilledButton.styleFrom(backgroundColor: dark, foregroundColor: gold, padding: const EdgeInsets.symmetric(vertical: 16)), child: Text(loading ? 'UN MOMENTO...' : registering ? 'CREAR CUENTA' : 'INICIAR SESIÓN')),
-      if (!registering) ...[
-        const SizedBox(height: 18),
-        Center(
-          child: Tooltip(
-            message: 'Google',
-            child: InkWell(
-              onTap: loading ? null : signInWithGoogle,
-              customBorder: const CircleBorder(),
-              child: Container(
-                width: 58,
-                height: 58,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: paper),
-                  boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 12, offset: Offset(0, 3))],
-                ),
-                alignment: Alignment.center,
-                child: ShaderMask(
-                  shaderCallback: (bounds) => const SweepGradient(
-                    colors: [
-                      Color(0xFF4285F4),
-                      Color(0xFF34A853),
-                      Color(0xFFFBBC05),
-                      Color(0xFFEA4335),
-                      Color(0xFF4285F4),
-                    ],
-                  ).createShader(bounds),
-                  blendMode: BlendMode.srcIn,
-                  child: const Text('G', style: TextStyle(fontSize: 34, fontWeight: FontWeight.w800)),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
       TextButton(onPressed: loading ? null : () => setState(() { registering = !registering; message = null; }), child: Text(registering ? 'Ya tengo cuenta · Iniciar sesión' : '¿Eres nuevo? · Crear cuenta', style: const TextStyle(color: ink))),
     ]))),
   ))));
