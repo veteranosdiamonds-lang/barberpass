@@ -1964,7 +1964,6 @@ class _BookingPageState extends State<BookingPage> {
                                 _BookingAction(label: 'CANCELAR', secondary: true, onTap: () => updateStatus(b['id'].toString(), 'cancelled')),
                             ]),
                           ],
-                          ]),
                         ]),
                       ),
                     );
