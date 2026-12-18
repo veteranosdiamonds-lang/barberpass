@@ -97,6 +97,9 @@ Deno.serve(async (req: Request) => {
   });
 
   try {
+    const { data: remindersCreated, error: reminderError } = await supabase.rpc("dispatch_due_booking_reminders");
+    if (reminderError) throw reminderError;
+
     const accessToken = await getGoogleAccessToken(serviceAccount);
     const { data: pending, error: pendingError } = await supabase
       .from("push_deliveries")
@@ -180,7 +183,7 @@ Deno.serve(async (req: Request) => {
       failed++;
     }
 
-    return json({ processed: sent + failed, sent, failed, skipped });
+    return json({ processed: sent + failed, sent, failed, skipped, remindersCreated: remindersCreated ?? 0 });
   } catch (error) {
     console.error("Stylo push dispatch failed", error);
     return json({ error: "Push dispatch failed" }, 500);
