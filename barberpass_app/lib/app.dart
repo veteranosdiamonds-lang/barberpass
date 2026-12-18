@@ -696,13 +696,12 @@ class _ManageServicesPageState extends State<ManageServicesPage> {
               title: Text(service['name']?.toString() ?? 'Servicio', style: const TextStyle(color: ink, fontWeight: FontWeight.w800)),
               subtitle: Text('${service['currency'] ?? 'USD'} ${(service['price'] as num?)?.toStringAsFixed(2) ?? '0.00'} · ${service['duration_minutes'] ?? 30} min',
                 style: const TextStyle(color: muted)),
-              trailing: Row(children: [
-                IconButton(icon: const Icon(Icons.edit_outlined, color: gold), tooltip: 'Editar servicio', onPressed: shop == null ? null : () async {
-                  await Navigator.push(context, MaterialPageRoute(builder: (_) => CreateServicePage(shop: shop!, service: service)));
-                  if (mounted) await refresh();
-                }),
-                Switch(value: service['is_active'] == true, activeThumbColor: gold, onChanged: (_) => toggle(service)),
-              ]),
+              onTap: shop == null ? null : () async {
+                await Navigator.push(context, MaterialPageRoute(builder: (_) => CreateServicePage(shop: shop!, service: service)));
+                if (!context.mounted) return;
+                await refresh();
+              },
+              trailing: Switch(value: service['is_active'] == true, activeThumbColor: gold, onChanged: (_) => toggle(service)),
             )),
         ]));
       },
