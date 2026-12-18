@@ -41,17 +41,82 @@ class AuthGate extends StatefulWidget {
 class _AuthGateState extends State<AuthGate> {
   late final StreamSubscription<AuthState> sub;
   bool signedIn = Supabase.instance.client.auth.currentSession != null;
+  bool recovering = false;
   @override
   void initState() {
     super.initState();
     sub = Supabase.instance.client.auth.onAuthStateChange.listen((e) {
-      if (mounted) setState(() => signedIn = e.session != null);
+      if (!mounted) return;
+      if (e.event == AuthChangeEvent.passwordRecovery) {
+        setState(() { signedIn = true; recovering = true; });
+      } else if (e.event == AuthChangeEvent.signedOut) {
+        setState(() { signedIn = false; recovering = false; });
+      } else if (e.session != null) {
+        setState(() => signedIn = true);
+      }
     });
   }
   @override
   void dispose() { sub.cancel(); super.dispose(); }
   @override
-  Widget build(BuildContext context) => signedIn ? const MainShell() : const AuthScreen();
+  Widget build(BuildContext context) => recovering
+      ? PasswordRecoveryScreen(onCompleted: () { if (mounted) setState(() => recovering = false); })
+      : signedIn ? const MainShell() : const AuthScreen();
+}
+
+class PasswordRecoveryScreen extends StatefulWidget {
+  final VoidCallback onCompleted;
+  const PasswordRecoveryScreen({super.key, required this.onCompleted});
+  @override
+  State<PasswordRecoveryScreen> createState() => _PasswordRecoveryScreenState();
+}
+class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
+  final password = TextEditingController();
+  final confirmation = TextEditingController();
+  bool loading = false, obscure = true;
+  String? message;
+  @override
+  void dispose() { password.dispose(); confirmation.dispose(); super.dispose(); }
+  Future<void> updatePassword() async {
+    if (password.text.length < 8) { setState(() => message = 'Usa al menos 8 caracteres.'); return; }
+    if (password.text != confirmation.text) { setState(() => message = 'Las contraseñas no coinciden.'); return; }
+    setState(() { loading = true; message = null; });
+    try {
+      await Supabase.instance.client.auth.updateUser(UserAttributes(password: password.text));
+      if (!mounted) return;
+      showMessage(context, 'Contraseña actualizada.');
+      widget.onCompleted();
+    } on AuthException catch (e) {
+      if (mounted) setState(() => message = e.message);
+    } catch (_) {
+      if (mounted) setState(() => message = 'No pudimos actualizar la contraseña. Solicita un nuevo enlace.');
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(child: Center(child: SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
+      child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 460), child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Icon(Icons.lock_reset, color: gold, size: 52),
+          const SizedBox(height: 18),
+          const Text('Nueva contraseña', textAlign: TextAlign.center, style: TextStyle(color: ink, fontSize: 25, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 8),
+          const Text('Elige una contraseña segura para tu cuenta.', textAlign: TextAlign.center, style: TextStyle(color: muted)),
+          const SizedBox(height: 22),
+          TextField(controller: password, obscureText: obscure, decoration: InputDecoration(labelText: 'Nueva contraseña', suffixIcon: IconButton(onPressed: () => setState(() => obscure = !obscure), icon: Icon(obscure ? Icons.visibility : Icons.visibility_off)))),
+          const SizedBox(height: 12),
+          TextField(controller: confirmation, obscureText: obscure, decoration: const InputDecoration(labelText: 'Confirmar contraseña')),
+          if (message != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(message!, style: const TextStyle(color: Colors.redAccent))),
+          const SizedBox(height: 20),
+          FilledButton(onPressed: loading ? null : updatePassword, style: FilledButton.styleFrom(backgroundColor: dark, foregroundColor: gold), child: Text(loading ? 'ACTUALIZANDO...' : 'GUARDAR CONTRASEÑA')),
+        ],
+      )),
+    ))),
+  );
 }
 
 class AuthScreen extends StatefulWidget {
@@ -94,7 +159,7 @@ class _AuthScreenState extends State<AuthScreen> {
     if (!address.contains('@')) { setState(() => message = 'Escribe tu correo para enviarte el enlace.'); return; }
     setState(() { loading = true; message = null; });
     try {
-      await Supabase.instance.client.auth.resetPasswordForEmail(address);
+      await Supabase.instance.client.auth.resetPasswordForEmail(address, redirectTo: 'com.barberpass.barberpass_app://login-callback');
       if (mounted) setState(() => message = 'Si el correo está registrado, recibirás un enlace para cambiar tu contraseña.');
     } on AuthException catch (e) { if (mounted) setState(() => message = e.message); }
     catch (_) { if (mounted) setState(() => message = 'No pudimos enviar el enlace. Inténtalo más tarde.'); }
