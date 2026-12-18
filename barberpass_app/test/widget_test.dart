@@ -60,6 +60,7 @@ void main() {
     await tester.scrollUntilVisible(find.text('HERRAMIENTAS'), 350);
 
     expect(find.text('HERRAMIENTAS'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Gestionar mis servicios'), 250);
     expect(find.text('Gestionar mis servicios'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Cambiar a modo cliente'), 350);
     expect(find.text('Cambiar a modo cliente'), findsOneWidget);
