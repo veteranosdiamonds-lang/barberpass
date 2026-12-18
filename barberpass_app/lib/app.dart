@@ -1253,6 +1253,7 @@ class _CreateBookingPageState extends State<CreateBookingPage> {
   bool loading = false, loadingPaymentInfo = true, loadingSlots = false;
   Map<String, dynamic>? paymentInfo;
   List<Map<String, dynamic>> availableSlots = [];
+  int _slotRequest = 0;
 
   @override
   void initState() {
@@ -1276,6 +1277,7 @@ class _CreateBookingPageState extends State<CreateBookingPage> {
       value.day.toString().padLeft(2, '0');
 
   Future<void> loadAvailableSlots() async {
+    final request = ++_slotRequest;
     final selectedBarber = barberId;
     final selectedDate = date;
     if (selectedBarber == null || selectedDate == null) {
@@ -1298,13 +1300,13 @@ class _CreateBookingPageState extends State<CreateBookingPage> {
           'p_date': _dateParameter(selectedDate),
         },
       );
-      if (!mounted) return;
+      if (!mounted || request != _slotRequest) return;
       setState(() {
         availableSlots = List<Map<String, dynamic>>.from(rows as List);
         loadingSlots = false;
       });
     } catch (_) {
-      if (mounted) {
+      if (mounted && request == _slotRequest) {
         setState(() { availableSlots = []; loadingSlots = false; });
         showMessage(context, 'No pudimos consultar los horarios. Inténtalo de nuevo.');
       }
@@ -1440,7 +1442,7 @@ class _CreateBookingPageState extends State<CreateBookingPage> {
           final selected = await showDatePicker(
             context: context,
             initialDate: DateTime.now().add(const Duration(days: 1)),
-            firstDate: DateTime.now().subtract(const Duration(days: 1)),
+            firstDate: DateUtils.dateOnly(DateTime.now()),
             lastDate: DateTime.now().add(const Duration(days: 90)),
           );
           if (selected != null) {
@@ -2448,9 +2450,11 @@ class _CreateServicePageState extends State<CreateServicePage> {
     setState(() => loading = true);
     try {
       final user = Supabase.instance.client.auth.currentUser!;
-      final barber = await Supabase.instance.client.from('barbers').select('id').eq('user_id', user.id).single();
+      // Los dueños pueden publicar servicios generales aunque no trabajen como barberos.
+      // Si la cuenta también tiene perfil de barbero, el servicio queda asignado a esa persona.
+      final barber = await Supabase.instance.client.from('barbers').select('id').eq('user_id', user.id).maybeSingle();
       final serviceData = {
-        'shop_id': widget.shop['id'], 'barber_id': barber['id'], 'name': name.text.trim(),
+        'shop_id': widget.shop['id'], 'barber_id': barber?['id'], 'name': name.text.trim(),
         'description': description.text.trim(), 'price': amount, 'currency': currency, 'duration_minutes': minutes,
       };
       if (widget.service == null) {
