@@ -29,7 +29,7 @@ class BarberPass extends StatelessWidget {
         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide(color: gold.withValues(alpha: .18))),
       ),
     ),
-    home: enableAuthentication ? const AuthGate() : const MainShell(),
+    home: enableAuthentication ? const AuthGate() : const MainShell(preview: true),
   );
 }
 
@@ -126,7 +126,8 @@ class _AuthScreenState extends State<AuthScreen> {
 }
 
 class MainShell extends StatefulWidget {
-  const MainShell({super.key});
+  final bool preview;
+  const MainShell({super.key, this.preview = false});
   @override
   State<MainShell> createState() => _MainShellState();
 }
@@ -136,7 +137,7 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     final pages = [HomePage(onExplore: () => setState(() => selected = 1)), const ExplorePage(), const BookingPage(), const ProfilePage()];
     return Scaffold(
-      body: IndexedStack(index: selected, children: pages),
+      body: widget.preview ? pages[selected] : IndexedStack(index: selected, children: pages),
       bottomNavigationBar: NavigationBar(selectedIndex: selected, onDestinationSelected: (v) => setState(() => selected = v), destinations: const [
         NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Inicio'),
         NavigationDestination(icon: Icon(Icons.search), label: 'Explorar'),
