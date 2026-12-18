@@ -329,12 +329,12 @@ class _CreateBookingPageState extends State<CreateBookingPage> {
     Text(widget.shop['name']?.toString() ?? 'Barbería', style: const TextStyle(color: ink, fontSize: 22, fontWeight: FontWeight.w900)),
     const SizedBox(height: 5), Text(widget.service['name']?.toString() ?? 'Servicio', style: const TextStyle(color: muted)),
     const SizedBox(height: 20),
-    DropdownButtonFormField<String>(value: barberId, decoration: const InputDecoration(labelText: 'Selecciona tu barbero'), items: widget.barbers.map((b) => DropdownMenuItem(value: b['id'].toString(), child: Text(b['display_name']?.toString() ?? 'Barbero'))).toList(), onChanged: (v) => setState(() => barberId = v)),
+    DropdownButtonFormField<String>(initialValue: barberId, decoration: const InputDecoration(labelText: 'Selecciona tu barbero'), items: widget.barbers.map((b) => DropdownMenuItem(value: b['id'].toString(), child: Text(b['display_name']?.toString() ?? 'Barbero'))).toList(), onChanged: (v) => setState(() => barberId = v)),
     const SizedBox(height: 14),
     OutlinedButton.icon(onPressed: () async {
       final v = await showDatePicker(context: context, initialDate: DateTime.now().add(const Duration(days: 1)), firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 90)));
       if (v != null) setState(() => date = v);
-    }, icon: const Icon(Icons.calendar_month), label: Text(date == null ? 'Elegir fecha' : date!.day.toString().padLeft(2, '0') + '/' + date!.month.toString().padLeft(2, '0') + '/' + date!.year.toString())),
+    }, icon: const Icon(Icons.calendar_month), label: Text(date == null ? 'Elegir fecha' : '${date!.day.toString().padLeft(2, '0')}/${date!.month.toString().padLeft(2, '0')}/${date!.year}')),
     const SizedBox(height: 10),
     OutlinedButton.icon(onPressed: () async {
       final v = await showTimePicker(context: context, initialTime: const TimeOfDay(hour: 10, minute: 0));
@@ -369,7 +369,7 @@ class _BookingPageState extends State<BookingPage> {
       if (mounted) showMessage(context, status == 'confirmed' ? 'Reserva confirmada.' : status == 'completed' ? 'Cita marcada como completada.' : 'Reserva cancelada.');
       await refresh();
     } on PostgrestException catch (e) {
-      if (mounted) showMessage(context, 'No se pudo actualizar la reserva: ' + e.message);
+      if (mounted) showMessage(context, 'No se pudo actualizar la reserva: ${e.message}');
     } catch (_) {
       if (mounted) showMessage(context, 'No se pudo actualizar la reserva.');
     }
@@ -393,7 +393,7 @@ class _BookingPageState extends State<BookingPage> {
           final date = DateTime.tryParse(b['starts_at']?.toString() ?? '')?.toLocal();
           final state = b['status']?.toString() ?? 'pending';
           final status = state == 'confirmed' ? 'Confirmada' : state == 'cancelled' ? 'Cancelada' : state == 'completed' ? 'Completada' : 'Pendiente';
-          final when = date == null ? 'Fecha pendiente' : date.day.toString().padLeft(2, '0') + '/' + date.month.toString().padLeft(2, '0') + '/' + date.year.toString() + ' · ' + TimeOfDay.fromDateTime(date).format(context);
+          final when = date == null ? 'Fecha pendiente' : '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year} · ${TimeOfDay.fromDateTime(date).format(context)}';
           final isCustomer = b['customer_id'] == userId;
           final isStaff = shop?['owner_id'] == userId || barber?['user_id'] == userId;
           return Container(
@@ -403,7 +403,7 @@ class _BookingPageState extends State<BookingPage> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(shop?['name']?.toString() ?? 'Barbería', style: const TextStyle(color: ink, fontWeight: FontWeight.w900)),
               Text(service?['name']?.toString() ?? 'Servicio', style: const TextStyle(color: muted)),
-              Text('Barbero: ' + (barber?['display_name']?.toString() ?? 'Por asignar'), style: const TextStyle(color: muted, fontSize: 12)),
+              Text('Barbero: ${barber?['display_name']?.toString() ?? 'Por asignar'}', style: const TextStyle(color: muted, fontSize: 12)),
               const SizedBox(height: 9),
               Row(children: [
                 const Icon(Icons.calendar_month, color: gold, size: 16),
@@ -506,7 +506,7 @@ class _CreateShopPageState extends State<CreateShopPage> {
       if (!mounted) return;
       showMessage(context, 'Barbería creada. Ahora agrega servicios.');
       Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => CreateServicePage(shop: shop)));
-    } on PostgrestException catch (e) { if (mounted) showMessage(context, 'No se pudo registrar: ' + e.message); }
+    } on PostgrestException catch (e) { if (mounted) showMessage(context, 'No se pudo registrar: ${e.message}'); }
     catch (_) { if (mounted) showMessage(context, 'No se pudo registrar la barbería.'); }
     finally { if (mounted) setState(() => loading = false); }
   }
@@ -548,7 +548,7 @@ class _CreateServicePageState extends State<CreateServicePage> {
         'description': description.text.trim(), 'price': amount, 'currency': currency, 'duration_minutes': minutes,
       });
       if (mounted) { name.clear(); description.clear(); price.clear(); duration.text = '30'; showMessage(context, 'Servicio agregado. Puedes agregar otro.'); }
-    } on PostgrestException catch (e) { if (mounted) showMessage(context, 'No se pudo guardar: ' + e.message); }
+    } on PostgrestException catch (e) { if (mounted) showMessage(context, 'No se pudo guardar: ${e.message}'); }
     catch (_) { if (mounted) showMessage(context, 'No se pudo guardar el servicio.'); }
     finally { if (mounted) setState(() => loading = false); }
   }
@@ -559,7 +559,7 @@ class _CreateServicePageState extends State<CreateServicePage> {
     const SizedBox(height: 18), TextField(controller: name, decoration: const InputDecoration(labelText: 'Nombre del servicio')),
     const SizedBox(height: 10), TextField(controller: description, maxLines: 2, decoration: const InputDecoration(labelText: 'Descripción')),
     const SizedBox(height: 10), TextField(controller: price, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Precio')),
-    const SizedBox(height: 10), DropdownButtonFormField<String>(value: currency, decoration: const InputDecoration(labelText: 'Moneda'), items: const [DropdownMenuItem(value: 'USD', child: Text('USD · Dólares')), DropdownMenuItem(value: 'VES', child: Text('VES · Bolívares'))], onChanged: (v) => setState(() => currency = v ?? 'USD')),
+    const SizedBox(height: 10), DropdownButtonFormField<String>(initialValue: currency, decoration: const InputDecoration(labelText: 'Moneda'), items: const [DropdownMenuItem(value: 'USD', child: Text('USD · Dólares')), DropdownMenuItem(value: 'VES', child: Text('VES · Bolívares'))], onChanged: (v) => setState(() => currency = v ?? 'USD')),
     const SizedBox(height: 10), TextField(controller: duration, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Duración en minutos')),
     const SizedBox(height: 18), FilledButton(onPressed: loading ? null : save, style: FilledButton.styleFrom(backgroundColor: ink, foregroundColor: gold), child: Text(loading ? 'GUARDANDO...' : 'AGREGAR SERVICIO')),
     const SizedBox(height: 8), OutlinedButton(onPressed: () => Navigator.popUntil(context, (r) => r.isFirst), child: const Text('TERMINAR')),
