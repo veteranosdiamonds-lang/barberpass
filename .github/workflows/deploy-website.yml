@@ -1,4 +1,4 @@
-name: Deploy BarberPass website
+name: Deploy Stylo website
 on:
   push:
     branches: [main]
