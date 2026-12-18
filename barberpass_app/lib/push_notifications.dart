@@ -24,34 +24,39 @@ class StyloPushNotifications {
   Future<void> initialize() async {
     if (_initialized || defaultTargetPlatform != TargetPlatform.android) return;
 
-    await Firebase.initializeApp();
-    FirebaseMessaging.onBackgroundMessage(styloFirebaseMessagingBackgroundHandler);
+    try {
+      await Firebase.initializeApp();
+      FirebaseMessaging.onBackgroundMessage(styloFirebaseMessagingBackgroundHandler);
 
-    final messaging = FirebaseMessaging.instance;
-    await messaging.setAutoInitEnabled(true);
-    await messaging.requestPermission(
-      alert: true,
-      badge: true,
-      sound: true,
-    );
+      final messaging = FirebaseMessaging.instance;
+      await messaging.setAutoInitEnabled(true);
+      await messaging.requestPermission(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
 
-    _tokenSubscription = messaging.onTokenRefresh.listen((token) {
-      unawaited(_saveToken(token));
-    });
+      _tokenSubscription = messaging.onTokenRefresh.listen((token) {
+        unawaited(_saveToken(token));
+      });
 
-    _authSubscription = Supabase.instance.client.auth.onAuthStateChange.listen((state) {
-      if (state.event == AuthChangeEvent.signedOut) {
-        unawaited(_removeCurrentToken());
-      } else if (state.session?.user != null) {
-        unawaited(_registerCurrentToken());
+      _authSubscription = Supabase.instance.client.auth.onAuthStateChange.listen((state) {
+        if (state.event == AuthChangeEvent.signedOut) {
+          unawaited(_removeCurrentToken());
+        } else if (state.session?.user != null) {
+          unawaited(_registerCurrentToken());
+        }
+      });
+
+      if (Supabase.instance.client.auth.currentUser != null) {
+        await _registerCurrentToken();
       }
-    });
 
-    if (Supabase.instance.client.auth.currentUser != null) {
-      await _registerCurrentToken();
+      _initialized = true;
+    } catch (error, stackTrace) {
+      debugPrint('Stylo push notifications could not initialize: $error');
+      debugPrintStack(stackTrace: stackTrace);
     }
-
-    _initialized = true;
   }
 
   Future<void> _registerCurrentToken() async {
@@ -66,6 +71,14 @@ class StyloPushNotifications {
     if (user == null) return;
 
     try {
+      if (_lastToken != null && _lastToken != token && _lastUserId == user.id) {
+        await Supabase.instance.client
+            .from('push_tokens')
+            .delete()
+            .eq('token', _lastToken!)
+            .eq('user_id', user.id);
+      }
+
       await Supabase.instance.client.from('push_tokens').upsert(
         {
           'user_id': user.id,
