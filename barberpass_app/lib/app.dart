@@ -217,19 +217,175 @@ class MainShell extends StatefulWidget {
 }
 class _MainShellState extends State<MainShell> {
   int selected = 0;
+  bool professionalMode = false;
+
+  @override
+  void initState() {
+    super.initState();
+    professionalMode = Supabase.instance.client.auth.currentUser?.userMetadata?['active_mode'] == 'professional';
+  }
+
+  Future<void> changeMode(bool professional) async {
+    final auth = Supabase.instance.client.auth;
+    final user = auth.currentUser;
+    if (user == null) return;
+    await auth.updateUser(UserAttributes(data: {
+      ...(user.userMetadata ?? <String, dynamic>{}),
+      'active_mode': professional ? 'professional' : 'client',
+    }));
+    if (!mounted) return;
+    setState(() {
+      professionalMode = professional;
+      selected = 0;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final pages = [HomePage(onExplore: () => setState(() => selected = 1)), const ExplorePage(), const BookingPage(), const ProfilePage()];
+    final pages = [
+      professionalMode
+          ? const ProfessionalHomePage()
+          : HomePage(onExplore: () => setState(() => selected = 1)),
+      const ExplorePage(),
+      const BookingPage(),
+      ProfilePage(
+        professionalMode: professionalMode,
+        onModeChanged: (value) => changeMode(value),
+      ),
+    ];
     return Scaffold(
       body: widget.preview ? pages[selected] : IndexedStack(index: selected, children: pages),
-      bottomNavigationBar: NavigationBar(selectedIndex: selected, onDestinationSelected: (v) => setState(() => selected = v), destinations: const [
-        NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Inicio'),
-        NavigationDestination(icon: Icon(Icons.search), label: 'Explorar'),
-        NavigationDestination(icon: Icon(Icons.calendar_month_outlined), label: 'Reservas'),
-        NavigationDestination(icon: Icon(Icons.person_outline), label: 'Perfil'),
-      ]),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: selected,
+        onDestinationSelected: (v) => setState(() => selected = v),
+        destinations: [
+          NavigationDestination(
+            icon: Icon(professionalMode ? Icons.storefront_outlined : Icons.home_outlined),
+            selectedIcon: Icon(professionalMode ? Icons.storefront : Icons.home),
+            label: professionalMode ? 'Mi negocio' : 'Inicio',
+          ),
+          const NavigationDestination(icon: Icon(Icons.search), label: 'Explorar'),
+          const NavigationDestination(icon: Icon(Icons.calendar_month_outlined), label: 'Reservas'),
+          const NavigationDestination(icon: Icon(Icons.person_outline), label: 'Perfil'),
+        ],
+      ),
     );
   }
+}
+
+class ProfessionalHomePage extends StatefulWidget {
+  const ProfessionalHomePage({super.key});
+  @override
+  State<ProfessionalHomePage> createState() => _ProfessionalHomePageState();
+}
+
+class _ProfessionalHomePageState extends State<ProfessionalHomePage> {
+  late Future<Map<String, dynamic>?> shop;
+  @override
+  void initState() {
+    super.initState();
+    shop = loadShop();
+  }
+
+  Future<Map<String, dynamic>?> loadShop() async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) return null;
+    final rows = await Supabase.instance.client
+        .from('barbershops')
+        .select()
+        .eq('owner_id', user.id)
+        .order('created_at')
+        .limit(1);
+    return rows.isEmpty ? null : Map<String, dynamic>.from(rows.first);
+  }
+
+  Future<void> refresh() async {
+    setState(() => shop = loadShop());
+    await shop;
+  }
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: RefreshIndicator(
+      onRefresh: refresh,
+      child: FutureBuilder<Map<String, dynamic>?>(
+        future: shop,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator(color: gold));
+          }
+          if (snapshot.hasError) {
+            return ListView(padding: const EdgeInsets.all(20), children: const [
+              EmptyPanel(title: 'No pudimos cargar tu negocio', detail: 'Desliza hacia abajo para intentarlo de nuevo.'),
+            ]);
+          }
+          final currentShop = snapshot.data;
+          if (currentShop == null) {
+            return ListView(padding: const EdgeInsets.all(22), children: [
+              const Text('STYLO PARA PROFESIONALES', style: TextStyle(color: gold, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+              const SizedBox(height: 12),
+              const Text('Haz crecer tu barbería.', style: TextStyle(color: ink, fontSize: 27, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 8),
+              const Text('Registra tu establecimiento para publicar servicios, recibir solicitudes y administrar tus citas desde Stylo.', style: TextStyle(color: muted)),
+              const SizedBox(height: 20),
+              FilledButton.icon(
+                onPressed: () async {
+                  await Navigator.push(context, MaterialPageRoute(builder: (_) => const CreateShopPage()));
+                  if (mounted) await refresh();
+                },
+                icon: const Icon(Icons.storefront),
+                label: const Text('REGISTRAR MI BARBERÍA'),
+                style: FilledButton.styleFrom(backgroundColor: dark, foregroundColor: gold),
+              ),
+            ]);
+          }
+          final location = [currentShop['city'], currentShop['address']]
+              .where((value) => value != null && value.toString().trim().isNotEmpty)
+              .join(' · ');
+          return ListView(padding: const EdgeInsets.all(22), children: [
+            const Text('PANEL PROFESIONAL', style: TextStyle(color: gold, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+            const SizedBox(height: 10),
+            Text(currentShop['name']?.toString() ?? 'Mi barbería', style: const TextStyle(color: ink, fontSize: 27, fontWeight: FontWeight.w900)),
+            if (location.isNotEmpty) Text(location, style: const TextStyle(color: muted)),
+            const SizedBox(height: 20),
+            Container(
+              padding: const EdgeInsets.all(17),
+              decoration: BoxDecoration(color: paper, borderRadius: BorderRadius.circular(18)),
+              child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Tu negocio en Stylo', style: TextStyle(color: ink, fontWeight: FontWeight.w900, fontSize: 17)),
+                SizedBox(height: 6),
+                Text('Mantén tus servicios, horarios y datos de contacto actualizados para que tus clientes puedan encontrarte y reservar.', style: TextStyle(color: muted)),
+              ]),
+            ),
+            const SizedBox(height: 14),
+            FilledButton.icon(
+              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ManageServicesPage())),
+              icon: const Icon(Icons.content_cut),
+              label: const Text('GESTIONAR SERVICIOS'),
+              style: FilledButton.styleFrom(backgroundColor: dark, foregroundColor: gold),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BusinessPaymentInfoPage())),
+              icon: const Icon(Icons.account_balance_outlined),
+              label: const Text('CONFIGURAR PAGO MÓVIL'),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: () async {
+                await Navigator.push(context, MaterialPageRoute(builder: (_) => const CreateShopPage()));
+                if (mounted) await refresh();
+              },
+              icon: const Icon(Icons.edit_outlined),
+              label: const Text('EDITAR DATOS DEL NEGOCIO'),
+            ),
+            const SizedBox(height: 12),
+            const Text('Las solicitudes y citas se administran en la pestaña Reservas.', textAlign: TextAlign.center, style: TextStyle(color: muted, fontSize: 12)),
+          ]);
+        },
+      ),
+    ),
+  );
 }
 
 class HomePage extends StatelessWidget {
@@ -557,7 +713,9 @@ class _BookingPageState extends State<BookingPage> {
 }
 
 class ProfilePage extends StatefulWidget {
-  const ProfilePage({super.key});
+  final bool professionalMode;
+  final ValueChanged<bool>? onModeChanged;
+  const ProfilePage({super.key, this.professionalMode = false, this.onModeChanged});
   @override
   State<ProfilePage> createState() => _ProfilePageState();
 }
@@ -600,7 +758,14 @@ class _ProfilePageState extends State<ProfilePage> {
     OutlinedButton.icon(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CreateShopPage())), icon: const Icon(Icons.storefront), label: const Text('REGISTRAR / EDITAR BARBERÍA')),
     const SizedBox(height: 8), OutlinedButton.icon(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ManageServicesPage())), icon: const Icon(Icons.content_cut), label: const Text('GESTIONAR MIS SERVICIOS')),
     const SizedBox(height: 8), OutlinedButton.icon(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BusinessPaymentInfoPage())), icon: const Icon(Icons.account_balance_outlined), label: const Text('CONFIGURAR PAGO MÓVIL')),
-    const SizedBox(height: 20), OutlinedButton.icon(onPressed: () async { await Supabase.instance.client.auth.signOut(); }, icon: const Icon(Icons.logout), label: const Text('CERRAR SESIÓN')),
+    const SizedBox(height: 20),
+    OutlinedButton.icon(
+      onPressed: onModeChanged == null ? null : () => onModeChanged!(!professionalMode),
+      icon: Icon(professionalMode ? Icons.person_outline : Icons.storefront_outlined),
+      label: Text(professionalMode ? 'CAMBIAR A MODO CLIENTE' : 'CAMBIAR A MODO PROFESIONAL'),
+    ),
+    const SizedBox(height: 10),
+    OutlinedButton.icon(onPressed: () async { await Supabase.instance.client.auth.signOut(); }, icon: const Icon(Icons.logout), label: const Text('CERRAR SESIÓN')),
   ]));
 }
 
