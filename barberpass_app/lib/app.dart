@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 
-const ink = Color(0xFFF3F0E9), dark = Color(0xFF151618), cream = Color(0xFF090A0C), paper = Color(0xE61C1E21), gold = Color(0xFFD8B77A), muted = Color(0xFFAAA39A);
+const ink = Color(0xFFFFF7EE), dark = Color(0xFF2B211D), cream = Color(0xFF100F10), paper = Color(0xE625201E), gold = Color(0xFFE8AE76), muted = Color(0xFFC0ADA0);
 
 Future<void> launchBarberPass() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,7 +31,7 @@ class BarberPass extends StatelessWidget {
       ),
       navigationBarTheme: NavigationBarThemeData(
         height: 70,
-        backgroundColor: const Color(0xE6121315),
+        backgroundColor: const Color(0xF01B1716),
         indicatorColor: gold.withValues(alpha: .16),
         labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
           color: states.contains(WidgetState.selected) ? gold : muted,
@@ -39,7 +39,7 @@ class BarberPass extends StatelessWidget {
         )),
       ),
       inputDecorationTheme: InputDecorationTheme(
-        filled: true, fillColor: const Color(0xFF17191B),
+        filled: true, fillColor: const Color(0xFF211B19),
         contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 17),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none),
         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide(color: Colors.white.withValues(alpha: .08))),
@@ -363,31 +363,17 @@ class ProfessionalHomePage extends StatefulWidget {
   @override
   State<ProfessionalHomePage> createState() => _ProfessionalHomePageState();
 }
-
 class _ProfessionalHomePageState extends State<ProfessionalHomePage> {
   late Future<Map<String, dynamic>?> shop;
   @override
-  void initState() {
-    super.initState();
-    shop = loadShop();
-  }
-
+  void initState() { super.initState(); shop = loadShop(); }
   Future<Map<String, dynamic>?> loadShop() async {
     final user = Supabase.instance.client.auth.currentUser;
     if (user == null) return null;
-    final rows = await Supabase.instance.client
-        .from('barbershops')
-        .select()
-        .eq('owner_id', user.id)
-        .order('created_at')
-        .limit(1);
+    final rows = await Supabase.instance.client.from('barbershops').select().eq('owner_id', user.id).order('created_at').limit(1);
     return rows.isEmpty ? null : Map<String, dynamic>.from(rows.first);
   }
-
-  Future<void> refresh() async {
-    setState(() => shop = loadShop());
-    await shop;
-  }
+  Future<void> refresh() async { setState(() => shop = loadShop()); await shop; }
 
   @override
   Widget build(BuildContext context) => SafeArea(
@@ -396,90 +382,117 @@ class _ProfessionalHomePageState extends State<ProfessionalHomePage> {
       child: FutureBuilder<Map<String, dynamic>?>(
         future: shop,
         builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator(color: gold));
-          }
-          if (snapshot.hasError) {
-            return ListView(padding: const EdgeInsets.all(20), children: const [
-              EmptyPanel(title: 'No pudimos cargar tu negocio', detail: 'Desliza hacia abajo para intentarlo de nuevo.'),
-            ]);
-          }
+          if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: gold));
+          if (snapshot.hasError) return ListView(padding: const EdgeInsets.all(20), children: const [EmptyPanel(title: 'No pudimos cargar tu negocio', detail: 'Desliza hacia abajo para intentarlo de nuevo.')]);
           final currentShop = snapshot.data;
           if (currentShop == null) {
             return ListView(padding: const EdgeInsets.all(22), children: [
-              const Text('STYLO PARA PROFESIONALES', style: TextStyle(color: gold, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
-              const SizedBox(height: 12),
-              const Text('Haz crecer tu barbería.', style: TextStyle(color: ink, fontSize: 27, fontWeight: FontWeight.w900)),
+              Container(
+                height: 210,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(28),
+                  image: const DecorationImage(image: NetworkImage('https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=1200&q=90'), fit: BoxFit.cover),
+                ),
+                child: Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Colors.black.withValues(alpha: .86)])),
+                  alignment: Alignment.bottomLeft,
+                  child: const Text('TU TALENTO\nMERECE BRILLAR.', style: TextStyle(color: Colors.white, fontSize: 26, height: 1.05, fontWeight: FontWeight.w900)),
+                ),
+              ),
+              const SizedBox(height: 22),
+              const Text('STYLO PARA PROFESIONALES', style: TextStyle(color: gold, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+              const SizedBox(height: 9),
+              const Text('Haz crecer tu barbería.', style: TextStyle(color: ink, fontSize: 28, fontWeight: FontWeight.w900)),
               const SizedBox(height: 8),
-              const Text('Registra tu establecimiento para publicar servicios, recibir solicitudes y administrar tus citas desde Stylo.', style: TextStyle(color: muted)),
+              const Text('Muestra tu trabajo, conecta con nuevos clientes y organiza tus citas desde un solo lugar.', style: TextStyle(color: muted, height: 1.5)),
               const SizedBox(height: 20),
               FilledButton.icon(
-                onPressed: () async {
-                  await Navigator.push(context, MaterialPageRoute(builder: (_) => const CreateShopPage()));
-                  if (mounted) await refresh();
-                },
-                icon: const Icon(Icons.storefront),
-                label: const Text('REGISTRAR MI BARBERÍA'),
-                style: FilledButton.styleFrom(backgroundColor: dark, foregroundColor: gold),
+                onPressed: () async { await Navigator.push(context, MaterialPageRoute(builder: (_) => const CreateShopPage())); if (mounted) await refresh(); },
+                icon: const Icon(Icons.add_business_rounded), label: const Text('PRESENTAR MI BARBERÍA'),
               ),
             ]);
           }
-          final location = [currentShop['city'], currentShop['address']]
-              .where((value) => value != null && value.toString().trim().isNotEmpty)
-              .join(' · ');
-          return ListView(padding: const EdgeInsets.all(22), children: [
-            const Text('PANEL PROFESIONAL', style: TextStyle(color: gold, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
-            const SizedBox(height: 10),
-            Text(currentShop['name']?.toString() ?? 'Mi barbería', style: const TextStyle(color: ink, fontSize: 27, fontWeight: FontWeight.w900)),
-            if (location.isNotEmpty) Text(location, style: const TextStyle(color: muted)),
-            const SizedBox(height: 20),
-            Container(
-              padding: const EdgeInsets.all(17),
-              decoration: BoxDecoration(color: paper, borderRadius: BorderRadius.circular(18)),
-              child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Tu negocio en Stylo', style: TextStyle(color: ink, fontWeight: FontWeight.w900, fontSize: 17)),
-                SizedBox(height: 6),
-                Text('Mantén tus servicios, horarios y datos de contacto actualizados para que tus clientes puedan encontrarte y reservar.', style: TextStyle(color: muted)),
+          final location = [currentShop['city'], currentShop['address']].where((v) => v != null && v.toString().trim().isNotEmpty).join(' · ');
+          final image = (currentShop['image_url'] ?? '').toString();
+          return ListView(padding: const EdgeInsets.fromLTRB(20, 18, 20, 30), children: [
+            Row(children: [
+              Container(width: 42, height: 42, decoration: BoxDecoration(color: gold.withValues(alpha: .15), borderRadius: BorderRadius.circular(15)), child: const Icon(Icons.storefront_rounded, color: gold, size: 22)),
+              const SizedBox(width: 11),
+              const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('STYLO · PRO', style: TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+                Text('Tu espacio de trabajo', style: TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w900)),
+              ]),
+              const Spacer(),
+              Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7), decoration: BoxDecoration(color: const Color(0xFF26372B), borderRadius: BorderRadius.circular(30)), child: const Row(children: [Icon(Icons.circle, color: Color(0xFF8BD5A0), size: 7), SizedBox(width: 6), Text('ACTIVO', style: TextStyle(color: Color(0xFFB5E5C0), fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: .7))])),
+            ]),
+            const SizedBox(height: 19),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(27),
+              child: Stack(children: [
+                SizedBox(height: 220, width: double.infinity, child: image.isEmpty
+                  ? Image.network('https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=1200&q=90', fit: BoxFit.cover)
+                  : Image.network(image, fit: BoxFit.cover, errorBuilder: (_, _, _) => Container(color: dark, child: const Icon(Icons.storefront, color: gold, size: 48)))),
+                Container(height: 220, decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.black.withValues(alpha: .02), Colors.black.withValues(alpha: .86)]))),
+                Positioned(left: 18, right: 18, bottom: 18, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('TU NEGOCIO, TU ORGULLO', style: TextStyle(color: Color(0xFFFFD2A7), fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.4)),
+                  const SizedBox(height: 6),
+                  Text(currentShop['name']?.toString() ?? 'Mi barbería', style: const TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.w900)),
+                  if (location.isNotEmpty) Text(location, style: const TextStyle(color: Color(0xFFE5DAD1), fontSize: 11)),
+                ])),
               ]),
             ),
-            const SizedBox(height: 14),
-            OutlinedButton.icon(
-              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ShopGalleryPage(shop: currentShop))),
-              icon: const Icon(Icons.photo_library_outlined),
-              label: const Text('FOTOS DE MI BARBERÍA'),
-            ),
+            const SizedBox(height: 22),
+            const Text('CUIDA CADA DETALLE', style: TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+            const SizedBox(height: 5),
+            const Text('Tu barbería merece lo mejor.', style: TextStyle(color: ink, fontSize: 21, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 13),
+            _ProfessionalActionTile(icon: Icons.photo_library_outlined, title: 'Galería de la barbería', detail: 'Enseña el ambiente y tu trabajo', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ShopGalleryPage(shop: currentShop)))),
+            _ProfessionalActionTile(icon: Icons.schedule_rounded, title: 'Horarios de atención', detail: 'Mantén tus horas al día', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => OpeningHoursPage(shop: currentShop)))),
+            _ProfessionalActionTile(icon: Icons.content_cut_rounded, title: 'Servicios y precios', detail: 'Presenta lo que haces mejor', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ManageServicesPage()))),
+            _ProfessionalActionTile(icon: Icons.account_balance_outlined, title: 'Método de pago', detail: 'Configura la información para tus clientes', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BusinessPaymentInfoPage()))),
+            _ProfessionalActionTile(icon: Icons.edit_outlined, title: 'Editar información', detail: 'Actualiza los datos de tu negocio', onTap: () async { await Navigator.push(context, MaterialPageRoute(builder: (_) => const CreateShopPage())); if (mounted) await refresh(); }),
             const SizedBox(height: 8),
-            OutlinedButton.icon(
-              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => OpeningHoursPage(shop: currentShop))),
-              icon: const Icon(Icons.schedule_outlined),
-              label: const Text('HORARIOS DE ATENCIÓN'),
-            ),
-            const SizedBox(height: 8),
-            FilledButton.icon(
-              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ManageServicesPage())),
-              icon: const Icon(Icons.content_cut),
-              label: const Text('GESTIONAR SERVICIOS'),
-              style: FilledButton.styleFrom(backgroundColor: dark, foregroundColor: gold),
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BusinessPaymentInfoPage())),
-              icon: const Icon(Icons.account_balance_outlined),
-              label: const Text('CONFIGURAR PAGO MÓVIL'),
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              onPressed: () async {
-                await Navigator.push(context, MaterialPageRoute(builder: (_) => const CreateShopPage()));
-                if (mounted) await refresh();
-              },
-              icon: const Icon(Icons.edit_outlined),
-              label: const Text('EDITAR DATOS DEL NEGOCIO'),
-            ),
-            const SizedBox(height: 12),
-            const Text('Las solicitudes y citas se administran en la pestaña Reservas.', textAlign: TextAlign.center, style: TextStyle(color: muted, fontSize: 12)),
+            const Text('Las solicitudes y citas están en la pestaña Reservas.', textAlign: TextAlign.center, style: TextStyle(color: muted, fontSize: 11)),
           ]);
         },
+      ),
+    ),
+  );
+}
+
+class _ProfessionalActionTile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String detail;
+  final VoidCallback onTap;
+  const _ProfessionalActionTile({required this.icon, required this.title, required this.detail, required this.onTap});
+  @override
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.only(bottom: 10),
+    decoration: BoxDecoration(
+      color: paper,
+      borderRadius: BorderRadius.circular(21),
+      border: Border.all(color: gold.withValues(alpha: .12)),
+    ),
+    child: Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(21),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
+          child: Row(children: [
+            Container(width: 43, height: 43, decoration: BoxDecoration(color: gold.withValues(alpha: .13), borderRadius: BorderRadius.circular(15)), child: Icon(icon, color: gold, size: 21)),
+            const SizedBox(width: 13),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title, style: const TextStyle(color: ink, fontSize: 13, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 3),
+              Text(detail, style: const TextStyle(color: muted, fontSize: 10)),
+            ])),
+            const Icon(Icons.arrow_forward_ios_rounded, color: gold, size: 14),
+          ]),
+        ),
       ),
     ),
   );
@@ -492,121 +505,111 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SafeArea(
     child: ListView(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 30),
       children: [
         Row(children: [
           Container(
-            width: 38, height: 38,
+            width: 43, height: 43,
             decoration: BoxDecoration(
-              color: gold.withValues(alpha: .13),
-              borderRadius: BorderRadius.circular(13),
-              border: Border.all(color: gold.withValues(alpha: .25)),
+              gradient: const LinearGradient(colors: [Color(0xFFF3C18E), Color(0xFFB9794D)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+              borderRadius: BorderRadius.circular(15),
+              boxShadow: [BoxShadow(color: gold.withValues(alpha: .22), blurRadius: 18, offset: const Offset(0, 7))],
             ),
-            child: const Icon(Icons.content_cut, color: gold, size: 20),
+            child: const Icon(Icons.content_cut_rounded, color: Color(0xFF241811), size: 22),
           ),
-          const SizedBox(width: 11),
-          const Text('STYLO', style: TextStyle(
-            color: ink, fontSize: 20, fontWeight: FontWeight.w900, letterSpacing: 2.2,
-          )),
+          const SizedBox(width: 12),
+          const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('STYLO', style: TextStyle(color: ink, fontSize: 21, fontWeight: FontWeight.w900, letterSpacing: 2.4)),
+            Text('EL ARTE DE VERTE BIEN', style: TextStyle(color: muted, fontSize: 8, fontWeight: FontWeight.w800, letterSpacing: 1.25)),
+          ]),
           const Spacer(),
-          const Text('ESTILO A TU MANERA', style: TextStyle(
-            color: muted, fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1.1,
-          )),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+            decoration: BoxDecoration(color: gold.withValues(alpha: .10), borderRadius: BorderRadius.circular(30), border: Border.all(color: gold.withValues(alpha: .24))),
+            child: const Row(children: [Icon(Icons.auto_awesome, color: gold, size: 13), SizedBox(width: 5), Text('CALIDAD', style: TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: .8))]),
+          ),
         ]),
-        const SizedBox(height: 24),
+        const SizedBox(height: 22),
         ClipRRect(
           borderRadius: BorderRadius.circular(30),
           child: Stack(children: [
             SizedBox(
-              height: 320, width: double.infinity,
+              height: 370, width: double.infinity,
               child: Image.network(
-                'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=1200&q=90',
+                'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=1400&q=92',
                 fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => Container(
-                  color: const Color(0xFF222326),
-                  child: const Center(child: Icon(Icons.content_cut, color: gold, size: 70)),
-                ),
+                errorBuilder: (_, _, _) => Container(color: const Color(0xFF30231D), child: const Center(child: Icon(Icons.content_cut, color: gold, size: 70))),
               ),
             ),
             Container(
-              height: 320,
+              height: 370,
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                  colors: [Colors.black.withValues(alpha: .05), Colors.black.withValues(alpha: .88)],
-                ),
+                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.black.withValues(alpha: .02), const Color(0xFF100B08).withValues(alpha: .94)]),
+              ),
+            ),
+            Positioned(
+              top: 18, left: 18,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(color: Colors.black.withValues(alpha: .36), borderRadius: BorderRadius.circular(30), border: Border.all(color: Colors.white.withValues(alpha: .24))),
+                child: const Row(children: [Icon(Icons.workspace_premium_outlined, color: Color(0xFFFFD6A9), size: 14), SizedBox(width: 6), Text('EXPERIENCIAS CON ESTILO', style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.1))]),
               ),
             ),
             Positioned(
               left: 22, right: 22, bottom: 23,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-                  decoration: BoxDecoration(
-                    color: gold.withValues(alpha: .18),
-                    borderRadius: BorderRadius.circular(30),
-                    border: Border.all(color: gold.withValues(alpha: .38)),
-                  ),
-                  child: const Text('TU ESTILO, TU MOMENTO', style: TextStyle(
-                    color: Color(0xFFFFE5B2), fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.3,
-                  )),
-                ),
-                const SizedBox(height: 13),
-                const Text('Encuentra tu\npróximo corte.', style: TextStyle(
-                  color: Colors.white, fontSize: 34, height: 1.04, fontWeight: FontWeight.w900, letterSpacing: -.7,
-                )),
+                const Text('NO ES SOLO UN CORTE.\nES TU FORMA DE SER.', style: TextStyle(color: Color(0xFFFFD2A7), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.7, height: 1.5)),
+                const SizedBox(height: 9),
+                const Text('Tu mejor versión\nempieza aquí.', style: TextStyle(color: Colors.white, fontSize: 35, height: 1.02, fontWeight: FontWeight.w900, letterSpacing: -.8)),
                 const SizedBox(height: 10),
-                const Text('Descubre barberías, conoce sus servicios y reserva en pocos pasos.',
-                  style: TextStyle(color: Color(0xFFD8D4CE), fontSize: 13, height: 1.45)),
-                const SizedBox(height: 18),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: onExplore,
-                    child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Text('EXPLORAR BARBERÍAS'),
-                      SizedBox(width: 8),
-                      Icon(Icons.arrow_forward_rounded, size: 18),
-                    ]),
-                  ),
-                ),
+                const Text('Encuentra barberías con personalidad, descubre su trabajo y reserva ese momento para ti.', style: TextStyle(color: Color(0xFFE5DAD1), fontSize: 13, height: 1.5)),
+                const SizedBox(height: 17),
+                SizedBox(width: double.infinity, child: FilledButton(
+                  onPressed: onExplore,
+                  style: FilledButton.styleFrom(backgroundColor: const Color(0xFFE8AE76), foregroundColor: const Color(0xFF241811), padding: const EdgeInsets.symmetric(vertical: 17)),
+                  child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [Text('DESCUBRIR BARBERÍAS'), SizedBox(width: 9), Icon(Icons.arrow_forward_rounded, size: 18)]),
+                )),
               ]),
             ),
           ]),
         ),
         const SizedBox(height: 27),
-        const Text('Una experiencia a tu medida', style: TextStyle(
-          color: ink, fontSize: 20, fontWeight: FontWeight.w900, letterSpacing: -.3,
-        )),
-        const SizedBox(height: 6),
-        const Text('Todo lo que necesitas para tu próximo look.', style: TextStyle(color: muted, fontSize: 12)),
-        const SizedBox(height: 15),
         const Row(children: [
-          CategoryTile(icon: Icons.content_cut, label: 'Cortes'),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('EL DETALLE LO ES TODO', style: TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+            SizedBox(height: 5),
+            Text('Encuentra tu estilo', style: TextStyle(color: ink, fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: -.4)),
+          ])),
+          Icon(Icons.arrow_downward_rounded, color: gold, size: 20),
+        ]),
+        const SizedBox(height: 14),
+        Row(children: const [
+          CategoryTile(icon: Icons.content_cut_rounded, label: 'Cortes'),
           SizedBox(width: 10),
           CategoryTile(icon: Icons.face_retouching_natural, label: 'Barba'),
           SizedBox(width: 10),
           CategoryTile(icon: Icons.spa_outlined, label: 'Cuidado'),
         ]),
-        const SizedBox(height: 22),
+        const SizedBox(height: 19),
         InkWell(
           onTap: onExplore,
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(24),
           child: Container(
-            padding: const EdgeInsets.all(17),
+            padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: paper, borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: Colors.white.withValues(alpha: .07)),
+              gradient: const LinearGradient(colors: [Color(0xFF34251F), Color(0xFF211A18)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: gold.withValues(alpha: .22)),
             ),
             child: const Row(children: [
-              Icon(Icons.location_on_outlined, color: gold, size: 22),
-              SizedBox(width: 12),
+              Icon(Icons.favorite_border_rounded, color: Color(0xFFF0BD8B), size: 24),
+              SizedBox(width: 13),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('¿Listo para reservar?', style: TextStyle(color: ink, fontWeight: FontWeight.w800)),
-                SizedBox(height: 3),
-                Text('Explora opciones y elige la que más te guste.', style: TextStyle(color: muted, fontSize: 11)),
+                Text('Un buen estilo se nota.', style: TextStyle(color: ink, fontWeight: FontWeight.w900, fontSize: 14)),
+                SizedBox(height: 4),
+                Text('Elige tu próxima experiencia Stylo.', style: TextStyle(color: muted, fontSize: 11)),
               ])),
-              Icon(Icons.arrow_forward_ios_rounded, color: gold, size: 15),
+              Icon(Icons.arrow_forward_rounded, color: gold, size: 19),
             ]),
           ),
         ),
