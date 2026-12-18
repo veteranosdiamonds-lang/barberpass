@@ -1590,7 +1590,6 @@ class _RescheduleBookingPageState extends State<RescheduleBookingPage> {
     }
     setState(() => saving = true);
     try {
-      final minutes = (service!['duration_minutes'] as num?)?.toInt() ?? 30;
       await Supabase.instance.client.rpc('create_booking_change_request', params: {
         'p_booking_id': widget.booking['id'],
         'p_new_starts_at': start.toIso8601String(),
