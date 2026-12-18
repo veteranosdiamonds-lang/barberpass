@@ -69,3 +69,60 @@
   .barber-copy{min-height:100svh;padding:90px 8%}
   .barber-section::after{background:linear-gradient(90deg,rgba(5,5,4,.82),rgba(5,5,4,.38)),linear-gradient(0deg,rgba(5,5,4,.55),transparent 65%)}
 }
+
+
+/* Refined luxury balance: warmer surfaces, brighter photography, softer overlays */
+:root{
+  --ink:#100e0b;
+  --paper:#191610;
+  --cream:#c5ad83;
+  --gold:#c5a36b;
+  --muted:#a18f72;
+  --line:rgba(197,163,107,.22);
+}
+body{background:#100e0b;color:#c5ad83}
+.site-header{background:linear-gradient(180deg,rgba(12,10,8,.48),transparent)}
+.hero-image{filter:brightness(1.16) saturate(.88) contrast(1.02)}
+.hero-shade{
+  background:
+    linear-gradient(90deg,rgba(10,8,6,.70) 0%,rgba(10,8,6,.38) 48%,rgba(10,8,6,.06) 100%),
+    linear-gradient(0deg,rgba(10,8,6,.34),transparent 38%);
+}
+.hero-copy{color:#d0bb95}
+.hero-bottom{color:#c1a779}
+.intro{
+  background:radial-gradient(ellipse at 82% 18%,rgba(197,163,107,.13),transparent 40%),#191610;
+}
+.intro-copy p:not(.lead),.steps-heading>p,.step-card p,
+.barber-copy>p:not(.section-kicker),.download-content>p:not(.eyebrow){
+  color:#b5a17e;
+}
+.intro-photo img,.barber-photo img{filter:brightness(1.12) saturate(.9) contrast(1.02)}
+.intro-photo::after{
+  background:linear-gradient(0deg,rgba(8,7,5,.48),transparent 32%),linear-gradient(90deg,rgba(8,7,5,.08),transparent 55%);
+}
+.manifesto-image{filter:brightness(1.18) saturate(.88)}
+.manifesto-overlay{
+  background:linear-gradient(90deg,rgba(9,7,5,.72),rgba(9,7,5,.34) 58%,rgba(9,7,5,.10));
+}
+.manifesto-content>p:last-child{color:#d0bb95}
+.steps{
+  background:radial-gradient(ellipse at 50% 0%,rgba(197,163,107,.12),transparent 48%),#15130f;
+}
+.barber-section{background:#17130e}
+.barber-section::after{
+  background:linear-gradient(90deg,rgba(9,7,5,.70),rgba(9,7,5,.34) 52%,rgba(9,7,5,.06)),linear-gradient(0deg,rgba(9,7,5,.32),transparent 55%);
+}
+.download{
+  background:radial-gradient(ellipse at 70% 40%,rgba(197,163,107,.16),transparent 46%),#100e0b;
+}
+.download-glow{background:radial-gradient(circle,rgba(197,163,107,.2),transparent 68%)}
+.footer{background:#0c0a08}
+.footer>p,.footer-bottom{color:#a18f72}
+.button-gold{background:#c5a36b;color:#17120b}
+.button-gold:hover{background:#d5b77f}
+@media(max-width:800px){
+  .hero-shade{background:linear-gradient(90deg,rgba(10,8,6,.64),rgba(10,8,6,.24)),linear-gradient(0deg,rgba(10,8,6,.4),transparent 55%)}
+  .manifesto-overlay{background:linear-gradient(90deg,rgba(9,7,5,.62),rgba(9,7,5,.26)),linear-gradient(0deg,rgba(9,7,5,.28),transparent 60%)}
+  .barber-section::after{background:linear-gradient(90deg,rgba(9,7,5,.66),rgba(9,7,5,.25)),linear-gradient(0deg,rgba(9,7,5,.38),transparent 65%)}
+}
