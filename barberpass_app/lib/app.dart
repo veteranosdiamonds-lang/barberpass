@@ -1720,6 +1720,7 @@ class _BookingPageState extends State<BookingPage> {
   late Future<List<Map<String, dynamic>>> bookings;
   DateTime? selectedDay;
   String statusFilter = 'Todas';
+  final Set<String> updatingBookings = <String>{};
 
   @override
   void initState() { super.initState(); bookings = load(); }
@@ -1735,6 +1736,8 @@ class _BookingPageState extends State<BookingPage> {
   Future<void> refresh() async { setState(() => bookings = load()); await bookings; }
 
   Future<void> updateStatus(String id, String status) async {
+    if (updatingBookings.contains(id)) return;
+    setState(() => updatingBookings.add(id));
     try {
       await Supabase.instance.client.from('bookings').update({'status': status}).eq('id', id);
       if (mounted) showMessage(context, status == 'confirmed' ? 'Reserva confirmada.' : status == 'completed' ? 'Cita marcada como completada.' : 'Reserva cancelada.');
@@ -1743,6 +1746,8 @@ class _BookingPageState extends State<BookingPage> {
       if (mounted) showMessage(context, 'No se pudo actualizar la reserva: ${e.message}');
     } catch (_) {
       if (mounted) showMessage(context, 'No se pudo actualizar la reserva.');
+    } finally {
+      if (mounted) setState(() => updatingBookings.remove(id));
     }
   }
 
@@ -2611,7 +2616,7 @@ class _OpeningHoursPageState extends State<OpeningHoursPage> {
                       Switch(
                         value: hours[i]['is_closed'] == true,
                         activeThumbColor: gold,
-                        onChanged: (value) => updateDay(i, {'is_closed': value}),
+                        onChanged: saving ? null : (value) => updateDay(i, {'is_closed': value}),
                       ),
                     ]),
                     if (hours[i]['is_closed'] != true)
