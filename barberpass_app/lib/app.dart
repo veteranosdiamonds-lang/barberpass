@@ -306,7 +306,7 @@ class ShopCard extends StatelessWidget {
       SizedBox(width: 105, height: 110, child: img.isEmpty ? Container(color: dark, child: const Icon(Icons.content_cut, color: gold)) : Image.network(img, fit: BoxFit.cover, errorBuilder: (_, _, _) => Container(color: dark, child: const Icon(Icons.content_cut, color: gold)))),
       Expanded(child: Padding(padding: const EdgeInsets.all(13), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(shop['name']?.toString() ?? 'Barbería', style: const TextStyle(color: ink, fontWeight: FontWeight.w900)),
-        const SizedBox(height: 5), Text(location.isEmpty ? 'Venezuela' : location, style: const TextStyle(color: muted, fontSize: 11)),
+        const SizedBox(height: 5), Text(location.isEmpty ? 'Ubicación no especificada' : location, style: const TextStyle(color: muted, fontSize: 11)),
         const SizedBox(height: 8), const Text('Ver servicios y reservar', style: TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w700)),
       ]))),
       const Icon(Icons.chevron_right, color: muted), const SizedBox(width: 8),
@@ -579,7 +579,7 @@ class CreateShopPage extends StatefulWidget {
 }
 class _CreateShopPageState extends State<CreateShopPage> {
   final form = GlobalKey<FormState>();
-  final name = TextEditingController(), description = TextEditingController(), address = TextEditingController(), city = TextEditingController(), phone = TextEditingController(), image = TextEditingController();
+  final name = TextEditingController(), description = TextEditingController(), address = TextEditingController(), city = TextEditingController(), country = TextEditingController(), phone = TextEditingController(), image = TextEditingController();
   bool loading = false, loadingExisting = true;
   @override
   void initState() { super.initState(); loadExisting(); }
@@ -595,6 +595,7 @@ class _CreateShopPageState extends State<CreateShopPage> {
           description.text = (shop['description'] ?? '').toString();
           address.text = (shop['address'] ?? '').toString();
           city.text = (shop['city'] ?? '').toString();
+          country.text = (shop['country'] ?? '').toString();
           phone.text = (shop['phone'] ?? '').toString();
           image.text = (shop['image_url'] ?? '').toString();
         }
@@ -603,7 +604,7 @@ class _CreateShopPageState extends State<CreateShopPage> {
     finally { if (mounted) setState(() => loadingExisting = false); }
   }
   @override
-  void dispose() { name.dispose(); description.dispose(); address.dispose(); city.dispose(); phone.dispose(); image.dispose(); super.dispose(); }
+  void dispose() { name.dispose(); description.dispose(); address.dispose(); city.dispose(); country.dispose(); phone.dispose(); image.dispose(); super.dispose(); }
   Future<void> create() async {
     if (!form.currentState!.validate()) return;
     setState(() => loading = true);
@@ -612,7 +613,7 @@ class _CreateShopPageState extends State<CreateShopPage> {
       final client = Supabase.instance.client;
       final shopData = {
         'owner_id': user.id, 'name': name.text.trim(), 'description': description.text.trim(),
-        'address': address.text.trim(), 'city': city.text.trim(), 'country': 'Venezuela',
+        'address': address.text.trim(), 'city': city.text.trim(), 'country': country.text.trim(),
         'phone': phone.text.trim(), 'image_url': image.text.trim().isEmpty ? null : image.text.trim(),
       };
       // Reuse the owner's existing shop instead of creating duplicate listings.
@@ -646,6 +647,7 @@ class _CreateShopPageState extends State<CreateShopPage> {
     const SizedBox(height: 10), TextFormField(controller: description, maxLines: 3, decoration: const InputDecoration(labelText: 'Descripción')),
     const SizedBox(height: 10), TextFormField(controller: address, decoration: const InputDecoration(labelText: 'Dirección')),
     const SizedBox(height: 10), TextFormField(controller: city, decoration: const InputDecoration(labelText: 'Ciudad'), validator: (v) => v == null || v.trim().isEmpty ? 'Escribe la ciudad' : null),
+    const SizedBox(height: 10), TextFormField(controller: country, decoration: const InputDecoration(labelText: 'País'), validator: (v) => v == null || v.trim().isEmpty ? 'Escribe el país' : null),
     const SizedBox(height: 10), TextFormField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Teléfono')),
     const SizedBox(height: 10), TextFormField(controller: image, keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'URL de foto (opcional)')),
     const SizedBox(height: 18), FilledButton(onPressed: loading ? null : create, style: FilledButton.styleFrom(backgroundColor: dark, foregroundColor: gold), child: Text(loading ? 'GUARDANDO...' : 'GUARDAR BARBERÍA')),
