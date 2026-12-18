@@ -1450,14 +1450,21 @@ class _OpeningHoursPageState extends State<OpeningHoursPage> {
     final current = parseTime(hours[index][field].toString());
     final selected = await showTimePicker(context: context, initialTime: current);
     if (selected == null || !mounted) return;
-    final updated = {...hours[index], field: toSqlTime(selected)};
-    final open = parseTime(updated['opens_at'].toString());
-    final close = parseTime(updated['closes_at'].toString());
+    final openValue = field == 'opens_at'
+        ? toSqlTime(selected)
+        : hours[index]['opens_at'].toString();
+    final closeValue = field == 'closes_at'
+        ? toSqlTime(selected)
+        : hours[index]['closes_at'].toString();
+    final open = parseTime(openValue);
+    final close = parseTime(closeValue);
     if (close.hour * 60 + close.minute <= open.hour * 60 + open.minute) {
       showMessage(context, 'La hora de cierre debe ser posterior a la apertura.');
       return;
     }
-    updateDay(index, {field: toSqlTime(selected)});
+    updateDay(index, {
+      (field == 'opens_at' ? 'opens_at' : 'closes_at'): toSqlTime(selected),
+    });
   }
 
   Future<void> save() async {
