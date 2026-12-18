@@ -493,11 +493,19 @@ class _CreateShopPageState extends State<CreateShopPage> {
     setState(() => loading = true);
     try {
       final user = Supabase.instance.client.auth.currentUser!;
-      final shop = await Supabase.instance.client.from('barbershops').insert({
+      final client = Supabase.instance.client;
+      final shopData = {
         'owner_id': user.id, 'name': name.text.trim(), 'description': description.text.trim(),
         'address': address.text.trim(), 'city': city.text.trim(), 'country': 'Venezuela',
         'phone': phone.text.trim(), 'image_url': image.text.trim().isEmpty ? null : image.text.trim(),
-      }).select().single();
+      };
+      // Reuse the owner's existing shop instead of creating duplicate listings.
+      final existingShops = await client.from('barbershops').select('id')
+          .eq('owner_id', user.id).order('created_at').limit(1);
+      final shop = existingShops.isEmpty
+          ? await client.from('barbershops').insert(shopData).select().single()
+          : await client.from('barbershops').update(shopData)
+              .eq('id', existingShops.first['id']).select().single();
       final existing = await Supabase.instance.client.from('barbers').select('id').eq('user_id', user.id).maybeSingle();
       if (existing == null) {
         await Supabase.instance.client.from('barbers').insert({'user_id': user.id, 'shop_id': shop['id'], 'display_name': name.text.trim()});
