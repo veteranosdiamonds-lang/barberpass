@@ -974,9 +974,14 @@ class _ExplorePageState extends State<ExplorePage> {
         TextField(
           controller: search,
           onChanged: (v) => setState(() => query = v.toLowerCase().trim()),
-          decoration: const InputDecoration(
-            prefixIcon: Icon(Icons.search_rounded, color: gold),
+          decoration: InputDecoration(
+            prefixIcon: const Icon(Icons.search_rounded, color: gold),
             hintText: 'Buscar por nombre o ciudad...',
+            suffixIcon: query.isEmpty ? null : IconButton(
+              tooltip: 'Limpiar búsqueda',
+              onPressed: () => setState(() { query = ''; search.clear(); }),
+              icon: const Icon(Icons.close_rounded, color: muted),
+            ),
           ),
         ),
         const SizedBox(height: 20),
@@ -2486,7 +2491,7 @@ class _CreateServicePageState extends State<CreateServicePage> {
     const SizedBox(height: 10), DropdownButtonFormField<String>(initialValue: currency, decoration: const InputDecoration(labelText: 'Moneda'), items: const [DropdownMenuItem(value: 'USD', child: Text('USD · Dólares')), DropdownMenuItem(value: 'VES', child: Text('VES · Bolívares'))], onChanged: (v) => setState(() => currency = v ?? 'USD')),
     const SizedBox(height: 10), TextField(controller: duration, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Duración en minutos')),
     const SizedBox(height: 18), FilledButton(onPressed: loading ? null : save, style: FilledButton.styleFrom(backgroundColor: dark, foregroundColor: gold), child: Text(loading ? 'GUARDANDO...' : widget.service == null ? 'AGREGAR SERVICIO' : 'GUARDAR CAMBIOS')),
-    const SizedBox(height: 8), OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('VOLVER A MIS SERVICIOS')),
+    const SizedBox(height: 8), OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('TERMINAR')),
   ]));
 }
 
