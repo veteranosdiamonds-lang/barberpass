@@ -290,7 +290,7 @@ class HomePage extends StatelessWidget {
             detail: 'Clásico · Moderno · Premium',
             rating: '4.9',
             image:
-                'https://images.unsplash.com/photo- barber-placeholder',
+                'https://images.unsplash.com/photo-1599351431202-1e0f0137899a?w=700&q=80',
           ),
           const BarberCard(
             name: 'Black Diamond Studio',
@@ -345,7 +345,7 @@ class _ExplorePageState extends State<ExplorePage> {
       detail: 'Estilo urbano y contemporáneo',
       rating: '4.7',
       image:
-          'https://images.unsplash.com/photo- barber-placeholder',
+          'https://images.unsplash.com/photo-1599351431202-1e0f0137899a?w=700&q=80',
     ),
   ];
 
