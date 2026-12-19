@@ -14,6 +14,29 @@ void main() {
     );
   });
 
+  test('El historial de reservas del cliente solo muestra sus propias citas', () {
+    final rows = <Map<String, dynamic>>[
+      {'id': 'customer-booking', 'customer_id': 'customer-1', 'barbershops': {'owner_id': 'shop-owner'}, 'barbers': {'user_id': 'barber-1'}},
+      {'id': 'barber-booking', 'customer_id': 'other-customer', 'barbershops': {'owner_id': 'shop-owner'}, 'barbers': {'user_id': 'barber-1'}},
+    ];
+    final result = filterBookingsForMode(rows, userId: 'customer-1', professionalMode: false);
+    expect(result.map((row) => row['id']), ['customer-booking']);
+  });
+
+  test('La agenda profesional solo muestra citas del negocio o del barbero asignado', () {
+    final rows = <Map<String, dynamic>>[
+      {'id': 'owner-booking', 'customer_id': 'customer-1', 'barbershops': {'owner_id': 'pro-1'}, 'barbers': {'user_id': 'barber-2'}},
+      {'id': 'assigned-booking', 'customer_id': 'customer-2', 'barbershops': {'owner_id': 'shop-2'}, 'barbers': {'user_id': 'pro-1'}},
+      {'id': 'unrelated-booking', 'customer_id': 'customer-3', 'barbershops': {'owner_id': 'shop-3'}, 'barbers': {'user_id': 'barber-3'}},
+    ];
+    final result = filterBookingsForMode(rows, userId: 'pro-1', professionalMode: true);
+    expect(result.map((row) => row['id']), ['owner-booking', 'assigned-booking']);
+  });
+
+  test('Sin sesión no se muestran reservas', () {
+    expect(filterBookingsForMode([{'id': 'booking'}], userId: null, professionalMode: false), isEmpty);
+  });
+
   testWidgets('STYLO muestra su inicio premium y navegación', (
     WidgetTester tester,
   ) async {
