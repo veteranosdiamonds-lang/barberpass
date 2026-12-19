@@ -94,6 +94,7 @@ void main() {
       isFalse,
     );
 
+    await tester.ensureVisible(find.text('¿Eres nuevo en Stylo? · Crear cuenta'));
     await tester.tap(find.text('¿Eres nuevo en Stylo? · Crear cuenta'));
     await tester.pump();
     expect(find.text('ELIGE TU EXPERIENCIA'), findsNothing);
