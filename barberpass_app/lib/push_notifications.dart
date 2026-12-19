@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 @pragma('vm:entry-point')
@@ -17,6 +18,8 @@ class StyloPushNotifications {
 
   StreamSubscription<AuthState>? _authSubscription;
   StreamSubscription<String>? _tokenSubscription;
+  StreamSubscription<RemoteMessage>? _foregroundSubscription;
+  final GlobalKey<ScaffoldMessengerState> messengerKey = GlobalKey<ScaffoldMessengerState>();
   bool _initialized = false;
   String? _lastToken;
   String? _lastUserId;
@@ -35,6 +38,30 @@ class StyloPushNotifications {
         badge: true,
         sound: true,
       );
+
+      _foregroundSubscription = FirebaseMessaging.onMessage.listen((message) {
+        final title = message.notification?.title ?? message.data['title']?.toString() ?? 'Stylo';
+        final body = message.notification?.body ?? message.data['body']?.toString() ?? '';
+        messengerKey.currentState?.showSnackBar(
+          SnackBar(
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 5),
+            backgroundColor: const Color(0xFF332A20),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: const TextStyle(color: Color(0xFFFFF8EB), fontWeight: FontWeight.w900)),
+                if (body.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(body, style: const TextStyle(color: Color(0xFFE7D8BE))),
+                ],
+              ],
+            ),
+          ),
+        );
+      });
 
       _tokenSubscription = messaging.onTokenRefresh.listen((token) {
         unawaited(_saveToken(token));
@@ -122,8 +149,10 @@ class StyloPushNotifications {
   Future<void> dispose() async {
     await _authSubscription?.cancel();
     await _tokenSubscription?.cancel();
+    await _foregroundSubscription?.cancel();
     _authSubscription = null;
     _tokenSubscription = null;
+    _foregroundSubscription = null;
     _initialized = false;
   }
 }

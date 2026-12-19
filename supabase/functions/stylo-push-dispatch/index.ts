@@ -132,17 +132,43 @@ Deno.serve(async (req: Request) => {
     if (reminderError) throw reminderError;
 
     if (!firebaseJson) {
-      return json({ error: "FIREBASE_SERVICE_ACCOUNT_JSON secret is missing" }, 503);
+      const { count, error: queueError } = await supabase
+        .from("push_deliveries")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "pending");
+      if (queueError) throw queueError;
+      console.warn("Firebase push delivery is paused: service-account secret is not configured");
+      return json({
+        processed: 0,
+        sent: 0,
+        failed: 0,
+        skipped: 0,
+        remindersCreated: remindersCreated ?? 0,
+        pushConfigured: false,
+        pending: count ?? 0,
+      });
     }
 
     let serviceAccount: Record<string, string>;
     try {
       serviceAccount = parseFirebaseServiceAccount(firebaseJson);
     } catch {
+      const { count, error: queueError } = await supabase
+        .from("push_deliveries")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "pending");
+      if (queueError) throw queueError;
+      console.warn("Firebase push delivery is paused: service-account secret is invalid");
       return json({
-        error: "FIREBASE_SERVICE_ACCOUNT_JSON must contain the raw service-account JSON file or its base64 encoding",
+        processed: 0,
+        sent: 0,
+        failed: 0,
+        skipped: 0,
         remindersCreated: remindersCreated ?? 0,
-      }, 503);
+        pushConfigured: false,
+        configurationIssue: "invalid_firebase_service_account",
+        pending: count ?? 0,
+      });
     }
 
     const projectId = serviceAccount.project_id;
@@ -182,28 +208,43 @@ Deno.serve(async (req: Request) => {
         continue;
       }
 
-      const fcmResponse = await fetch(
-        `https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`,
-        {
-          method: "POST",
-          headers: {
-            authorization: `Bearer ${accessToken}`,
-            "content-type": "application/json",
-          },
-          body: JSON.stringify({
-            message: {
-              token: item.token,
-              notification: { title: item.title, body: item.body },
-              data: {
-                notification_type: item.notification_type,
-                notification_id: item.notification_id,
-                ...(item.booking_id ? { booking_id: item.booking_id } : {}),
-              },
-              android: { priority: "high" },
+      let fcmResponse: Response;
+      try {
+        fcmResponse = await fetch(
+          `https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`,
+          {
+            method: "POST",
+            headers: {
+              authorization: `Bearer ${accessToken}`,
+              "content-type": "application/json",
             },
-          }),
-        },
-      );
+            body: JSON.stringify({
+              message: {
+                token: item.token,
+                notification: { title: item.title, body: item.body },
+                data: {
+                  notification_type: item.notification_type,
+                  notification_id: item.notification_id,
+                  ...(item.booking_id ? { booking_id: item.booking_id } : {}),
+                },
+                android: { priority: "high" },
+              },
+            }),
+          },
+        );
+      } catch (error) {
+        const nextStatus = item.attempts + 1 >= 5 ? "failed" : "pending";
+        const { error: updateError } = await supabase
+          .from("push_deliveries")
+          .update({
+            status: nextStatus,
+            last_error: String(error).slice(0, 500),
+          })
+          .eq("id", item.id);
+        if (updateError) throw updateError;
+        failed++;
+        continue;
+      }
 
       if (fcmResponse.ok) {
         const { error } = await supabase
@@ -216,9 +257,7 @@ Deno.serve(async (req: Request) => {
       }
 
       const responseText = await fcmResponse.text();
-      const isInvalidToken = fcmResponse.status === 404 ||
-        responseText.includes("UNREGISTERED") ||
-        responseText.includes("INVALID_ARGUMENT");
+      const isInvalidToken = responseText.includes("UNREGISTERED");
 
       if (isInvalidToken) {
         await supabase.from("push_tokens").delete().eq("token", item.token);
