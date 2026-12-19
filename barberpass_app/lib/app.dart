@@ -1940,8 +1940,12 @@ List<Map<String, dynamic>> filterBookingsForMode(
     if (!professionalMode) return booking['customer_id']?.toString() == userId;
     final shop = booking['barbershops'] as Map<String, dynamic>?;
     final barber = booking['barbers'] as Map<String, dynamic>?;
-    return shop?['owner_id']?.toString() == userId ||
+    // A booking created by this same account as a customer belongs only
+    // to its customer history, not to the professional's incoming agenda.
+    final isOwnCustomerBooking = booking['customer_id']?.toString() == userId;
+    final belongsToProfessional = shop?['owner_id']?.toString() == userId ||
         barber?['user_id']?.toString() == userId;
+    return belongsToProfessional && !isOwnCustomerBooking;
   }).toList();
 }
 
