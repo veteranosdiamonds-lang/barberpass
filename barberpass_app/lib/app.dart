@@ -71,6 +71,34 @@ class BarberPass extends StatelessWidget {
         trackColor: WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.selected) ? gold.withValues(alpha: .30) : Colors.white12),
       ),
       dividerTheme: DividerThemeData(color: Colors.white.withValues(alpha: .08), thickness: 1),
+      // Keep every native date picker aligned with Stylo's champagne palette.
+      // Explicitly style today's outline and calendar dividers to avoid platform
+      // default accent colors bleeding into the booking agenda.
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: const Color(0xFF33291F),
+        headerBackgroundColor: dark,
+        headerForegroundColor: gold,
+        dayForegroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return dark;
+          if (states.contains(WidgetState.disabled)) return muted.withValues(alpha: .45);
+          return ink;
+        }),
+        dayBackgroundColor: WidgetStateProperty.resolveWith((states) =>
+          states.contains(WidgetState.selected) ? gold : Colors.transparent),
+        todayForegroundColor: WidgetStatePropertyAll(gold),
+        todayBackgroundColor: WidgetStatePropertyAll(Colors.transparent),
+        todayBorder: BorderSide(color: gold.withValues(alpha: .78), width: 1.2),
+        weekdayStyle: const TextStyle(color: muted, fontSize: 11, fontWeight: FontWeight.w700),
+        yearForegroundColor: WidgetStateProperty.resolveWith((states) =>
+          states.contains(WidgetState.selected) ? dark : ink),
+        yearBackgroundColor: WidgetStateProperty.resolveWith((states) =>
+          states.contains(WidgetState.selected) ? gold : Colors.transparent),
+        dividerColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: BorderSide(color: gold.withValues(alpha: .20)),
+        ),
+      ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: const Color(0xFF3A3024),
         contentTextStyle: const TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w600),
