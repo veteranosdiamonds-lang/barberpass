@@ -93,6 +93,11 @@ void main() {
       tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Cliente')).selected,
       isFalse,
     );
+
+    await tester.tap(find.text('¿Eres nuevo en Stylo? · Crear cuenta'));
+    await tester.pump();
+    expect(find.text('ELIGE TU EXPERIENCIA'), findsNothing);
+    expect(find.widgetWithText(ChoiceChip, 'Profesional'), findsNothing);
   });
 
   testWidgets('El perfil de cliente no ofrece cambio de modo durante la sesión', (
