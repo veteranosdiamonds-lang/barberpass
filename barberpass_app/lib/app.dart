@@ -1927,6 +1927,24 @@ class _RescheduleBookingPageState extends State<RescheduleBookingPage> {
   }
 }
 
+// Keep the customer reservation history separate from the professional work agenda.
+// RLS on public.bookings remains the server-side security boundary; this filter
+// determines which of the caller's authorized rows belong in the active UI mode.
+List<Map<String, dynamic>> filterBookingsForMode(
+  List<Map<String, dynamic>> rows, {
+  required String? userId,
+  required bool professionalMode,
+}) {
+  if (userId == null) return <Map<String, dynamic>>[];
+  return rows.where((booking) {
+    if (!professionalMode) return booking['customer_id']?.toString() == userId;
+    final shop = booking['barbershops'] as Map<String, dynamic>?;
+    final barber = booking['barbers'] as Map<String, dynamic>?;
+    return shop?['owner_id']?.toString() == userId ||
+        barber?['user_id']?.toString() == userId;
+  }).toList();
+}
+
 class BookingPage extends StatefulWidget {
   final bool professionalMode;
   const BookingPage({super.key, this.professionalMode = false});
@@ -2013,7 +2031,12 @@ class _BookingPageState extends State<BookingPage> {
           future: bookings,
           builder: (context, snap) {
             final allRows = snap.data ?? [];
-            final visibleRows = allRows.where((b) {
+            final scopedRows = filterBookingsForMode(
+              allRows,
+              userId: userId,
+              professionalMode: widget.professionalMode,
+            );
+            final visibleRows = scopedRows.where((b) {
               final date = DateTime.tryParse(b['starts_at']?.toString() ?? '')?.toLocal();
               final state = b['status']?.toString() ?? 'pending';
               final sameDay = selectedDay == null || (date != null && DateUtils.isSameDay(date, selectedDay));
@@ -2133,8 +2156,8 @@ class _BookingPageState extends State<BookingPage> {
                   const Padding(padding: EdgeInsets.all(35), child: Center(child: CircularProgressIndicator(color: gold)))
                 else if (snap.hasError)
                   const EmptyPanel(title: 'No pudimos cargar las reservas', detail: 'Desliza hacia abajo para volver a intentarlo.')
-                else if (allRows.isEmpty)
-                  EmptyPanel(title: widget.professionalMode ? 'Tu agenda está despejada' : 'Todavía no tienes citas', detail: widget.professionalMode ? 'Cuando llegue una solicitud, podrás revisarla y confirmarla desde aquí.' : 'Cuando reserves un servicio, aparecerá aquí.')
+                else if (scopedRows.isEmpty)
+                  EmptyPanel(title: widget.professionalMode ? 'Tu agenda está despejada' : 'Todavía no tienes citas', detail: widget.professionalMode ? 'Cuando llegue una solicitud para tu barbería o para ti como profesional, aparecerá aquí.' : 'Cuando reserves un servicio, aparecerá aquí.')
                 else if (visibleRows.isEmpty)
                   EmptyPanel(title: 'No hay citas para este filtro', detail: 'Prueba con otro día o cambia el estado seleccionado.', action: 'VER TODAS', onAction: () => setState(() { selectedDay = null; statusFilter = 'Todas'; }))
                 else
