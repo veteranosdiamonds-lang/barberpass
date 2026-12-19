@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="barberpass_cream">#F6F0E6</color>
+    <color name="stylo_splash_bg">#191510</color>
     <color name="barberpass_icon_bg">#191510</color>
 </resources>
