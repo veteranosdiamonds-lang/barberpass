@@ -27,6 +27,9 @@ class BarberPass extends StatelessWidget {
     theme: ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
+      // Never inherit accidental platform/default underlines in app copy.
+      textTheme: ThemeData.dark().textTheme.apply(decoration: TextDecoration.none),
+      primaryTextTheme: ThemeData.dark().primaryTextTheme.apply(decoration: TextDecoration.none),
       scaffoldBackgroundColor: cream,
       colorScheme: ColorScheme.fromSeed(seedColor: gold, brightness: Brightness.dark, surface: paper).copyWith(
         primary: gold, secondary: const Color(0xFFF3D99A), tertiary: const Color(0xFFAA7940), surface: paper,
@@ -71,6 +74,34 @@ class BarberPass extends StatelessWidget {
         trackColor: WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.selected) ? gold.withValues(alpha: .30) : Colors.white12),
       ),
       dividerTheme: DividerThemeData(color: Colors.white.withValues(alpha: .08), thickness: 1),
+      // Keep every native date picker aligned with Stylo's champagne palette.
+      // Explicitly style today's outline and calendar dividers to avoid platform
+      // default accent colors bleeding into the booking agenda.
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: const Color(0xFF33291F),
+        headerBackgroundColor: dark,
+        headerForegroundColor: gold,
+        dayForegroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return dark;
+          if (states.contains(WidgetState.disabled)) return muted.withValues(alpha: .45);
+          return ink;
+        }),
+        dayBackgroundColor: WidgetStateProperty.resolveWith((states) =>
+          states.contains(WidgetState.selected) ? gold : Colors.transparent),
+        todayForegroundColor: WidgetStatePropertyAll(gold),
+        todayBackgroundColor: WidgetStatePropertyAll(Colors.transparent),
+        todayBorder: BorderSide(color: gold.withValues(alpha: .78), width: 1.2),
+        weekdayStyle: const TextStyle(color: muted, fontSize: 11, fontWeight: FontWeight.w700),
+        yearForegroundColor: WidgetStateProperty.resolveWith((states) =>
+          states.contains(WidgetState.selected) ? dark : ink),
+        yearBackgroundColor: WidgetStateProperty.resolveWith((states) =>
+          states.contains(WidgetState.selected) ? gold : Colors.transparent),
+        dividerColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: BorderSide(color: gold.withValues(alpha: .20)),
+        ),
+      ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: const Color(0xFF3A3024),
         contentTextStyle: const TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w600),
@@ -2089,7 +2120,7 @@ class _BookingPageState extends State<BookingPage> {
                     Row(children: [
                       const Icon(Icons.calendar_today_rounded, color: gold, size: 15),
                       const SizedBox(width: 8),
-                      Expanded(child: Text(selectedDay == null ? 'CALENDARIO DE CITAS' : monthLabel(selectedDay!), style: const TextStyle(color: gold, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.35, decoration: TextDecoration.none))),
+                      Expanded(child: Text(selectedDay == null ? (widget.professionalMode ? 'AGENDA DE CLIENTES' : 'CALENDARIO DE CITAS') : monthLabel(selectedDay!), style: const TextStyle(color: gold, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.35, decoration: TextDecoration.none))),
                       TextButton(
                         onPressed: () async {
                           final picked = await showDatePicker(
@@ -2122,16 +2153,16 @@ class _BookingPageState extends State<BookingPage> {
                     Row(children: [
                       const Icon(Icons.auto_awesome_rounded, color: Color(0xFFF3D99A), size: 13),
                       const SizedBox(width: 6),
-                      Expanded(child: Text(selectedDay == null ? 'Consulta todas tus reservas o elige un día.' : 'Mostrando citas del día seleccionado.', style: const TextStyle(color: Color(0xFFC2B5A2), fontSize: 10))),
+                      Expanded(child: Text(selectedDay == null ? (widget.professionalMode ? 'Revisa las citas de tus clientes o elige un día.' : 'Consulta todas tus reservas o elige un día.') : 'Mostrando citas del día seleccionado.', style: const TextStyle(color: Color(0xFFC2B5A2), fontSize: 10))),
                       if (selectedDay != null) GestureDetector(onTap: () => setState(() => selectedDay = null), child: const Text('LIMPIAR', style: TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900))),
                     ]),
                   ]),
                 ),
                 const SizedBox(height: 20),
                 Row(children: [
-                  const Expanded(child: Text('TU AGENDA', style: TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: -.2))),
+                  Expanded(child: Text(widget.professionalMode ? 'SOLICITUDES DE CLIENTES' : 'TU AGENDA', style: const TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: -.2, decoration: TextDecoration.none))),
                   if (!snap.hasError && snap.connectionState == ConnectionState.done)
-                    Text('${visibleRows.length} ${visibleRows.length == 1 ? 'CITA' : 'CITAS'}', style: const TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1)),
+                    Text('${visibleRows.length} ${widget.professionalMode ? (visibleRows.length == 1 ? 'SOLICITUD' : 'SOLICITUDES') : (visibleRows.length == 1 ? 'CITA' : 'CITAS')}', style: const TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1, decoration: TextDecoration.none)),
                 ]),
                 const SizedBox(height: 11),
                 SingleChildScrollView(
@@ -2161,7 +2192,7 @@ class _BookingPageState extends State<BookingPage> {
                 else if (snap.hasError)
                   const EmptyPanel(title: 'No pudimos cargar las reservas', detail: 'Desliza hacia abajo para volver a intentarlo.')
                 else if (scopedRows.isEmpty)
-                  EmptyPanel(title: widget.professionalMode ? 'Tu agenda está despejada' : 'Todavía no tienes citas', detail: widget.professionalMode ? 'Cuando llegue una solicitud para tu barbería o para ti como profesional, aparecerá aquí.' : 'Cuando reserves un servicio, aparecerá aquí.')
+                  EmptyPanel(title: widget.professionalMode ? 'Aún no tienes solicitudes' : 'Todavía no tienes citas', detail: widget.professionalMode ? 'Las solicitudes de reserva de tus clientes aparecerán aquí para que puedas revisarlas y organizar tu jornada.' : 'Cuando reserves un servicio, aparecerá aquí.')
                 else if (visibleRows.isEmpty)
                   EmptyPanel(title: 'No hay citas para este filtro', detail: 'Prueba con otro día o cambia el estado seleccionado.', action: 'VER TODAS', onAction: () => setState(() { selectedDay = null; statusFilter = 'Todas'; }))
                 else
