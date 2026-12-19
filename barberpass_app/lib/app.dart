@@ -304,7 +304,7 @@ class _AuthScreenState extends State<AuthScreen> {
     try {
       final auth = Supabase.instance.client.auth;
       if (registering) {
-        final result = await auth.signUp(email: email.text.trim(), password: password.text, emailRedirectTo: 'com.barberpass.barberpass_app://login-callback/', data: {'full_name': name.text.trim(), 'phone': phone.text.trim(), 'active_mode': professionalMode ? 'professional' : 'client'});
+        final result = await auth.signUp(email: email.text.trim(), password: password.text, emailRedirectTo: 'com.barberpass.barberpass_app://login-callback/', data: {'full_name': name.text.trim(), 'phone': phone.text.trim()});
         if (result.session == null) {
           setState(() { message = '¡Cuenta creada! Confirma tu correo. Al tocar el enlace, Stylo se abrirá y entrarás automáticamente, sin volver a escribir tu contraseña.'; messageSuccess = true; });
         } else if (result.user != null) {
@@ -476,6 +476,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           ])),
                         ]),
                         const SizedBox(height: 20),
+                        if (!registering) ...[
                         const Text('ELIGE TU EXPERIENCIA', style: TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.45)),
                         const SizedBox(height: 9),
                         Row(children: [
@@ -503,6 +504,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           : 'Elige cómo quieres entrar. Para cambiar después, tendrás que cerrar sesión.',
                           style: const TextStyle(color: muted, fontSize: 10, height: 1.4)),
                         const SizedBox(height: 12),
+                        ],
                         if (registering) ...[
                           TextFormField(controller: name, textCapitalization: TextCapitalization.words,
                             decoration: const InputDecoration(labelText: 'Nombre completo', prefixIcon: Icon(Icons.person_outline_rounded)),
