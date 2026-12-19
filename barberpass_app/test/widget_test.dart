@@ -33,6 +33,15 @@ void main() {
     expect(result.map((row) => row['id']), ['owner-booking', 'assigned-booking']);
   });
 
+  test('Una reserva de prueba creada por el profesional como cliente no aparece en su agenda', () {
+    final rows = <Map<String, dynamic>>[
+      {'id': 'self-test-booking', 'customer_id': 'same-account', 'barbershops': {'owner_id': 'same-account'}, 'barbers': {'user_id': 'same-account'}},
+      {'id': 'real-customer-booking', 'customer_id': 'another-customer', 'barbershops': {'owner_id': 'same-account'}, 'barbers': {'user_id': 'same-account'}},
+    ];
+    final result = filterBookingsForMode(rows, userId: 'same-account', professionalMode: true);
+    expect(result.map((row) => row['id']), ['real-customer-booking']);
+  });
+
   test('Sin sesión no se muestran reservas', () {
     expect(filterBookingsForMode([{'id': 'booking'}], userId: null, professionalMode: false), isEmpty);
   });
