@@ -54,6 +54,10 @@ void main() {
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(app.theme?.brightness, Brightness.dark);
     expect(app.theme?.scaffoldBackgroundColor, const Color(0xFF241C13));
+    expect(app.theme?.datePickerTheme.headerBackgroundColor, const Color(0xFF19140F));
+    expect(app.theme?.datePickerTheme.headerForegroundColor, const Color(0xFFDDBB78));
+    expect(app.theme?.datePickerTheme.todayBorder?.color, const Color(0xFFDDBB78).withValues(alpha: .78));
+    expect(app.theme?.datePickerTheme.dividerColor, Colors.transparent);
 
     expect(find.text('STYLO'), findsOneWidget);
     expect(find.text('Tu mejor versión\nempieza aquí.'), findsOneWidget);
