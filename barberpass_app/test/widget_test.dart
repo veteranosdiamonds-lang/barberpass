@@ -67,45 +67,38 @@ void main() {
     expect(find.text('Reservas'), findsOneWidget);
   });
 
-  testWidgets('El perfil de cliente no muestra herramientas profesionales', (
+  testWidgets('El perfil de cliente no ofrece cambio de modo durante la sesión', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(800, 2000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     await tester.pumpWidget(MaterialApp(
-      home: Scaffold(body: ProfilePage(
-        professionalMode: false,
-        onModeChanged: (_) {},
-      )),
+      home: Scaffold(body: ProfilePage(professionalMode: false)),
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('Cambiar a modo profesional'), findsOneWidget);
+    expect(find.text('Modo cliente activo'), findsOneWidget);
+    expect(find.text('Tu experiencia queda fija durante esta sesión. Para entrar al otro espacio, cierra sesión y vuelve a iniciar eligiendo el modo.'), findsOneWidget);
     expect(find.text('HERRAMIENTAS'), findsNothing);
     expect(find.text('Gestionar mis servicios'), findsNothing);
+    expect(find.textContaining('Cambiar a modo'), findsNothing);
   });
 
-  testWidgets('El perfil profesional muestra sus herramientas y permite volver a cliente', (
+  testWidgets('El perfil profesional conserva sus herramientas sin selector de cambio', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(800, 2000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
-    var switchedToClient = false;
     await tester.pumpWidget(MaterialApp(
-      home: Scaffold(body: ProfilePage(
-        professionalMode: true,
-        onModeChanged: (value) => switchedToClient = !value,
-      )),
+      home: Scaffold(body: ProfilePage(professionalMode: true)),
     ));
     await tester.pumpAndSettle();
 
+    expect(find.text('Modo profesional activo'), findsOneWidget);
     expect(find.text('HERRAMIENTAS'), findsOneWidget);
     expect(find.text('Gestionar mis servicios'), findsOneWidget);
-    expect(find.text('Cambiar a modo cliente'), findsOneWidget);
-
-    await tester.tap(find.text('Cambiar a modo cliente'));
-    expect(switchedToClient, isTrue);
+    expect(find.textContaining('Cambiar a modo'), findsNothing);
   });
 }
