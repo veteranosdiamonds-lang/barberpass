@@ -27,6 +27,9 @@ class BarberPass extends StatelessWidget {
     theme: ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
+      // Never inherit accidental platform/default underlines in app copy.
+      textTheme: ThemeData.dark().textTheme.apply(decoration: TextDecoration.none),
+      primaryTextTheme: ThemeData.dark().primaryTextTheme.apply(decoration: TextDecoration.none),
       scaffoldBackgroundColor: cream,
       colorScheme: ColorScheme.fromSeed(seedColor: gold, brightness: Brightness.dark, surface: paper).copyWith(
         primary: gold, secondary: const Color(0xFFF3D99A), tertiary: const Color(0xFFAA7940), surface: paper,
@@ -2157,9 +2160,9 @@ class _BookingPageState extends State<BookingPage> {
                 ),
                 const SizedBox(height: 20),
                 Row(children: [
-                  const Expanded(child: Text('TU AGENDA', style: TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: -.2))),
+                  Expanded(child: Text(widget.professionalMode ? 'SOLICITUDES DE CLIENTES' : 'TU AGENDA', style: const TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: -.2, decoration: TextDecoration.none))),
                   if (!snap.hasError && snap.connectionState == ConnectionState.done)
-                    Text('${visibleRows.length} ${visibleRows.length == 1 ? 'CITA' : 'CITAS'}', style: const TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1)),
+                    Text('${visibleRows.length} ${widget.professionalMode ? (visibleRows.length == 1 ? 'SOLICITUD' : 'SOLICITUDES') : (visibleRows.length == 1 ? 'CITA' : 'CITAS')}', style: const TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1, decoration: TextDecoration.none)),
                 ]),
                 const SizedBox(height: 11),
                 SingleChildScrollView(
