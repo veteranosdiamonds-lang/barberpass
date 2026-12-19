@@ -2117,7 +2117,7 @@ class _BookingPageState extends State<BookingPage> {
                     Row(children: [
                       const Icon(Icons.calendar_today_rounded, color: gold, size: 15),
                       const SizedBox(width: 8),
-                      Expanded(child: Text(selectedDay == null ? 'CALENDARIO DE CITAS' : monthLabel(selectedDay!), style: const TextStyle(color: gold, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.35, decoration: TextDecoration.none))),
+                      Expanded(child: Text(selectedDay == null ? (widget.professionalMode ? 'AGENDA DE CLIENTES' : 'CALENDARIO DE CITAS') : monthLabel(selectedDay!), style: const TextStyle(color: gold, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.35, decoration: TextDecoration.none))),
                       TextButton(
                         onPressed: () async {
                           final picked = await showDatePicker(
@@ -2150,7 +2150,7 @@ class _BookingPageState extends State<BookingPage> {
                     Row(children: [
                       const Icon(Icons.auto_awesome_rounded, color: Color(0xFFF3D99A), size: 13),
                       const SizedBox(width: 6),
-                      Expanded(child: Text(selectedDay == null ? 'Consulta todas tus reservas o elige un día.' : 'Mostrando citas del día seleccionado.', style: const TextStyle(color: Color(0xFFC2B5A2), fontSize: 10))),
+                      Expanded(child: Text(selectedDay == null ? (widget.professionalMode ? 'Revisa las citas de tus clientes o elige un día.' : 'Consulta todas tus reservas o elige un día.') : 'Mostrando citas del día seleccionado.', style: const TextStyle(color: Color(0xFFC2B5A2), fontSize: 10))),
                       if (selectedDay != null) GestureDetector(onTap: () => setState(() => selectedDay = null), child: const Text('LIMPIAR', style: TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900))),
                     ]),
                   ]),
@@ -2189,7 +2189,7 @@ class _BookingPageState extends State<BookingPage> {
                 else if (snap.hasError)
                   const EmptyPanel(title: 'No pudimos cargar las reservas', detail: 'Desliza hacia abajo para volver a intentarlo.')
                 else if (scopedRows.isEmpty)
-                  EmptyPanel(title: widget.professionalMode ? 'Tu agenda está despejada' : 'Todavía no tienes citas', detail: widget.professionalMode ? 'Las solicitudes de reserva de tus clientes aparecerán aquí para que puedas revisarlas y organizar tu jornada.' : 'Cuando reserves un servicio, aparecerá aquí.')
+                  EmptyPanel(title: widget.professionalMode ? 'Aún no tienes solicitudes' : 'Todavía no tienes citas', detail: widget.professionalMode ? 'Las solicitudes de reserva de tus clientes aparecerán aquí para que puedas revisarlas y organizar tu jornada.' : 'Cuando reserves un servicio, aparecerá aquí.')
                 else if (visibleRows.isEmpty)
                   EmptyPanel(title: 'No hay citas para este filtro', detail: 'Prueba con otro día o cambia el estado seleccionado.', action: 'VER TODAS', onAction: () => setState(() { selectedDay = null; statusFilter = 'Todas'; }))
                 else
