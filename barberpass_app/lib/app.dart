@@ -187,7 +187,7 @@ class _AuthGateState extends State<AuthGate> {
   @override
   Widget build(BuildContext context) => recovering
       ? PasswordRecoveryScreen(onCompleted: () { if (mounted) setState(() => recovering = false); })
-      : signedIn ? const MainShell() : const AuthScreen();
+      : signedIn ? MainShell(key: ValueKey(Supabase.instance.client.auth.currentUser?.userMetadata?['active_mode'] ?? 'client')) : const AuthScreen();
 }
 
 class PasswordRecoveryScreen extends StatefulWidget {
@@ -294,6 +294,7 @@ class _AuthScreenState extends State<AuthScreen> {
   final form = GlobalKey<FormState>();
   final name = TextEditingController(), phone = TextEditingController(), email = TextEditingController(), password = TextEditingController();
   bool registering = false, loading = false, obscure = true, messageSuccess = false;
+  bool professionalMode = false;
   String? message;
   @override
   void dispose() { name.dispose(); phone.dispose(); email.dispose(); password.dispose(); super.dispose(); }
@@ -303,7 +304,7 @@ class _AuthScreenState extends State<AuthScreen> {
     try {
       final auth = Supabase.instance.client.auth;
       if (registering) {
-        final result = await auth.signUp(email: email.text.trim(), password: password.text, emailRedirectTo: 'com.barberpass.barberpass_app://login-callback/', data: {'full_name': name.text.trim(), 'phone': phone.text.trim()});
+        final result = await auth.signUp(email: email.text.trim(), password: password.text, emailRedirectTo: 'com.barberpass.barberpass_app://login-callback/', data: {'full_name': name.text.trim(), 'phone': phone.text.trim(), 'active_mode': professionalMode ? 'professional' : 'client'});
         if (result.session == null) {
           setState(() { message = '¡Cuenta creada! Confirma tu correo. Al tocar el enlace, Stylo se abrirá y entrarás automáticamente, sin volver a escribir tu contraseña.'; messageSuccess = true; });
         } else if (result.user != null) {
@@ -312,6 +313,10 @@ class _AuthScreenState extends State<AuthScreen> {
       } else {
         final result = await auth.signInWithPassword(email: email.text.trim(), password: password.text);
         if (result.user != null) {
+          await auth.updateUser(UserAttributes(data: {
+            ...(auth.currentUser?.userMetadata ?? <String, dynamic>{}),
+            'active_mode': professionalMode ? 'professional' : 'client',
+          }));
           await profileUpsert(result.user!.id, '', '');
         }
       }
@@ -471,6 +476,33 @@ class _AuthScreenState extends State<AuthScreen> {
                           ])),
                         ]),
                         const SizedBox(height: 20),
+                        const Text('ELIGE TU EXPERIENCIA', style: TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.45)),
+                        const SizedBox(height: 9),
+                        Row(children: [
+                          Expanded(child: ChoiceChip(
+                            avatar: const Icon(Icons.person_outline_rounded, size: 17),
+                            label: const Text('Cliente'), selected: !professionalMode,
+                            onSelected: loading ? null : (_) => setState(() => professionalMode = false),
+                            selectedColor: gold.withValues(alpha: .22),
+                            labelStyle: TextStyle(color: !professionalMode ? gold : ink, fontWeight: FontWeight.w800),
+                            side: BorderSide(color: !professionalMode ? gold.withValues(alpha: .65) : Colors.white12),
+                          )),
+                          const SizedBox(width: 9),
+                          Expanded(child: ChoiceChip(
+                            avatar: const Icon(Icons.storefront_outlined, size: 17),
+                            label: const Text('Profesional'), selected: professionalMode,
+                            onSelected: loading ? null : (_) => setState(() => professionalMode = true),
+                            selectedColor: gold.withValues(alpha: .22),
+                            labelStyle: TextStyle(color: professionalMode ? gold : ink, fontWeight: FontWeight.w800),
+                            side: BorderSide(color: professionalMode ? gold.withValues(alpha: .65) : Colors.white12),
+                          )),
+                        ]),
+                        const SizedBox(height: 11),
+                        Text(registering
+                          ? 'Tu espacio Stylo quedará configurado con esta elección.'
+                          : 'Elige cómo quieres entrar. Para cambiar después, tendrás que cerrar sesión.',
+                          style: const TextStyle(color: muted, fontSize: 10, height: 1.4)),
+                        const SizedBox(height: 12),
                         if (registering) ...[
                           TextFormField(controller: name, textCapitalization: TextCapitalization.words,
                             decoration: const InputDecoration(labelText: 'Nombre completo', prefixIcon: Icon(Icons.person_outline_rounded)),
@@ -580,27 +612,6 @@ class _MainShellState extends State<MainShell> {
     }
   }
 
-  Future<void> changeMode(bool professional) async {
-    final auth = Supabase.instance.client.auth;
-    final user = auth.currentUser;
-    if (user == null) return;
-    try {
-      await auth.updateUser(UserAttributes(data: {
-        ...(user.userMetadata ?? <String, dynamic>{}),
-        'active_mode': professional ? 'professional' : 'client',
-      }));
-      if (!mounted) return;
-      setState(() {
-        professionalMode = professional;
-        selected = 0;
-      });
-    } on AuthException catch (e) {
-      if (mounted) showMessage(context, 'No se pudo cambiar de modo: ${e.message}');
-    } catch (_) {
-      if (mounted) showMessage(context, 'No se pudo cambiar de modo. Inténtalo de nuevo.');
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     // La exploración de barberías es una experiencia exclusiva para clientes.
@@ -609,19 +620,13 @@ class _MainShellState extends State<MainShell> {
         ? <Widget>[
             const ProfessionalHomePage(),
             BookingPage(professionalMode: professionalMode),
-            ProfilePage(
-              professionalMode: professionalMode,
-              onModeChanged: (value) => changeMode(value),
-            ),
+            ProfilePage(professionalMode: professionalMode),
           ]
         : <Widget>[
             HomePage(onExplore: () => setState(() => selected = 1)),
             const ExplorePage(),
             BookingPage(professionalMode: professionalMode),
-            ProfilePage(
-              professionalMode: professionalMode,
-              onModeChanged: (value) => changeMode(value),
-            ),
+            ProfilePage(professionalMode: professionalMode),
           ];
     final destinations = professionalMode
         ? const <NavigationDestination>[
@@ -2366,8 +2371,7 @@ class _BookingAction extends StatelessWidget {
 
 class ProfilePage extends StatefulWidget {
   final bool professionalMode;
-  final ValueChanged<bool>? onModeChanged;
-  const ProfilePage({super.key, this.professionalMode = false, this.onModeChanged});
+  const ProfilePage({super.key, this.professionalMode = false});
   @override
   State<ProfilePage> createState() => _ProfilePageState();
 }
@@ -2523,27 +2527,28 @@ class _ProfilePageState extends State<ProfilePage> {
             profileAction(icon: Icons.content_cut_rounded, title: 'Gestionar mis servicios', detail: 'Actualiza servicios, precios y duración', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ManageServicesPage()))),
             profileAction(icon: Icons.account_balance_rounded, title: 'Configurar Pago Móvil', detail: 'Publica los datos de pago de tu negocio', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BusinessPaymentInfoPage()))),
           ],
-          sectionLabel('PREFERENCIAS', 'Modo de uso'),
+          sectionLabel('SESIÓN Y SEGURIDAD', 'Tu espacio actual'),
           Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF332C23), Color(0xFF2A2117)]), borderRadius: BorderRadius.circular(22), border: Border.all(color: gold.withValues(alpha: .15))),
-            child: Column(children: [
-              Row(children: [
-                Container(width: 42, height: 42, decoration: BoxDecoration(color: gold.withValues(alpha: .13), borderRadius: BorderRadius.circular(14)), child: Icon(widget.professionalMode ? Icons.storefront_rounded : Icons.person_rounded, color: gold)),
-                const SizedBox(width: 11),
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(widget.professionalMode ? 'Modo profesional activo' : 'Modo cliente activo', style: const TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w900)),
-                  const SizedBox(height: 3),
-                  const Text('Puedes cambiar de experiencia cuando quieras.', style: TextStyle(color: muted, fontSize: 10)),
-                ])),
-              ]),
-              const SizedBox(height: 13),
-              SizedBox(width: double.infinity, child: OutlinedButton.icon(
-                onPressed: widget.onModeChanged == null ? null : () => widget.onModeChanged!(!widget.professionalMode),
-                icon: Icon(widget.professionalMode ? Icons.person_outline_rounded : Icons.storefront_outlined, color: gold),
-                label: Text(widget.professionalMode ? 'Cambiar a modo cliente' : 'Cambiar a modo profesional', textAlign: TextAlign.center),
-                style: OutlinedButton.styleFrom(foregroundColor: gold, side: BorderSide(color: gold.withValues(alpha: .38))),
-              )),
+            padding: const EdgeInsets.all(15),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(colors: [Color(0xFF332C23), Color(0xFF2A2117)]),
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: gold.withValues(alpha: .18)),
+            ),
+            child: Row(children: [
+              Container(
+                width: 43, height: 43,
+                decoration: BoxDecoration(color: gold.withValues(alpha: .13), borderRadius: BorderRadius.circular(14)),
+                child: Icon(widget.professionalMode ? Icons.storefront_rounded : Icons.person_rounded, color: gold),
+              ),
+              const SizedBox(width: 12),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(widget.professionalMode ? 'Modo profesional activo' : 'Modo cliente activo',
+                  style: const TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 4),
+                const Text('Tu experiencia queda fija durante esta sesión. Para entrar al otro espacio, cierra sesión y vuelve a iniciar eligiendo el modo.',
+                  style: TextStyle(color: muted, fontSize: 10, height: 1.4)),
+              ])),
             ]),
           ),
           const SizedBox(height: 19),
