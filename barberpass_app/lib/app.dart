@@ -27,6 +27,9 @@ class BarberPass extends StatelessWidget {
     theme: ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
+      // Never inherit accidental platform/default underlines in app copy.
+      textTheme: ThemeData.dark().textTheme.apply(decoration: TextDecoration.none),
+      primaryTextTheme: ThemeData.dark().primaryTextTheme.apply(decoration: TextDecoration.none),
       scaffoldBackgroundColor: cream,
       colorScheme: ColorScheme.fromSeed(seedColor: gold, brightness: Brightness.dark, surface: paper).copyWith(
         primary: gold, secondary: const Color(0xFFF3D99A), tertiary: const Color(0xFFAA7940), surface: paper,
@@ -71,6 +74,34 @@ class BarberPass extends StatelessWidget {
         trackColor: WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.selected) ? gold.withValues(alpha: .30) : Colors.white12),
       ),
       dividerTheme: DividerThemeData(color: Colors.white.withValues(alpha: .08), thickness: 1),
+      // Keep every native date picker aligned with Stylo's champagne palette.
+      // Explicitly style today's outline and calendar dividers to avoid platform
+      // default accent colors bleeding into the booking agenda.
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: const Color(0xFF33291F),
+        headerBackgroundColor: dark,
+        headerForegroundColor: gold,
+        dayForegroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return dark;
+          if (states.contains(WidgetState.disabled)) return muted.withValues(alpha: .45);
+          return ink;
+        }),
+        dayBackgroundColor: WidgetStateProperty.resolveWith((states) =>
+          states.contains(WidgetState.selected) ? gold : Colors.transparent),
+        todayForegroundColor: WidgetStatePropertyAll(gold),
+        todayBackgroundColor: WidgetStatePropertyAll(Colors.transparent),
+        todayBorder: BorderSide(color: gold.withValues(alpha: .78), width: 1.2),
+        weekdayStyle: const TextStyle(color: muted, fontSize: 11, fontWeight: FontWeight.w700),
+        yearForegroundColor: WidgetStateProperty.resolveWith((states) =>
+          states.contains(WidgetState.selected) ? dark : ink),
+        yearBackgroundColor: WidgetStateProperty.resolveWith((states) =>
+          states.contains(WidgetState.selected) ? gold : Colors.transparent),
+        dividerColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: BorderSide(color: gold.withValues(alpha: .20)),
+        ),
+      ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: const Color(0xFF3A3024),
         contentTextStyle: const TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w600),
@@ -156,7 +187,7 @@ class _AuthGateState extends State<AuthGate> {
   @override
   Widget build(BuildContext context) => recovering
       ? PasswordRecoveryScreen(onCompleted: () { if (mounted) setState(() => recovering = false); })
-      : signedIn ? const MainShell() : const AuthScreen();
+      : signedIn ? MainShell(key: ValueKey(Supabase.instance.client.auth.currentUser?.userMetadata?['active_mode'] ?? 'client')) : const AuthScreen();
 }
 
 class PasswordRecoveryScreen extends StatefulWidget {
@@ -263,6 +294,7 @@ class _AuthScreenState extends State<AuthScreen> {
   final form = GlobalKey<FormState>();
   final name = TextEditingController(), phone = TextEditingController(), email = TextEditingController(), password = TextEditingController();
   bool registering = false, loading = false, obscure = true, messageSuccess = false;
+  bool professionalMode = false;
   String? message;
   @override
   void dispose() { name.dispose(); phone.dispose(); email.dispose(); password.dispose(); super.dispose(); }
@@ -281,6 +313,10 @@ class _AuthScreenState extends State<AuthScreen> {
       } else {
         final result = await auth.signInWithPassword(email: email.text.trim(), password: password.text);
         if (result.user != null) {
+          await auth.updateUser(UserAttributes(data: {
+            ...(auth.currentUser?.userMetadata ?? <String, dynamic>{}),
+            'active_mode': professionalMode ? 'professional' : 'client',
+          }));
           await profileUpsert(result.user!.id, '', '');
         }
       }
@@ -440,6 +476,35 @@ class _AuthScreenState extends State<AuthScreen> {
                           ])),
                         ]),
                         const SizedBox(height: 20),
+                        if (!registering) ...[
+                        const Text('ELIGE TU EXPERIENCIA', style: TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.45)),
+                        const SizedBox(height: 9),
+                        Row(children: [
+                          Expanded(child: ChoiceChip(
+                            avatar: const Icon(Icons.person_outline_rounded, size: 17),
+                            label: const Text('Cliente'), selected: !professionalMode,
+                            onSelected: loading ? null : (_) => setState(() => professionalMode = false),
+                            selectedColor: gold.withValues(alpha: .22),
+                            labelStyle: TextStyle(color: !professionalMode ? gold : ink, fontWeight: FontWeight.w800),
+                            side: BorderSide(color: !professionalMode ? gold.withValues(alpha: .65) : Colors.white12),
+                          )),
+                          const SizedBox(width: 9),
+                          Expanded(child: ChoiceChip(
+                            avatar: const Icon(Icons.storefront_outlined, size: 17),
+                            label: const Text('Profesional'), selected: professionalMode,
+                            onSelected: loading ? null : (_) => setState(() => professionalMode = true),
+                            selectedColor: gold.withValues(alpha: .22),
+                            labelStyle: TextStyle(color: professionalMode ? gold : ink, fontWeight: FontWeight.w800),
+                            side: BorderSide(color: professionalMode ? gold.withValues(alpha: .65) : Colors.white12),
+                          )),
+                        ]),
+                        const SizedBox(height: 11),
+                        Text(registering
+                          ? 'Tu espacio Stylo quedará configurado con esta elección.'
+                          : 'Elige cómo quieres entrar. Para cambiar después, tendrás que cerrar sesión.',
+                          style: const TextStyle(color: muted, fontSize: 10, height: 1.4)),
+                        const SizedBox(height: 12),
+                        ],
                         if (registering) ...[
                           TextFormField(controller: name, textCapitalization: TextCapitalization.words,
                             decoration: const InputDecoration(labelText: 'Nombre completo', prefixIcon: Icon(Icons.person_outline_rounded)),
@@ -549,27 +614,6 @@ class _MainShellState extends State<MainShell> {
     }
   }
 
-  Future<void> changeMode(bool professional) async {
-    final auth = Supabase.instance.client.auth;
-    final user = auth.currentUser;
-    if (user == null) return;
-    try {
-      await auth.updateUser(UserAttributes(data: {
-        ...(user.userMetadata ?? <String, dynamic>{}),
-        'active_mode': professional ? 'professional' : 'client',
-      }));
-      if (!mounted) return;
-      setState(() {
-        professionalMode = professional;
-        selected = 0;
-      });
-    } on AuthException catch (e) {
-      if (mounted) showMessage(context, 'No se pudo cambiar de modo: ${e.message}');
-    } catch (_) {
-      if (mounted) showMessage(context, 'No se pudo cambiar de modo. Inténtalo de nuevo.');
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     // La exploración de barberías es una experiencia exclusiva para clientes.
@@ -578,19 +622,13 @@ class _MainShellState extends State<MainShell> {
         ? <Widget>[
             const ProfessionalHomePage(),
             BookingPage(professionalMode: professionalMode),
-            ProfilePage(
-              professionalMode: professionalMode,
-              onModeChanged: (value) => changeMode(value),
-            ),
+            ProfilePage(professionalMode: professionalMode),
           ]
         : <Widget>[
             HomePage(onExplore: () => setState(() => selected = 1)),
             const ExplorePage(),
             BookingPage(professionalMode: professionalMode),
-            ProfilePage(
-              professionalMode: professionalMode,
-              onModeChanged: (value) => changeMode(value),
-            ),
+            ProfilePage(professionalMode: professionalMode),
           ];
     final destinations = professionalMode
         ? const <NavigationDestination>[
@@ -2089,7 +2127,7 @@ class _BookingPageState extends State<BookingPage> {
                     Row(children: [
                       const Icon(Icons.calendar_today_rounded, color: gold, size: 15),
                       const SizedBox(width: 8),
-                      Expanded(child: Text(selectedDay == null ? 'CALENDARIO DE CITAS' : monthLabel(selectedDay!), style: const TextStyle(color: gold, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.35, decoration: TextDecoration.none))),
+                      Expanded(child: Text(selectedDay == null ? (widget.professionalMode ? 'AGENDA DE CLIENTES' : 'CALENDARIO DE CITAS') : monthLabel(selectedDay!), style: const TextStyle(color: gold, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.35, decoration: TextDecoration.none))),
                       TextButton(
                         onPressed: () async {
                           final picked = await showDatePicker(
@@ -2122,16 +2160,16 @@ class _BookingPageState extends State<BookingPage> {
                     Row(children: [
                       const Icon(Icons.auto_awesome_rounded, color: Color(0xFFF3D99A), size: 13),
                       const SizedBox(width: 6),
-                      Expanded(child: Text(selectedDay == null ? 'Consulta todas tus reservas o elige un día.' : 'Mostrando citas del día seleccionado.', style: const TextStyle(color: Color(0xFFC2B5A2), fontSize: 10))),
+                      Expanded(child: Text(selectedDay == null ? (widget.professionalMode ? 'Revisa las citas de tus clientes o elige un día.' : 'Consulta todas tus reservas o elige un día.') : 'Mostrando citas del día seleccionado.', style: const TextStyle(color: Color(0xFFC2B5A2), fontSize: 10))),
                       if (selectedDay != null) GestureDetector(onTap: () => setState(() => selectedDay = null), child: const Text('LIMPIAR', style: TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900))),
                     ]),
                   ]),
                 ),
                 const SizedBox(height: 20),
                 Row(children: [
-                  const Expanded(child: Text('TU AGENDA', style: TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: -.2))),
+                  Expanded(child: Text(widget.professionalMode ? 'SOLICITUDES DE CLIENTES' : 'TU AGENDA', style: const TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: -.2, decoration: TextDecoration.none))),
                   if (!snap.hasError && snap.connectionState == ConnectionState.done)
-                    Text('${visibleRows.length} ${visibleRows.length == 1 ? 'CITA' : 'CITAS'}', style: const TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1)),
+                    Text('${visibleRows.length} ${widget.professionalMode ? (visibleRows.length == 1 ? 'SOLICITUD' : 'SOLICITUDES') : (visibleRows.length == 1 ? 'CITA' : 'CITAS')}', style: const TextStyle(color: gold, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1, decoration: TextDecoration.none)),
                 ]),
                 const SizedBox(height: 11),
                 SingleChildScrollView(
@@ -2161,7 +2199,7 @@ class _BookingPageState extends State<BookingPage> {
                 else if (snap.hasError)
                   const EmptyPanel(title: 'No pudimos cargar las reservas', detail: 'Desliza hacia abajo para volver a intentarlo.')
                 else if (scopedRows.isEmpty)
-                  EmptyPanel(title: widget.professionalMode ? 'Tu agenda está despejada' : 'Todavía no tienes citas', detail: widget.professionalMode ? 'Cuando llegue una solicitud para tu barbería o para ti como profesional, aparecerá aquí.' : 'Cuando reserves un servicio, aparecerá aquí.')
+                  EmptyPanel(title: widget.professionalMode ? 'Aún no tienes solicitudes' : 'Todavía no tienes citas', detail: widget.professionalMode ? 'Las solicitudes de reserva de tus clientes aparecerán aquí para que puedas revisarlas y organizar tu jornada.' : 'Cuando reserves un servicio, aparecerá aquí.')
                 else if (visibleRows.isEmpty)
                   EmptyPanel(title: 'No hay citas para este filtro', detail: 'Prueba con otro día o cambia el estado seleccionado.', action: 'VER TODAS', onAction: () => setState(() { selectedDay = null; statusFilter = 'Todas'; }))
                 else
@@ -2335,8 +2373,7 @@ class _BookingAction extends StatelessWidget {
 
 class ProfilePage extends StatefulWidget {
   final bool professionalMode;
-  final ValueChanged<bool>? onModeChanged;
-  const ProfilePage({super.key, this.professionalMode = false, this.onModeChanged});
+  const ProfilePage({super.key, this.professionalMode = false});
   @override
   State<ProfilePage> createState() => _ProfilePageState();
 }
@@ -2492,27 +2529,28 @@ class _ProfilePageState extends State<ProfilePage> {
             profileAction(icon: Icons.content_cut_rounded, title: 'Gestionar mis servicios', detail: 'Actualiza servicios, precios y duración', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ManageServicesPage()))),
             profileAction(icon: Icons.account_balance_rounded, title: 'Configurar Pago Móvil', detail: 'Publica los datos de pago de tu negocio', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BusinessPaymentInfoPage()))),
           ],
-          sectionLabel('PREFERENCIAS', 'Modo de uso'),
+          sectionLabel('SESIÓN Y SEGURIDAD', 'Tu espacio actual'),
           Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF332C23), Color(0xFF2A2117)]), borderRadius: BorderRadius.circular(22), border: Border.all(color: gold.withValues(alpha: .15))),
-            child: Column(children: [
-              Row(children: [
-                Container(width: 42, height: 42, decoration: BoxDecoration(color: gold.withValues(alpha: .13), borderRadius: BorderRadius.circular(14)), child: Icon(widget.professionalMode ? Icons.storefront_rounded : Icons.person_rounded, color: gold)),
-                const SizedBox(width: 11),
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(widget.professionalMode ? 'Modo profesional activo' : 'Modo cliente activo', style: const TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w900)),
-                  const SizedBox(height: 3),
-                  const Text('Puedes cambiar de experiencia cuando quieras.', style: TextStyle(color: muted, fontSize: 10)),
-                ])),
-              ]),
-              const SizedBox(height: 13),
-              SizedBox(width: double.infinity, child: OutlinedButton.icon(
-                onPressed: widget.onModeChanged == null ? null : () => widget.onModeChanged!(!widget.professionalMode),
-                icon: Icon(widget.professionalMode ? Icons.person_outline_rounded : Icons.storefront_outlined, color: gold),
-                label: Text(widget.professionalMode ? 'Cambiar a modo cliente' : 'Cambiar a modo profesional', textAlign: TextAlign.center),
-                style: OutlinedButton.styleFrom(foregroundColor: gold, side: BorderSide(color: gold.withValues(alpha: .38))),
-              )),
+            padding: const EdgeInsets.all(15),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(colors: [Color(0xFF332C23), Color(0xFF2A2117)]),
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: gold.withValues(alpha: .18)),
+            ),
+            child: Row(children: [
+              Container(
+                width: 43, height: 43,
+                decoration: BoxDecoration(color: gold.withValues(alpha: .13), borderRadius: BorderRadius.circular(14)),
+                child: Icon(widget.professionalMode ? Icons.storefront_rounded : Icons.person_rounded, color: gold),
+              ),
+              const SizedBox(width: 12),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(widget.professionalMode ? 'Modo profesional activo' : 'Modo cliente activo',
+                  style: const TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 4),
+                const Text('Tu experiencia queda fija durante esta sesión. Para entrar al otro espacio, cierra sesión y vuelve a iniciar eligiendo el modo.',
+                  style: TextStyle(color: muted, fontSize: 10, height: 1.4)),
+              ])),
             ]),
           ),
           const SizedBox(height: 19),

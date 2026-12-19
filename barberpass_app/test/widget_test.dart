@@ -54,6 +54,12 @@ void main() {
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(app.theme?.brightness, Brightness.dark);
     expect(app.theme?.scaffoldBackgroundColor, const Color(0xFF241C13));
+    expect(app.theme?.datePickerTheme.headerBackgroundColor, const Color(0xFF19140F));
+    expect(app.theme?.datePickerTheme.headerForegroundColor, const Color(0xFFDDBB78));
+    expect(app.theme?.datePickerTheme.todayBorder?.color, const Color(0xFFDDBB78).withValues(alpha: .78));
+    expect(app.theme?.datePickerTheme.dividerColor, Colors.transparent);
+    expect(app.theme?.textTheme.bodyMedium?.decoration, TextDecoration.none);
+    expect(app.theme?.primaryTextTheme.bodyMedium?.decoration, TextDecoration.none);
 
     expect(find.text('STYLO'), findsOneWidget);
     expect(find.text('Tu mejor versión\nempieza aquí.'), findsOneWidget);
@@ -61,45 +67,72 @@ void main() {
     expect(find.text('Reservas'), findsOneWidget);
   });
 
-  testWidgets('El perfil de cliente no muestra herramientas profesionales', (
+  testWidgets('El inicio de sesión permite elegir un único modo de entrada', (
     WidgetTester tester,
   ) async {
-    tester.view.physicalSize = const Size(800, 2000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(body: ProfilePage(
-        professionalMode: false,
-        onModeChanged: (_) {},
-      )),
-    ));
+    await tester.pumpWidget(const MaterialApp(home: AuthScreen()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Cambiar a modo profesional'), findsOneWidget);
-    expect(find.text('HERRAMIENTAS'), findsNothing);
-    expect(find.text('Gestionar mis servicios'), findsNothing);
+    final clientChip = tester.widget<ChoiceChip>(
+      find.widgetWithText(ChoiceChip, 'Cliente'),
+    );
+    final professionalChip = tester.widget<ChoiceChip>(
+      find.widgetWithText(ChoiceChip, 'Profesional'),
+    );
+    expect(clientChip.selected, isTrue);
+    expect(professionalChip.selected, isFalse);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Profesional'));
+    await tester.pump();
+
+    expect(
+      tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Profesional')).selected,
+      isTrue,
+    );
+    expect(
+      tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Cliente')).selected,
+      isFalse,
+    );
+
+    await tester.ensureVisible(find.text('¿Eres nuevo en Stylo? · Crear cuenta'));
+    await tester.tap(find.text('¿Eres nuevo en Stylo? · Crear cuenta'));
+    await tester.pump();
+    expect(find.text('ELIGE TU EXPERIENCIA'), findsNothing);
+    expect(find.widgetWithText(ChoiceChip, 'Profesional'), findsNothing);
   });
 
-  testWidgets('El perfil profesional muestra sus herramientas y permite volver a cliente', (
+  testWidgets('El perfil de cliente no ofrece cambio de modo durante la sesión', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(800, 2000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
-    var switchedToClient = false;
     await tester.pumpWidget(MaterialApp(
-      home: Scaffold(body: ProfilePage(
-        professionalMode: true,
-        onModeChanged: (value) => switchedToClient = !value,
-      )),
+      home: Scaffold(body: ProfilePage(professionalMode: false)),
     ));
     await tester.pumpAndSettle();
 
+    expect(find.text('Modo cliente activo'), findsOneWidget);
+    expect(find.text('Tu experiencia queda fija durante esta sesión. Para entrar al otro espacio, cierra sesión y vuelve a iniciar eligiendo el modo.'), findsOneWidget);
+    expect(find.text('HERRAMIENTAS'), findsNothing);
+    expect(find.text('Gestionar mis servicios'), findsNothing);
+    expect(find.textContaining('Cambiar a modo'), findsNothing);
+  });
+
+  testWidgets('El perfil profesional conserva sus herramientas sin selector de cambio', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(body: ProfilePage(professionalMode: true)),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Modo profesional activo'), findsOneWidget);
     expect(find.text('HERRAMIENTAS'), findsOneWidget);
     expect(find.text('Gestionar mis servicios'), findsOneWidget);
-    expect(find.text('Cambiar a modo cliente'), findsOneWidget);
-
-    await tester.tap(find.text('Cambiar a modo cliente'));
-    expect(switchedToClient, isTrue);
+    expect(find.textContaining('Cambiar a modo'), findsNothing);
   });
 }
