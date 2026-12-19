@@ -67,6 +67,34 @@ void main() {
     expect(find.text('Reservas'), findsOneWidget);
   });
 
+  testWidgets('El inicio de sesión permite elegir un único modo de entrada', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: AuthScreen()));
+    await tester.pumpAndSettle();
+
+    final clientChip = tester.widget<ChoiceChip>(
+      find.widgetWithText(ChoiceChip, 'Cliente'),
+    );
+    final professionalChip = tester.widget<ChoiceChip>(
+      find.widgetWithText(ChoiceChip, 'Profesional'),
+    );
+    expect(clientChip.selected, isTrue);
+    expect(professionalChip.selected, isFalse);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Profesional'));
+    await tester.pump();
+
+    expect(
+      tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Profesional')).selected,
+      isTrue,
+    );
+    expect(
+      tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Cliente')).selected,
+      isFalse,
+    );
+  });
+
   testWidgets('El perfil de cliente no ofrece cambio de modo durante la sesión', (
     WidgetTester tester,
   ) async {
