@@ -2189,7 +2189,7 @@ class _BookingPageState extends State<BookingPage> {
                 else if (snap.hasError)
                   const EmptyPanel(title: 'No pudimos cargar las reservas', detail: 'Desliza hacia abajo para volver a intentarlo.')
                 else if (scopedRows.isEmpty)
-                  EmptyPanel(title: widget.professionalMode ? 'Tu agenda está despejada' : 'Todavía no tienes citas', detail: widget.professionalMode ? 'Cuando llegue una solicitud para tu barbería o para ti como profesional, aparecerá aquí.' : 'Cuando reserves un servicio, aparecerá aquí.')
+                  EmptyPanel(title: widget.professionalMode ? 'Tu agenda está despejada' : 'Todavía no tienes citas', detail: widget.professionalMode ? 'Las solicitudes de reserva de tus clientes aparecerán aquí para que puedas revisarlas y organizar tu jornada.' : 'Cuando reserves un servicio, aparecerá aquí.')
                 else if (visibleRows.isEmpty)
                   EmptyPanel(title: 'No hay citas para este filtro', detail: 'Prueba con otro día o cambia el estado seleccionado.', action: 'VER TODAS', onAction: () => setState(() { selectedDay = null; statusFilter = 'Todas'; }))
                 else
