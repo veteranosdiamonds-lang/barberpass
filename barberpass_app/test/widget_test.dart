@@ -58,6 +58,8 @@ void main() {
     expect(app.theme?.datePickerTheme.headerForegroundColor, const Color(0xFFDDBB78));
     expect(app.theme?.datePickerTheme.todayBorder?.color, const Color(0xFFDDBB78).withValues(alpha: .78));
     expect(app.theme?.datePickerTheme.dividerColor, Colors.transparent);
+    expect(app.theme?.textTheme.bodyMedium?.decoration, TextDecoration.none);
+    expect(app.theme?.primaryTextTheme.bodyMedium?.decoration, TextDecoration.none);
 
     expect(find.text('STYLO'), findsOneWidget);
     expect(find.text('Tu mejor versión\nempieza aquí.'), findsOneWidget);
