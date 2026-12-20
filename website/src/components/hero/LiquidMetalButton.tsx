@@ -1,5 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { LiquidMetal } from "@paper-design/shaders-react";
+import { useEffect, useState, type ComponentType, type ReactNode } from "react";
 
 type Props = {
   children: ReactNode;
@@ -16,18 +15,43 @@ function supportsWebGL() {
 }
 
 export default function LiquidMetalButton({ children, onClick }: Props) {
-  const [webgl, setWebgl] = useState(false);
+  const [Shader, setShader] = useState<ComponentType<any> | null>(null);
 
   useEffect(() => {
-    setWebgl(supportsWebGL());
+    const media = window.matchMedia("(min-width: 761px) and (prefers-reduced-motion: no-preference)");
+    let active = true;
+    let request = 0;
+
+    const loadShader = () => {
+      const currentRequest = ++request;
+      if (!media.matches || !supportsWebGL()) {
+        setShader(null);
+        return;
+      }
+
+      // Keep the WebGL shader out of the initial/mobile bundle.
+      void import("@paper-design/shaders-react")
+        .then(({ LiquidMetal }) => {
+          if (active && currentRequest === request) setShader(() => LiquidMetal);
+        })
+        .catch(() => {
+          if (active && currentRequest === request) setShader(null);
+        });
+    };
+
+    loadShader();
+    media.addEventListener("change", loadShader);
+    return () => {
+      active = false;
+      media.removeEventListener("change", loadShader);
+    };
   }, []);
 
   return (
     <button className="landing-primary landing-primary-shader" onClick={onClick}>
       <span className="liquid-metal-surface" aria-hidden="true">
-        <span className="liquid-metal-fallback" />
-        {webgl ? (
-          <LiquidMetal
+        {Shader ? (
+          <Shader
             colorBack="#8f6d3e"
             colorTint="#f0d8aa"
             speed={0.34}
@@ -42,7 +66,9 @@ export default function LiquidMetalButton({ children, onClick }: Props) {
             shape="circle"
             style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
           />
-        ) : null}
+        ) : (
+          <span className="liquid-metal-fallback" />
+        )}
       </span>
       <span className="landing-primary-content">{children}</span>
     </button>
