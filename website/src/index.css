@@ -171,3 +171,116 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
   .shop-image { height:205px; }
 }
 @media(prefers-reduced-motion:reduce) { .mode-card,.mode-photo,.shop-card,.magic-bento-card { transition:none!important; } }
+
+
+/* Impeccable refinement — preserve Stylo's charcoal/champagne identity. */
+:root {
+  --background: 30 5% 6%;
+  --foreground: 40 25% 92%;
+  --card: 30 5% 9%;
+  --card-foreground: 40 25% 92%;
+  --primary: 38 47% 60%;
+  --primary-foreground: 30 25% 10%;
+  --muted: 35 7% 15%;
+  --muted-foreground: 35 10% 66%;
+  --border: 40 8% 22%;
+  --input: 40 8% 22%;
+  --ring: 38 47% 60%;
+}
+html { scroll-behavior: smooth; }
+body, button, input, select, textarea {
+  font-family: "Manrope", system-ui, sans-serif;
+}
+body { font-size: 15px; line-height: 1.55; }
+.font-display { font-family: "Manrope", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.font-editorial { font-family: "Playfair Display", Georgia, serif; }
+.editorial-title {
+  max-width: 11ch;
+  font-family: "Manrope", system-ui, sans-serif;
+  font-size: clamp(48px, 7vw, 88px);
+  font-weight: 650;
+  letter-spacing: -.045em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.section-title { text-wrap: balance; }
+.gate { background: #10100e; }
+
+/* Metrics read as one dashboard instrument, not four interchangeable cards. */
+.page-content > .mt-8.grid.gap-4.sm\\:grid-cols-2.xl\\:grid-cols-4 > div {
+  border: 0;
+  border-top: 1px solid rgba(199,163,106,.28);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.page-content > .mt-8.grid.gap-4.sm\\:grid-cols-2.xl\\:grid-cols-4 > div > div {
+  padding: 17px 0 20px;
+}
+.page-content > .mt-8.grid.gap-4.sm\\:grid-cols-2.xl\\:grid-cols-4 > div svg {
+  color: #c7a36a;
+  opacity: .78;
+}
+
+/* Services become a calm editorial list instead of a grid of identical icon cards. */
+.magic-bento-grid { grid-template-columns: minmax(0,1fr) !important; gap: 0 !important; }
+.magic-bento-card {
+  grid-column: auto !important;
+  display: block;
+  min-height: 0;
+  overflow: visible;
+  border: 0;
+  border-bottom: 1px solid rgba(255,255,255,.11);
+  border-radius: 0;
+  background: transparent;
+  padding: 22px 0;
+  box-shadow: none;
+  transform: none;
+}
+.magic-bento-card:hover {
+  border-color: rgba(199,163,106,.45);
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+.magic-bento-card > div[aria-hidden="true"] { display: none; }
+.magic-bento-card > div:first-child {
+  position: absolute;
+  top: 24px;
+  right: 0;
+  display: flex;
+  margin: 0;
+}
+.magic-bento-card > div:first-child > div { display: none; }
+.magic-bento-card > div:last-child { margin-top: 0; padding-right: 76px; }
+.magic-bento-card h3 { font-size: 18px; font-weight: 650; letter-spacing: -.025em; }
+.magic-bento-card p { max-width: 62ch; color: #b7ad9c; font-size: 13px; line-height: 1.65; }
+.magic-bento-card > div:last-child > div {
+  max-width: 420px;
+  border-top: 0;
+  padding-top: 10px;
+}
+.magic-bento-card > div:last-child > div > span:first-child { color: #b7ad9c; }
+.magic-bento-card > div:first-child > span {
+  border: 0;
+  padding: 0;
+  color: #c7a36a;
+  font-size: 10px;
+}
+.welcome-banner { box-shadow: none; }
+.banner-orbit { display: none; }
+.shop-card { box-shadow: none; }
+.shop-card:hover { box-shadow: none; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid #e5c58e;
+  outline-offset: 3px;
+}
+::selection { background: rgba(199,163,106,.35); color: #fff8ec; }
+@media (max-width: 760px) {
+  .page-content > .mt-8.grid.gap-4.sm\\:grid-cols-2.xl\\:grid-cols-4 { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .magic-bento-card { padding: 19px 0; }
+  .magic-bento-card > div:last-child { padding-right: 64px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
