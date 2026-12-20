@@ -25,6 +25,7 @@ export default function LiquidMetalButton({ children, onClick }: Props) {
   return (
     <button className="landing-primary landing-primary-shader" onClick={onClick}>
       <span className="liquid-metal-surface" aria-hidden="true">
+        <span className="liquid-metal-fallback" />
         {webgl ? (
           <LiquidMetal
             colorBack="#8f6d3e"
@@ -41,9 +42,7 @@ export default function LiquidMetalButton({ children, onClick }: Props) {
             shape="circle"
             style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
           />
-        ) : (
-          <span className="liquid-metal-fallback" />
-        )}
+        ) : null}
       </span>
       <span className="landing-primary-content">{children}</span>
     </button>
