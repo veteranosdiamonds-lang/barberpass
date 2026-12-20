@@ -77,17 +77,60 @@ export default function MotionDirector() {
         ".landing-intro, .landing-split, .landing-editorial, .landing-steps, .landing-quote, .landing-entry"
       );
       sections.forEach((section) => {
-        gsap.fromTo(
-          section,
-          { autoAlpha: 0, y: 18 },
-          {
-            autoAlpha: 1,
-            y: 0,
-            duration: 0.56,
-            ease: "power3.out",
-            scrollTrigger: { trigger: section, start: "top 86%", once: true },
-          }
+        const splitImage = section.querySelector<HTMLElement>(".landing-split-image");
+        const copyItems = section.querySelectorAll<HTMLElement>(
+          ".landing-split-copy .eyebrow, .landing-split-copy h2, .landing-split-copy > p, .landing-split-copy li, .landing-split-copy .landing-text-link"
         );
+        const reveal = gsap.timeline({
+          scrollTrigger: { trigger: section, start: "top 82%", once: true },
+          defaults: { ease: "power3.out" },
+        });
+        reveal.fromTo(
+          section,
+          { autoAlpha: 0, y: 30 },
+          { autoAlpha: 1, y: 0, duration: 0.72 }
+        );
+        if (copyItems.length) {
+          reveal.fromTo(
+            copyItems,
+            { autoAlpha: 0, y: 22 },
+            { autoAlpha: 1, y: 0, duration: 0.58, stagger: 0.075 },
+            "-=0.42"
+          );
+        }
+        if (splitImage) {
+          reveal.fromTo(
+            splitImage,
+            { clipPath: "inset(0 8% 0 8%)", scale: 1.055 },
+            { clipPath: "inset(0 0% 0 0%)", scale: 1, duration: 1.05 },
+            "-=0.72"
+          );
+          gsap.to(splitImage, {
+            backgroundPosition: "50% 62%",
+            ease: "none",
+            scrollTrigger: {
+              trigger: section,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.8,
+            },
+          });
+        }
+      });
+
+      gsap.utils.toArray<HTMLElement>(".landing-hero-visual").forEach((visual) => {
+        gsap.to(visual, {
+          backgroundPosition: "50% 58%",
+          ease: "none",
+          scrollTrigger: { trigger: ".landing-hero", start: "top top", end: "bottom top", scrub: 0.8 },
+        });
+      });
+
+      gsap.utils.toArray<HTMLElement>(".shop-card").forEach((card) => {
+        const image = card.querySelector<HTMLElement>(".shop-image");
+        if (!image) return;
+        card.addEventListener("pointerenter", () => gsap.to(image, { scale: 1.045, duration: 0.55, ease: "power3.out" }));
+        card.addEventListener("pointerleave", () => gsap.to(image, { scale: 1, duration: 0.65, ease: "power3.out" }));
       });
 
       document.querySelectorAll<HTMLElement>("[data-count]").forEach(animateCounter);
