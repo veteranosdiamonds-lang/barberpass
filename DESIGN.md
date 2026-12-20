@@ -588,7 +588,7 @@ Never introduce Apple's Action Blue as a Stylo brand color. Keep champagne as th
 ## Typography adaptation
 
 - Display: Manrope, system-ui, sans-serif; 600 weight, tight tracking (approximately -0.04em), fluid 40–76px.
-- Body and interface: DM Sans, system-ui, sans-serif; 400–600 weight, 15–17px, line-height 1.5.
+- Body and interface: Manrope, system-ui, sans-serif; 400–700 weight, 15–17px, line-height 1.5. Remove the generic DM Sans fallback.
 - Editorial emphasis: Playfair Display italic, used sparingly for a word or short phrase, not entire interface headings.
 - Preserve the existing S. brand mark and STYLO wordmark.
 
