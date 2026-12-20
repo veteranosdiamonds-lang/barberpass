@@ -7,6 +7,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./components/ui/table";
 import { BentoCard, BentoGrid } from "./components/ui/bento-grid";
 import { Marquee } from "./components/ui/marquee";
+import SplitText from "./components/reactbits/SplitText";
+import Silk from "./components/reactbits/Silk";
 
 type Mode = "client" | "pro";
 const shops = [
@@ -35,9 +37,10 @@ function ModeGate({ onChoose }: { onChoose: (mode: Mode) => void }) {
     </header>
 
     <section className="landing-hero">
+      <div className="landing-silk-bg" aria-hidden="true"><Silk color="#8f6d3e" sheenColor="#d6b77e" speed={0.32} scale={1.15} noiseIntensity={0.018} rotation={-0.22} sheen={0.22} depth={0.12} glow={0.08} wave={0.18} variation={0.12} mouseInteraction={false} paused={false} dpr={1} /></div>
       <div className="landing-hero-copy">
         <div className="eyebrow"><span/> UNA NUEVA CULTURA DEL CUIDADO PERSONAL</div>
-        <h1 className="landing-title">Tu estilo merece<br/><em>su propio lugar.</em></h1>
+        <h1 className="landing-title" aria-label="Tu estilo merece su propio lugar."><span className="landing-title-line"><SplitText text="Tu estilo merece" tag="span" className="landing-title-animated" splitType="chars" delay={42} duration={0.72} effect="wave" trigger="load" textAlign="left" accentColor="#d4b27b" /></span><span className="landing-title-line landing-title-line-accent"><SplitText text="su propio lugar." tag="span" className="landing-title-animated" splitType="chars" delay={48} duration={0.78} effect="wave" trigger="load" textAlign="left" accentColor="#d4b27b" /></span></h1>
         <p className="landing-lead">Descubre barberías con identidad, conecta con profesionales y organiza tu próxima visita desde un solo espacio.</p>
         <div className="landing-actions">
           <button className="landing-primary" onClick={()=>onChoose("client")}>Descubrir barberías <ArrowUpRight size={16}/></button>
