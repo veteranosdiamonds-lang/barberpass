@@ -3,6 +3,7 @@ import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import MotionDirector from "./components/motion/MotionDirector";
 import HeroObject from "./components/hero/HeroObject";
 import LiquidMetalButton from "./components/hero/LiquidMetalButton";
+import Silk from "./components/reactbits/Silk";
 import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Bell, CalendarDays, Check, ChevronDown, Clock3, Compass, CreditCard, Filter, LayoutDashboard, LogOut, MapPin, Menu, MoreHorizontal, Plus, Search, Scissors, Settings, ShieldCheck, Sparkles, Star, Users, Wallet, X } from "lucide-react";
 import { Button } from "./components/ui/button";
 import { Input } from "./components/ui/input";
@@ -39,6 +40,7 @@ function ModeGate({ onChoose }: { onChoose: (mode: Mode) => void }) {
     </header>
 
     <section className="landing-hero">
+      <div className="landing-silk-bg" aria-hidden="true"><Silk speed={0.28} scale={1.25} color="#9b7b4c" sheenColor="#e5c58e" noiseIntensity={0.55} sheen={0.42} depth={0.42} glow={0.2} ripple={0.45} wave={0.35} dpr={1} /></div>
       
       <div className="landing-hero-copy">
         <div className="eyebrow"><span/> UNA NUEVA CULTURA DEL CUIDADO PERSONAL</div>
