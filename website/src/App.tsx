@@ -28,6 +28,7 @@ const appointments = [
 ];
 function Brand() { return <div className="flex items-center gap-3"><div className="brand-mark">S<span>.</span></div><div><div className="font-display text-[15px] font-extrabold tracking-[.22em]">STYLO</div><div className="text-[8px] tracking-[.22em] text-[#9d8c70]">TU ESTILO. TU TIEMPO.</div></div></div>; }
 function ModeGate({ onChoose }: { onChoose: (mode: Mode) => void }) {
+  const goToModes = () => document.getElementById("stylo-modes")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   return <main className="stylo-landing">
     <header className="landing-nav">
       <Brand />
