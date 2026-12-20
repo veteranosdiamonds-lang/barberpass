@@ -120,15 +120,15 @@ function ModeGate({ onChoose }: { onChoose: (mode: Mode) => void }) {
       <div className="landing-vertical-note">TU ESTILO. TU TIEMPO. — 2026</div>
     </section>
 
-    <section className="landing-intro" id="stylo-experience">
+    <motion.section className="landing-intro" id="stylo-experience" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.18 }} transition={{ type: "spring", stiffness: 300, damping: 24, mass: 0.82, bounce: 0.12 }}>
       <div className="eyebrow"><span/> MÁS QUE UNA RESERVA</div>
       <div className="landing-intro-grid">
         <h2>Un buen corte<br/>empieza <em>conectando.</em></h2>
         <p>Stylo reúne en un mismo lugar el descubrimiento de barberías, la elección de servicios y la gestión de citas. Menos vueltas para encontrar tu espacio. Más claridad para llevar tu negocio.</p>
       </div>
-    </section>
+    </motion.section>
 
-    <section className="landing-split" id="stylo-clients">
+    <motion.section className="landing-split" id="stylo-clients" initial={{ opacity: 0, x: -22 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.18 }} transition={{ type: "spring", stiffness: 280, damping: 25, mass: 0.85, bounce: 0.1 }}>
       <div className="landing-split-image client-image" role="img" aria-label="Experiencia de corte en una barbería"/>
       <div className="landing-split-copy">
         <div className="eyebrow"><span/> PARA QUIENES BUSCAN SU ESTILO</div>
@@ -137,9 +137,9 @@ function ModeGate({ onChoose }: { onChoose: (mode: Mode) => void }) {
         <ul><li><Compass size={17}/> Descubre barberías y sus propuestas</li><li><Scissors size={17}/> Compara servicios antes de elegir</li><li><CalendarDays size={17}/> Organiza tus próximas reservas</li></ul>
         <button className="landing-text-link" onClick={()=>onChoose("client")}>Entrar como cliente <ArrowUpRight size={16}/></button>
       </div>
-    </section>
+    </motion.section>
 
-    <section className="landing-editorial" aria-label="Selección de barberías de ejemplo">
+    <motion.section className="landing-editorial" aria-label="Selección de barberías de ejemplo" initial={{ opacity: 0, y: 16, scale: 0.99 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} viewport={{ once: true, amount: 0.18 }} transition={{ type: "spring", stiffness: 320, damping: 26, mass: 0.8, bounce: 0.1 }}>
       <div className="eyebrow"><span/> ESPACIOS CON PERSONALIDAD</div>
       <div className="landing-editorial-head"><h2>La próxima parada<br/><em>de tu estilo.</em></h2><p>Una muestra de los espacios que puedes descubrir en Stylo.</p></div>
       <div className="landing-place-list">
@@ -148,9 +148,9 @@ function ModeGate({ onChoose }: { onChoose: (mode: Mode) => void }) {
         <div><span>03</span><strong>Casa de Barbería</strong><small>Altamira · Caracas</small><b>04.9</b></div>
       </div>
       <p className="landing-demo-note">Nombres, ubicaciones y valoraciones ilustrativas de la demostración.</p>
-    </section>
+    </motion.section>
 
-    <section className="landing-split pro-section" id="stylo-pros">
+    <motion.section className="landing-split pro-section" id="stylo-pros" initial={{ opacity: 0, x: 22 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.18 }} transition={{ type: "spring", stiffness: 280, damping: 25, mass: 0.85, bounce: 0.1 }}>
       <div className="landing-split-copy">
         <div className="eyebrow"><span/> PARA QUIENES HACEN DEL ESTILO SU OFICIO</div>
         <h2>Tu talento al frente.<br/><em>Tu negocio en orden.</em></h2>
@@ -159,9 +159,9 @@ function ModeGate({ onChoose }: { onChoose: (mode: Mode) => void }) {
         <button className="landing-text-link" onClick={()=>onChoose("pro")}>Entrar como profesional <ArrowUpRight size={16}/></button>
       </div>
       <div className="landing-split-image pro-image" role="img" aria-label="Estación de trabajo de un barbero profesional"/>
-    </section>
+    </motion.section>
 
-    <section className="landing-steps">
+    <motion.section className="landing-steps" initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.18 }} transition={{ type: "spring", stiffness: 300, damping: 24, mass: 0.82, bounce: 0.12 }}>
       <div className="eyebrow"><span/> SENCILLO DESDE EL PRIMER PASO</div>
       <h2>Conecta. Elige.<br/><em>Haz que suceda.</em></h2>
       <div className="landing-step-grid">
@@ -170,15 +170,15 @@ function ModeGate({ onChoose }: { onChoose: (mode: Mode) => void }) {
         <article><span>03</span><h3>Solicita</h3><p>Propón una fecha y hora para que el negocio confirme disponibilidad.</p></article>
       </div>
       <p className="landing-demo-note">Las solicitudes de esta versión son demostrativas; la disponibilidad real requiere conexión con el negocio.</p>
-    </section>
+    </motion.section>
 
-    <section className="landing-quote">
+    <motion.section className="landing-quote" initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.18 }} transition={{ type: "spring", stiffness: 340, damping: 28, mass: 0.8, bounce: 0.08 }}>
       <div className="eyebrow"><span/> STYLO / FILOSOFÍA</div>
       <p>El estilo no es solo cómo te ves.<br/><em>También es cómo eliges vivirlo.</em></p>
       <span>STYLO — TU ESTILO. TU TIEMPO.</span>
-    </section>
+    </motion.section>
 
-    <section className="landing-entry" id="stylo-modes">
+    <motion.section className="landing-entry" id="stylo-modes" initial={{ opacity: 0, y: 24, scale: 0.985 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} viewport={{ once: true, amount: 0.18 }} transition={{ type: "spring", stiffness: 300, damping: 23, mass: 0.82, bounce: 0.14 }}>
       <div className="landing-entry-heading">
         <div>
           <div className="eyebrow"><span/> COMIENZA POR TU ESPACIO</div>
@@ -188,22 +188,22 @@ function ModeGate({ onChoose }: { onChoose: (mode: Mode) => void }) {
         <span className="landing-entry-index">ELIGE TU ACCESO <ArrowDownRight size={15}/></span>
       </div>
       <div className="landing-mode-grid">
-        <button className="landing-mode-card mode-card-client" aria-label="Entrar a Stylo como cliente" onClick={()=>onChoose("client")}>
+        <motion.button className="landing-mode-card mode-card-client" aria-label="Entrar a Stylo como cliente" onClick={()=>onChoose("client")} whileHover={{ y: -6, scale: 1.012 }} whileTap={{ scale: 0.99 }} transition={{ type: "spring", stiffness: 340, damping: 23, bounce: 0.14 }}>
           <span className="mode-card-kicker">01 <i/> EXPERIENCIA PERSONAL</span>
           <strong>Soy cliente<span>.</span></strong>
           <small>Descubre barberías, compara servicios y organiza tus reservas.</small>
           <b>ENTRAR COMO CLIENTE <ArrowUpRight size={16}/></b>
           <span className="mode-card-watermark">S</span>
-        </button>
-        <button className="landing-mode-card mode-card-pro" aria-label="Entrar a Stylo como profesional" onClick={()=>onChoose("pro")}>
+        </motion.button>
+        <motion.button className="landing-mode-card mode-card-pro" aria-label="Entrar a Stylo como profesional" onClick={()=>onChoose("pro")} whileHover={{ y: -6, scale: 1.012 }} whileTap={{ scale: 0.99 }} transition={{ type: "spring", stiffness: 340, damping: 23, bounce: 0.14 }}>
           <span className="mode-card-kicker">02 <i/> ESPACIO DE NEGOCIO</span>
           <strong>Soy profesional<span>.</span></strong>
           <small>Gestiona tu agenda, clientes y servicios desde un solo lugar.</small>
           <b>ENTRAR AL PANEL <ArrowUpRight size={16}/></b>
           <span className="mode-card-watermark">S</span>
-        </button>
+        </motion.button>
       </div>
-    </section>
+    </motion.section>
 
     <footer className="landing-footer"><Brand/><span>© 2026 STYLO</span><span>HECHO CON VISIÓN EN VENEZUELA</span></footer>
   </main>;
