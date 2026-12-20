@@ -73,49 +73,23 @@ export default function MotionDirector() {
         });
       }
 
+      // Motion for React owns section entrances; GSAP is retained for image depth only.
       const sections = gsap.utils.toArray<HTMLElement>(
         ".landing-intro, .landing-split, .landing-editorial, .landing-steps, .landing-quote, .landing-entry"
       );
       sections.forEach((section) => {
         const splitImage = section.querySelector<HTMLElement>(".landing-split-image");
-        const copyItems = section.querySelectorAll<HTMLElement>(
-          ".landing-split-copy .eyebrow, .landing-split-copy h2, .landing-split-copy > p, .landing-split-copy li, .landing-split-copy .landing-text-link"
-        );
-        const reveal = gsap.timeline({
-          scrollTrigger: { trigger: section, start: "top 82%", once: true },
-          defaults: { ease: "power3.out" },
+        if (!splitImage) return;
+        gsap.to(splitImage, {
+          backgroundPosition: "50% 62%",
+          ease: "none",
+          scrollTrigger: {
+            trigger: section,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 0.8,
+          },
         });
-        reveal.fromTo(
-          section,
-          { autoAlpha: 0, y: 30 },
-          { autoAlpha: 1, y: 0, duration: 0.72 }
-        );
-        if (copyItems.length) {
-          reveal.fromTo(
-            copyItems,
-            { autoAlpha: 0, y: 22 },
-            { autoAlpha: 1, y: 0, duration: 0.58, stagger: 0.075 },
-            "-=0.42"
-          );
-        }
-        if (splitImage) {
-          reveal.fromTo(
-            splitImage,
-            { clipPath: "inset(0 8% 0 8%)", scale: 1.055 },
-            { clipPath: "inset(0 0% 0 0%)", scale: 1, duration: 1.05 },
-            "-=0.72"
-          );
-          gsap.to(splitImage, {
-            backgroundPosition: "50% 62%",
-            ease: "none",
-            scrollTrigger: {
-              trigger: section,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 0.8,
-            },
-          });
-        }
       });
 
       gsap.utils.toArray<HTMLElement>(".landing-hero-visual").forEach((visual) => {
