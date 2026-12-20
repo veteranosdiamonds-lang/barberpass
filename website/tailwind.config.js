@@ -11,7 +11,7 @@ export default {
       border: "hsl(var(--border))", input: "hsl(var(--input))", ring: "hsl(var(--ring))"
     },
     borderRadius: { xl: "var(--radius)", lg: "calc(var(--radius) - 2px)", md: "calc(var(--radius) - 4px)" },
-    fontFamily: { sans: ["DM Sans", "sans-serif"], display: ["Manrope", "sans-serif"], editorial: ["Playfair Display", "serif"] }
+    fontFamily: { sans: ["Manrope", "sans-serif"], display: ["Manrope", "sans-serif"], editorial: ["Playfair Display", "serif"] }
   }},
   plugins: []
 };
