@@ -41,6 +41,7 @@ export default function MotionDirector() {
         duration: 0.82,
         smoothWheel: true,
         syncTouch: false,
+        anchors: true,
       });
       const updateScroll = () => ScrollTrigger.update();
       const tick = (time: number) => lenis.raf(time * 1000);
