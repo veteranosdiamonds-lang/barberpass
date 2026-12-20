@@ -203,7 +203,7 @@ body { font-size: 15px; line-height: 1.55; }
   line-height: 1.02;
   text-wrap: balance;
 }
-.section-title { text-wrap: balance; }
+.section-title { text-wrap: balance; letter-spacing: -.03em; }
 .gate { background: #10100e; }
 
 /* Metrics read as one dashboard instrument, not four interchangeable cards. */
@@ -253,7 +253,7 @@ body { font-size: 15px; line-height: 1.55; }
 }
 .magic-bento-card > div:first-child > div { display: none; }
 .magic-bento-card > div:last-child { margin-top: 0; padding-right: 76px; }
-.magic-bento-card h3 { font-size: 18px; font-weight: 650; letter-spacing: -.025em; }
+.magic-bento-card h3 { font-size: 18px; font-weight: 600; letter-spacing: -.025em; }
 .magic-bento-card p { max-width: 62ch; color: #b7ad9c; font-size: 13px; line-height: 1.65; }
 .magic-bento-card > div:last-child > div {
   max-width: 420px;
@@ -267,7 +267,7 @@ body { font-size: 15px; line-height: 1.55; }
   color: #c7a36a;
   font-size: 10px;
 }
-.welcome-banner { box-shadow: none; }
+.page-content .bg-gradient-to-t { background-image: none; background-color: #c7a36a; }\n.welcome-banner { box-shadow: none; }
 .banner-orbit { display: none; }
 .shop-card { box-shadow: none; }
 .shop-card:hover { box-shadow: none; }
