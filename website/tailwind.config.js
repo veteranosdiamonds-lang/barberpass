@@ -1,3 +1,5 @@
+import tailwindcssAnimate from "tailwindcss-animate";
+
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: ["class"],
@@ -13,5 +15,5 @@ export default {
     borderRadius: { xl: "var(--radius)", lg: "calc(var(--radius) - 2px)", md: "calc(var(--radius) - 4px)" },
     fontFamily: { sans: ["Manrope", "sans-serif"], display: ["Manrope", "sans-serif"], editorial: ["Playfair Display", "serif"] }
   }},
-  plugins: [require("tailwindcss-animate")]
+  plugins: [tailwindcssAnimate]
 };
