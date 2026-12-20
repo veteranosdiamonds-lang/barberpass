@@ -22,7 +22,106 @@ const appointments = [
 ];
 function Brand() { return <div className="flex items-center gap-3"><div className="brand-mark">S<span>.</span></div><div><div className="font-display text-[15px] font-extrabold tracking-[.22em]">STYLO</div><div className="text-[8px] tracking-[.22em] text-[#9d8c70]">TU ESTILO. TU TIEMPO.</div></div></div>; }
 function ModeGate({ onChoose }: { onChoose: (mode: Mode) => void }) {
-  return <main className="gate min-h-screen px-5 py-10"><div className="mx-auto flex max-w-6xl items-center justify-between"><Brand/><span className="hidden text-[10px] tracking-[.22em] text-muted-foreground sm:block">UNA NUEVA CULTURA DEL CUIDADO PERSONAL</span></div><div className="mx-auto grid max-w-6xl items-center gap-14 py-16 lg:grid-cols-[.85fr_1.15fr] lg:py-24"><div><div className="eyebrow"><span/> BIENVENIDO A STYLO</div><h1 className="editorial-title mt-7">Tu estilo.<br/><em>Tu espacio.</em></h1><p className="mt-7 max-w-md text-[15px] leading-8 text-[#b7ad9c]">Una experiencia creada para conectar personas, profesionales y barberías extraordinarias.</p><div className="mt-9 flex items-center gap-3 text-xs text-[#bda477]"><Sparkles size={15}/> Descubre una forma diferente de vivir la barbería.</div></div><div className="grid gap-4 sm:grid-cols-2"><button onClick={() => onChoose("client")} className="mode-card group text-left"><div className="mode-photo client-photo"/><div className="relative z-10 p-7"><span className="text-[9px] tracking-[.2em] text-[#d8bd8e]">01 / EXPERIENCIA PERSONAL</span><h2 className="mt-16 font-editorial text-4xl">Soy cliente<span className="text-gold">.</span></h2><p className="mt-3 text-sm leading-6 text-[#c4b9a7]">Descubre barberías, encuentra profesionales y reserva tu próxima cita.</p><span className="mt-8 inline-flex items-center gap-3 text-xs font-bold text-gold">ENTRAR COMO CLIENTE <ArrowUpRight size={15}/></span></div></button><button onClick={() => onChoose("pro")} className="mode-card group text-left"><div className="mode-photo pro-photo"/><div className="relative z-10 p-7"><span className="text-[9px] tracking-[.2em] text-[#d8bd8e]">02 / ESPACIO DE NEGOCIO</span><h2 className="mt-16 font-editorial text-4xl">Soy profesional<span className="text-gold">.</span></h2><p className="mt-3 text-sm leading-6 text-[#c4b9a7]">Gestiona tu barbería, agenda, servicios y relación con tus clientes.</p><span className="mt-8 inline-flex items-center gap-3 text-xs font-bold text-gold">ENTRAR AL PANEL <ArrowUpRight size={15}/></span></div></button></div></div><div className="mx-auto flex max-w-6xl justify-between border-t border-white/10 pt-6 text-[9px] tracking-[.16em] text-muted-foreground"><span>© 2026 STYLO</span><span>HECHO CON VISIÓN EN VENEZUELA</span></div></main>;
+  const goToModes = () => document.getElementById("stylo-modes")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  return <main className="stylo-landing">
+    <header className="landing-nav">
+      <Brand />
+      <nav aria-label="Navegación principal">
+        <a href="#stylo-experience">La experiencia</a>
+        <a href="#stylo-clients">Para clientes</a>
+        <a href="#stylo-pros">Para profesionales</a>
+      </nav>
+      <button className="landing-nav-cta" onClick={goToModes}>Entrar <ArrowUpRight size={15}/></button>
+    </header>
+
+    <section className="landing-hero">
+      <div className="landing-hero-copy">
+        <div className="eyebrow"><span/> UNA NUEVA CULTURA DEL CUIDADO PERSONAL</div>
+        <h1 className="landing-title">Tu estilo merece<br/><em>su propio lugar.</em></h1>
+        <p className="landing-lead">Descubre barberías con identidad, conecta con profesionales y organiza tu próxima visita desde un solo espacio.</p>
+        <div className="landing-actions">
+          <button className="landing-primary" onClick={()=>onChoose("client")}>Descubrir barberías <ArrowUpRight size={16}/></button>
+          <button className="landing-secondary" onClick={()=>onChoose("pro")}>Soy profesional <ArrowUpRight size={16}/></button>
+        </div>
+        <div className="landing-proof"><span className="proof-dot"/> Una experiencia para clientes y profesionales</div>
+      </div>
+      <div className="landing-hero-visual" role="img" aria-label="Interior de una barbería contemporánea">
+        <div className="hero-visual-label"><span>STYLO / 001</span><span>ESTILO ENCUENTRA EXPERIENCIA</span></div>
+        <div className="hero-visual-caption"><span>El cuidado personal,</span><strong>conectado.</strong></div>
+      </div>
+      <div className="landing-vertical-note">TU ESTILO. TU TIEMPO. — 2026</div>
+    </section>
+
+    <section className="landing-intro" id="stylo-experience">
+      <div className="eyebrow"><span/> MÁS QUE UNA RESERVA</div>
+      <div className="landing-intro-grid">
+        <h2>Un buen corte<br/>empieza <em>conectando.</em></h2>
+        <p>Stylo reúne en un mismo lugar el descubrimiento de barberías, la elección de servicios y la gestión de citas. Menos vueltas para encontrar tu espacio. Más claridad para llevar tu negocio.</p>
+      </div>
+    </section>
+
+    <section className="landing-split" id="stylo-clients">
+      <div className="landing-split-image client-image" role="img" aria-label="Experiencia de corte en una barbería"/>
+      <div className="landing-split-copy">
+        <div className="eyebrow"><span/> PARA QUIENES BUSCAN SU ESTILO</div>
+        <h2>Encuentra el lugar.<br/><em>Disfruta el momento.</em></h2>
+        <p>Explora espacios, conoce sus servicios y solicita una cita con el profesional que entiende lo que buscas.</p>
+        <ul><li><Compass size={17}/> Descubre barberías y sus propuestas</li><li><Scissors size={17}/> Compara servicios antes de elegir</li><li><CalendarDays size={17}/> Organiza tus próximas reservas</li></ul>
+        <button className="landing-text-link" onClick={()=>onChoose("client")}>Entrar como cliente <ArrowUpRight size={16}/></button>
+      </div>
+    </section>
+
+    <section className="landing-editorial" aria-label="Selección de barberías de ejemplo">
+      <div className="eyebrow"><span/> ESPACIOS CON PERSONALIDAD</div>
+      <div className="landing-editorial-head"><h2>La próxima parada<br/><em>de tu estilo.</em></h2><p>Una muestra de los espacios que puedes descubrir en Stylo.</p></div>
+      <div className="landing-place-list">
+        <div><span>01</span><strong>The Golden Chair</strong><small>Las Mercedes · Caracas</small><b>04.9</b></div>
+        <div><span>02</span><strong>Distrito Barber</strong><small>Chacao · Caracas</small><b>04.8</b></div>
+        <div><span>03</span><strong>Casa de Barbería</strong><small>Altamira · Caracas</small><b>04.9</b></div>
+      </div>
+      <p className="landing-demo-note">Nombres, ubicaciones y valoraciones ilustrativas de la demostración.</p>
+    </section>
+
+    <section className="landing-split pro-section" id="stylo-pros">
+      <div className="landing-split-copy">
+        <div className="eyebrow"><span/> PARA QUIENES HACEN DEL ESTILO SU OFICIO</div>
+        <h2>Tu talento al frente.<br/><em>Tu negocio en orden.</em></h2>
+        <p>Una vista clara para administrar el día a día de tu barbería y dedicar más atención a cada cliente.</p>
+        <ul><li><CalendarDays size={17}/> Consulta y organiza tu agenda</li><li><Users size={17}/> Mantén tu directorio de clientes</li><li><Scissors size={17}/> Presenta tus servicios con claridad</li></ul>
+        <button className="landing-text-link" onClick={()=>onChoose("pro")}>Entrar como profesional <ArrowUpRight size={16}/></button>
+      </div>
+      <div className="landing-split-image pro-image" role="img" aria-label="Estación de trabajo de un barbero profesional"/>
+    </section>
+
+    <section className="landing-steps">
+      <div className="eyebrow"><span/> SENCILLO DESDE EL PRIMER PASO</div>
+      <h2>Conecta. Elige.<br/><em>Haz que suceda.</em></h2>
+      <div className="landing-step-grid">
+        <article><span>01</span><h3>Descubre</h3><p>Encuentra espacios y conoce lo que ofrece cada barbería.</p></article>
+        <article><span>02</span><h3>Elige</h3><p>Revisa los servicios y selecciona el que mejor encaja contigo.</p></article>
+        <article><span>03</span><h3>Solicita</h3><p>Propón una fecha y hora para que el negocio confirme disponibilidad.</p></article>
+      </div>
+      <p className="landing-demo-note">Las solicitudes de esta versión son demostrativas; la disponibilidad real requiere conexión con el negocio.</p>
+    </section>
+
+    <section className="landing-quote">
+      <div className="eyebrow"><span/> STYLO / FILOSOFÍA</div>
+      <p>El estilo no es solo cómo te ves.<br/><em>También es cómo eliges vivirlo.</em></p>
+      <span>STYLO — TU ESTILO. TU TIEMPO.</span>
+    </section>
+
+    <section className="landing-entry" id="stylo-modes">
+      <div className="eyebrow"><span/> COMIENZA POR TU ESPACIO</div>
+      <h2>¿Cómo quieres vivir <em>Stylo?</em></h2>
+      <p>Elige tu experiencia para continuar.</p>
+      <div className="landing-mode-grid">
+        <button className="landing-mode-card" onClick={()=>onChoose("client")}><span>01 / EXPERIENCIA PERSONAL</span><strong>Soy cliente<span>.</span></strong><small>Descubre barberías y organiza tus reservas.</small><b>ENTRAR COMO CLIENTE <ArrowUpRight size={15}/></b></button>
+        <button className="landing-mode-card" onClick={()=>onChoose("pro")}><span>02 / ESPACIO DE NEGOCIO</span><strong>Soy profesional<span>.</span></strong><small>Gestiona tu agenda, clientes y servicios.</small><b>ENTRAR AL PANEL <ArrowUpRight size={15}/></b></button>
+      </div>
+    </section>
+
+    <footer className="landing-footer"><Brand/><span>© 2026 STYLO</span><span>HECHO CON VISIÓN EN VENEZUELA</span></footer>
+  </main>;
 }
 function Sidebar({ mode, page, setPage, onLogout }: { mode: Mode; page: string; setPage: (v:string)=>void; onLogout:()=>void }) {
  const links = mode === "client" ? [{id:"discover",label:"Descubrir",icon:Compass},{id:"appointments",label:"Mis reservas",icon:CalendarDays},{id:"favorites",label:"Favoritos",icon:Star}] : [{id:"overview",label:"Resumen",icon:LayoutDashboard},{id:"agenda",label:"Agenda",icon:CalendarDays},{id:"customers",label:"Clientes",icon:Users},{id:"services",label:"Servicios",icon:Scissors}];
