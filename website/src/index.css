@@ -260,7 +260,8 @@ body { font-size: 15px; line-height: 1.55; }
   color: #c7a36a;
   font-size: 10px;
 }
-.page-content .bg-gradient-to-t { background-image: none; background-color: #c7a36a; }\n.welcome-banner { box-shadow: none; }
+.page-content .bg-gradient-to-t { background-image: none; background-color: #c7a36a; }
+.welcome-banner { box-shadow: none; }
 .shop-card { box-shadow: none; }
 .shop-card:hover { box-shadow: none; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
