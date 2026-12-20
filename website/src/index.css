@@ -439,7 +439,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .landing-hero-copy, .landing-hero-visual, .landing-vertical-note { position: relative; z-index: 1; }
 .landing-title-line { display: block; }
 .landing-primary-shader { position: relative; isolation: isolate; overflow: hidden; }
-.liquid-metal-surface { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; opacity: .96; }
+.liquid-metal-surface { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; opacity: .96; }
 .liquid-metal-surface canvas { display: block; width: 100% !important; height: 100% !important; }
 .liquid-metal-fallback {
   position: absolute; inset: 0;
@@ -467,7 +467,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .landing-hero-visual::before { z-index: 0; }
 .landing-hero-visual::after { z-index: 1; }
 .landing-hero-visual > *:not(.hero-object) { position: relative; z-index: 2; }
-.landing-hero-visual .hero-object { z-index: 1; }
+.landing-hero-visual .hero-object { z-index: 2; }
+.landing-hero-visual .hero-visual-label, .landing-hero-visual .hero-visual-caption { z-index: 3; }
 .landing-primary:hover { transform: translateY(-1px); }
 .landing-primary:active, .landing-secondary:active, .landing-nav-cta:active,
 .landing-mode-card:active, .landing-text-link:active, .side-link:active {
