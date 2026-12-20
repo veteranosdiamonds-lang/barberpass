@@ -36,7 +36,7 @@ function ModeGate({ onChoose }: { onChoose: (mode: Mode) => void }) {
         <a href="#stylo-clients">Para clientes</a>
         <a href="#stylo-pros">Para profesionales</a>
       </nav>
-      <button className="landing-nav-cta" onClick={goToModes}>Entrar <ArrowUpRight size={15}/></button>
+      <button className="landing-nav-cta" onClick={goToModes}>Elegir acceso <ArrowDownRight size={15}/></button>
     </header>
 
     <section className="landing-hero">
@@ -130,8 +130,59 @@ function ModeGate({ onChoose }: { onChoose: (mode: Mode) => void }) {
   </main>;
 }
 function Sidebar({ mode, page, setPage, onLogout }: { mode: Mode; page: string; setPage: (v:string)=>void; onLogout:()=>void }) {
- const links = mode === "client" ? [{id:"discover",label:"Descubrir",icon:Compass},{id:"appointments",label:"Mis reservas",icon:CalendarDays},{id:"favorites",label:"Favoritos",icon:Star}] : [{id:"overview",label:"Resumen",icon:LayoutDashboard},{id:"agenda",label:"Agenda",icon:CalendarDays},{id:"customers",label:"Clientes",icon:Users},{id:"services",label:"Servicios",icon:Scissors}];
- return <aside className="sidebar"><div className="px-7 pb-9 pt-8"><Brand/></div><div className="px-4"><div className="mb-3 px-3 text-[9px] font-bold tracking-[.2em] text-[#766d5e]">{mode==="client"?"TU EXPERIENCIA":"GESTIÓN DEL NEGOCIO"}</div>{links.map(({id,label,icon:Icon})=><button key={id} onClick={()=>setPage(id)} className={`side-link ${page===id?"active":""}`}><Icon size={17}/>{label}{id==="appointments"&&<span className="ml-auto rounded-full bg-white/10 px-2 py-0.5 text-[10px]">2</span>}</button>)}</div><div className="mt-auto px-4 pb-6"><div className="mb-3 px-3 text-[9px] font-bold tracking-[.2em] text-[#766d5e]">CUENTA</div><button className="side-link"><Settings size={17}/>Configuración</button><button className="side-link" onClick={onLogout}><LogOut size={17}/>Cerrar sesión</button><div className="mt-6 flex items-center gap-3 rounded-xl border border-white/10 bg-white/[.025] p-3"><div className="avatar">MC</div><div className="min-w-0"><div className="truncate text-xs font-semibold">{mode==="client"?"Mauricio Carrero":"The Golden Chair"}</div><div className="mt-1 text-[10px] text-muted-foreground">{mode==="client"?"Cuenta cliente":"Cuenta profesional"}</div></div><MoreHorizontal className="ml-auto text-muted-foreground" size={16}/></div></div></aside>;
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const links = mode === "client"
+    ? [{id:"discover",label:"Descubrir",icon:Compass},{id:"appointments",label:"Mis reservas",icon:CalendarDays},{id:"favorites",label:"Favoritos",icon:Star}]
+    : [{id:"overview",label:"Resumen",icon:LayoutDashboard},{id:"agenda",label:"Agenda",icon:CalendarDays},{id:"customers",label:"Clientes",icon:Users},{id:"services",label:"Servicios",icon:Scissors}];
+
+  return (
+    <aside className="sidebar">
+      <div className="px-7 pb-9 pt-8"><Brand/></div>
+      <div className="px-4">
+        <div className="mb-3 px-3 text-[9px] font-bold tracking-[.2em] text-[#766d5e]">{mode === "client" ? "TU EXPERIENCIA" : "GESTIÓN DEL NEGOCIO"}</div>
+        {links.map(({id,label,icon:Icon}) => (
+          <button key={id} onClick={() => setPage(id)} className={`side-link ${page === id ? "active" : ""}`}>
+            <Icon size={17}/>{label}{id === "appointments" && <span className="ml-auto rounded-full bg-white/10 px-2 py-0.5 text-[10px]">2</span>}
+          </button>
+        ))}
+      </div>
+      <div className="mt-auto px-4 pb-6">
+        <div className="mb-3 px-3 text-[9px] font-bold tracking-[.2em] text-[#766d5e]">CUENTA</div>
+        <button className="side-link" onClick={() => setSettingsOpen(true)}><Settings size={17}/>Configuración</button>
+        <button className="side-link" onClick={onLogout}><LogOut size={17}/>Cerrar sesión</button>
+        <div className="mt-6 flex items-center gap-3 rounded-xl border border-white/10 bg-white/[.025] p-3">
+          <div className="avatar">{mode === "client" ? "MC" : "GC"}</div>
+          <div className="min-w-0">
+            <div className="truncate text-xs font-semibold">{mode === "client" ? "Mauricio Carrero" : "The Golden Chair"}</div>
+            <div className="mt-1 text-[10px] text-muted-foreground">{mode === "client" ? "Cuenta cliente" : "Cuenta profesional"}</div>
+          </div>
+          <MoreHorizontal className="ml-auto text-muted-foreground" size={16}/>
+        </div>
+      </div>
+      <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Configuración de Stylo</DialogTitle>
+            <DialogDescription>Preferencias de tu espacio actual.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="rounded-xl border border-border bg-background/60 p-4">
+              <div className="text-[9px] font-bold tracking-[.16em] text-[#b99a68]">MODO ACTIVO</div>
+              <div className="mt-2 font-display text-base font-semibold">{mode === "client" ? "Experiencia cliente" : "Espacio profesional"}</div>
+              <p className="mt-1 text-xs leading-5 text-muted-foreground">Para cambiar de modo, cierra la sesión y elige el otro acceso desde el inicio.</p>
+            </div>
+            <div className="rounded-xl border border-border bg-background/60 p-4">
+              <div className="text-[9px] font-bold tracking-[.16em] text-[#b99a68]">IDENTIDAD VISUAL</div>
+              <div className="mt-2 text-sm font-semibold">Carbón y champagne</div>
+              <p className="mt-1 text-xs text-muted-foreground">Manrope para interfaz · Playfair Display para acentos editoriales.</p>
+            </div>
+            <p className="text-xs leading-5 text-muted-foreground">Las preferencias de movimiento siguen la configuración de accesibilidad de tu dispositivo.</p>
+          </div>
+          <Button className="mt-5 w-full" onClick={() => setSettingsOpen(false)}>Listo</Button>
+        </DialogContent>
+      </Dialog>
+    </aside>
+  );
 }
 function Topbar({ mode, title, subtitle, query, setQuery }: {mode:Mode;title:string;subtitle:string;query?:string;setQuery?:(v:string)=>void}) {
  return <header className="topbar"><div className="min-w-0"><div className="text-[9px] font-semibold tracking-[.2em] text-[#a98b5e]">{mode==="client"?"ESPACIO CLIENTE":"STYLO BUSINESS"}</div><h1 className="mt-1 truncate font-display text-xl font-bold">{title}</h1><p className="mt-1 hidden text-xs text-muted-foreground sm:block">{subtitle}</p></div><div className="flex items-center gap-3">{setQuery&&<div className="relative hidden w-64 md:block"><Search className="absolute left-3 top-3 text-muted-foreground" size={16}/><Input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Buscar barberías..." className="h-10 pl-9"/></div>}<button className="icon-button relative"><Bell size={17}/><i/></button><div className="avatar hidden sm:grid">{mode==="client"?"MC":"GC"}</div></div></header>;
@@ -151,15 +202,17 @@ function ProView({page}:{page:string}) {
  const [showNew,setShowNew]=useState(false);
  const [newName,setNewName]=useState("");
  const title=page==="agenda"?"Agenda y reservas":page==="customers"?"Directorio de clientes":page==="services"?"Servicios de tu barbería":"Resumen del negocio";
- const subtitle=page==="agenda"?"Controla tus citas y mantén tu jornada organizada.":"Una visión clara de la actividad y el crecimiento de tu barbería.";
+ const subtitle = page === "agenda" ? "Controla tus citas y mantén tu jornada organizada." : page === "customers" ? "Conoce a las personas que vuelven a elegir tu barbería." : page === "services" ? "Define tu oferta, precios y duración de cada servicio." : "Una visión clara de la actividad y el crecimiento de tu barbería.";
  return <><Topbar mode="pro" title={title} subtitle={subtitle}/><div className="page-content">{page==="overview"?<><div className="welcome-pro"><div><div className="eyebrow"><span/> SÁBADO, 19 DE DICIEMBRE</div><h2 className="mt-3 font-editorial text-4xl">Buenos días, <em>equipo.</em></h2><p className="mt-2 text-sm text-[#b5aa98]">Aquí tienes lo que está pasando en tu negocio.</p></div><Button onClick={()=>setShowNew(true)}><CalendarDays size={16}/> Nueva reserva</Button></div><div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{[{label:"Reservas hoy",value:"12",delta:"+18% vs. semana pasada",icon:CalendarDays},{label:"Ingresos del mes",value:"$2,840",delta:"+12.5% este mes",icon:Wallet},{label:"Clientes atendidos",value:"86",delta:"+8 nuevos clientes",icon:Users},{label:"Valoración",value:"4.9",delta:"De 128 reseñas",icon:Star}].map(k=><Card key={k.label}><CardContent className="p-5"><div className="flex items-center justify-between text-xs text-muted-foreground">{k.label}<k.icon size={17} className="text-[#c7a36a]"/></div><div className="mt-4 font-display text-3xl font-bold" data-count={k.value}>{k.value}</div><div className="mt-2 text-[10px] text-[#b99a68]">{k.delta}</div></CardContent></Card>)}</div><div className="mt-7 grid gap-5 xl:grid-cols-[1.4fr_.8fr]"><Card><CardHeader className="flex-row items-center justify-between"><div><CardTitle>Próximas reservas</CardTitle><CardDescription>Tu agenda para hoy</CardDescription></div><Button size="sm" variant="ghost" onClick={()=>location.hash="agenda"}>Ver agenda <ArrowUpRight size={14}/></Button></CardHeader><CardContent><AppointmentTable rows={rows.slice(0,3)} onStatus={setRows}/></CardContent></Card><Card><CardHeader><CardTitle>Rendimiento semanal</CardTitle><CardDescription>Reservas completadas · últimos 7 días</CardDescription></CardHeader><CardContent><div className="flex h-44 items-end justify-between gap-3 px-2 pt-5">{[42,65,50,84,62,96,73].map((v,i)=><div key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-2"><div className="w-full rounded-t-md bg-gradient-to-t from-[#8e6d3e] to-[#d7b77e]" style={{height:v+"%"}}/><span className="text-[9px] text-muted-foreground">{["J","V","S","D","L","M","X"][i]}</span></div>)}</div><div className="mt-4 flex items-center gap-2 text-xs text-[#b99a68]"><ArrowUpRight size={14}/> 14.8% <span className="text-muted-foreground">más reservas que la semana anterior</span></div></CardContent></Card></div></>:page==="agenda"?<><div className="mb-6 flex flex-wrap items-center justify-between gap-3"><div><h2 className="section-title">Tu jornada, bajo control.</h2><p className="mt-2 text-xs text-muted-foreground">Gestiona solicitudes y confirma tus próximas citas.</p></div><Button onClick={()=>setShowNew(true)}><CalendarDays size={15}/> Nueva reserva</Button></div><Card><CardContent className="p-2 sm:p-5"><AppointmentTable rows={rows} onStatus={setRows}/></CardContent></Card></>:page==="customers"?<><h2 className="section-title mb-6">Relaciones que hacen crecer tu negocio.</h2><Card><Table><TableHeader><TableRow><TableHead>Cliente</TableHead><TableHead>Última visita</TableHead><TableHead>Visitas</TableHead><TableHead>Preferencia</TableHead></TableRow></TableHeader><TableBody>{["Andrés Mendoza","Gabriel Rojas","Mateo Silva","Diego Pérez","Santiago Flores"].map((n,i)=><TableRow key={n}><TableCell><div className="flex items-center gap-3"><div className="avatar">{n.split(" ").map(x=>x[0]).join("")}</div><span className="font-semibold">{n}</span></div></TableCell><TableCell>{["Hoy","Ayer","12 dic","10 dic","8 dic"][i]}</TableCell><TableCell>{[12,8,5,3,9][i]}</TableCell><TableCell className="text-muted-foreground">{["Fade + barba","Corte clásico","Fade premium","Perfilado","Corte ejecutivo"][i]}</TableCell></TableRow>)}</TableBody></Table></Card></>:<><div className="mb-6 flex items-center justify-between"><div><h2 className="section-title">Tu catálogo de servicios.</h2><p className="mt-2 text-xs text-muted-foreground">Mantén tu oferta clara y actualizada.</p></div><Button onClick={()=>setShowNew(true)}><Plus size={15}/> Añadir servicio</Button></div><BentoGrid className="mt-2 xl:grid-cols-3"><BentoCard className="sm:col-span-2 xl:col-span-2" name="Corte clásico" description="Corte personalizado, acabado limpio y atención al detalle para un estilo que se siente tuyo." Icon={Scissors} price="$18" duration="35 MIN"/><BentoCard name="Fade premium" description="Degradado de precisión con transiciones suaves y acabado definido." Icon={Sparkles} price="$20" duration="45 MIN"/><BentoCard name="Corte + barba" description="Una experiencia completa que combina forma, equilibrio y cuidado." Icon={Star} price="$28" duration="60 MIN"/><BentoCard name="Perfilado de barba" description="Definición y cuidado para mantener cada línea en su lugar." Icon={Clock3} price="$10" duration="20 MIN"/><BentoCard name="Ritual ejecutivo" description="Un momento de cuidado pensado para desconectar y salir renovado." Icon={ShieldCheck} price="$32" duration="70 MIN"/></BentoGrid></>}<Dialog open={showNew} onOpenChange={setShowNew}><DialogContent><DialogHeader><DialogTitle>{page==="services"?"Añadir servicio":"Crear una reserva"}</DialogTitle><DialogDescription>Esta acción es una demostración visual. La conexión al backend se integra en una siguiente etapa.</DialogDescription></DialogHeader><label className="field-label">NOMBRE / CLIENTE<Input value={newName} onChange={e=>setNewName(e.target.value)} placeholder="Escribe un nombre"/></label><Button className="mt-5 w-full" onClick={()=>{if(page==="agenda"||page==="overview")setRows(r=>[{person:newName||"Nuevo cliente",service:"Servicio por definir",date:"Nueva solicitud",status:"Pendiente",amount:"—"},...r]);setNewName("");setShowNew(false);}}>Guardar</Button></DialogContent></Dialog></div></>;
 }
 function AppointmentTable({rows,onStatus}:{rows:typeof appointments;onStatus:(v:typeof appointments)=>void}) { return <Table><TableHeader><TableRow><TableHead>Cliente</TableHead><TableHead>Servicio / Fecha</TableHead><TableHead>Estado</TableHead><TableHead>Total</TableHead><TableHead/></TableRow></TableHeader><TableBody>{rows.map((a,i)=><TableRow key={a.person}><TableCell><div className="font-semibold">{a.person}</div><div className="mt-1 text-[10px] text-muted-foreground">Cliente Stylo</div></TableCell><TableCell><div>{a.service}</div><div className="mt-1 text-[10px] text-muted-foreground">{a.date}</div></TableCell><TableCell><button onClick={()=>onStatus(rows.map((r,j)=>j===i?{...r,status:r.status==="Confirmada"?"Pendiente":"Confirmada"}:r))}><Status value={a.status}/></button></TableCell><TableCell className="font-semibold">{a.amount}</TableCell><TableCell><button className="text-muted-foreground hover:text-white"><MoreHorizontal size={17}/></button></TableCell></TableRow>)}</TableBody></Table>; }
 export default function App() {
   const [mode, setMode] = useState<Mode | null>(null);
   const [page, setPage] = useState("discover");
-  const logout = () => { setMode(null); setPage("discover"); };
+  const clearHash = () => { if (window.location.hash) window.history.replaceState(null, "", window.location.pathname + window.location.search); };
+  const logout = () => { clearHash(); setMode(null); setPage("discover"); };
   const chooseMode = (nextMode: Mode) => {
+    clearHash();
     setMode(nextMode);
     setPage(nextMode === "client" ? "discover" : "overview");
   };
