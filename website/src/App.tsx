@@ -179,12 +179,29 @@ function ModeGate({ onChoose }: { onChoose: (mode: Mode) => void }) {
     </section>
 
     <section className="landing-entry" id="stylo-modes">
-      <div className="eyebrow"><span/> COMIENZA POR TU ESPACIO</div>
-      <h2>¿Cómo quieres vivir <em>Stylo?</em></h2>
-      <p>Elige tu experiencia para continuar.</p>
+      <div className="landing-entry-heading">
+        <div>
+          <div className="eyebrow"><span/> COMIENZA POR TU ESPACIO</div>
+          <h2>¿Cómo quieres vivir <em>Stylo?</em></h2>
+          <p>Dos espacios. Una misma experiencia.</p>
+        </div>
+        <span className="landing-entry-index">ELIGE TU ACCESO <ArrowDownRight size={15}/></span>
+      </div>
       <div className="landing-mode-grid">
-        <button className="landing-mode-card" onClick={()=>onChoose("client")}><span>01 / EXPERIENCIA PERSONAL</span><strong>Soy cliente<span>.</span></strong><small>Descubre barberías y organiza tus reservas.</small><b>ENTRAR COMO CLIENTE <ArrowUpRight size={15}/></b></button>
-        <button className="landing-mode-card" onClick={()=>onChoose("pro")}><span>02 / ESPACIO DE NEGOCIO</span><strong>Soy profesional<span>.</span></strong><small>Gestiona tu agenda, clientes y servicios.</small><b>ENTRAR AL PANEL <ArrowUpRight size={15}/></b></button>
+        <button className="landing-mode-card mode-card-client" aria-label="Entrar a Stylo como cliente" onClick={()=>onChoose("client")}>
+          <span className="mode-card-kicker">01 <i/> EXPERIENCIA PERSONAL</span>
+          <strong>Soy cliente<span>.</span></strong>
+          <small>Descubre barberías, compara servicios y organiza tus reservas.</small>
+          <b>ENTRAR COMO CLIENTE <ArrowUpRight size={16}/></b>
+          <span className="mode-card-watermark">S</span>
+        </button>
+        <button className="landing-mode-card mode-card-pro" aria-label="Entrar a Stylo como profesional" onClick={()=>onChoose("pro")}>
+          <span className="mode-card-kicker">02 <i/> ESPACIO DE NEGOCIO</span>
+          <strong>Soy profesional<span>.</span></strong>
+          <small>Gestiona tu agenda, clientes y servicios desde un solo lugar.</small>
+          <b>ENTRAR AL PANEL <ArrowUpRight size={16}/></b>
+          <span className="mode-card-watermark">S</span>
+        </button>
       </div>
     </section>
 
