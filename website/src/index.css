@@ -382,3 +382,29 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
  .landing-footer { align-items:flex-start; flex-direction:column; padding:24px 22px; }
 }
 @media(prefers-reduced-motion:reduce) { .landing-primary,.landing-mode-card,.landing-nav a { transition:none!important; } }
+
+
+/* React Bits — SplitText + Silk. Motion is confined to the hero background and headline. */
+.landing-hero { isolation:isolate; }
+.landing-hero-copy,.landing-hero-visual,.landing-vertical-note { position:relative; z-index:2; }
+.landing-silk-bg {
+  position:absolute; z-index:0; inset:0; overflow:hidden; pointer-events:none;
+  opacity:.19; mix-blend-mode:screen;
+  -webkit-mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.82) 48%,transparent 100%);
+  mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.82) 48%,transparent 100%);
+}
+.landing-silk-bg .silk-container { position:absolute; inset:0; width:100%; height:100%; }
+.landing-silk-bg .silk-canvas { pointer-events:none; }
+.landing-title { position:relative; z-index:1; }
+.landing-title-line { display:block; width:fit-content; max-width:100%; overflow:visible; }
+.landing-title-line-accent { color:#d4b27b; font-family:"Playfair Display",Georgia,serif; font-weight:500; letter-spacing:-.045em; }
+.landing-title-animated { display:inline-block; white-space:normal; text-align:left!important; }
+.split-parent .split-char { display:inline-block; will-change:transform,opacity; }
+@media(max-width:560px) {
+ .landing-silk-bg { opacity:.12; -webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 88%); mask-image:linear-gradient(180deg,#000 0%,transparent 88%); }
+ .landing-title-line { width:100%; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .landing-silk-bg { display:none; }
+ .split-parent,.split-parent * { animation:none!important; transition:none!important; }
+}
