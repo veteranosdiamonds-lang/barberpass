@@ -669,3 +669,57 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .landing-hero-visual, .landing-split-image, .shop-card, .shop-image { will-change: auto; }
   .stylo-landing button, .app-shell button { transition: none !important; }
 }
+
+
+/* Paper Shaders — liquid-metal CTA and a soft champagne mesh-gradient hero. */
+.landing-hero { isolation: isolate; }
+.landing-paper-gradient {
+  position: absolute;
+  z-index: 0;
+  inset: -3%;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: .48;
+  mix-blend-mode: screen;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0,0,0,.78) 52%, rgba(0,0,0,.28) 100%);
+  mask-image: linear-gradient(90deg, #000 0%, rgba(0,0,0,.78) 52%, rgba(0,0,0,.28) 100%);
+}
+.landing-paper-gradient [data-paper-shader],
+.landing-paper-gradient canvas {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+.landing-paper-gradient-fallback {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 18% 32%, rgba(199,163,106,.23), transparent 42%),
+    radial-gradient(ellipse at 72% 68%, rgba(143,109,62,.2), transparent 46%),
+    linear-gradient(125deg, #10100e 8%, #21190f 52%, #10100e 92%);
+  background-size: 150% 150%;
+  animation: stylo-paper-fallback-drift 22s ease-in-out infinite alternate;
+}
+@keyframes stylo-paper-fallback-drift {
+  from { background-position: 0% 40%; transform: scale(1); }
+  to { background-position: 100% 60%; transform: scale(1.06); }
+}
+.landing-hero-copy, .landing-hero-visual, .landing-vertical-note {
+  position: relative;
+  z-index: 1;
+}
+.landing-primary-shader { isolation: isolate; }
+.liquid-metal-surface { z-index: 0; }
+.landing-primary-content { z-index: 2; }
+@media (max-width: 760px) {
+  .landing-paper-gradient {
+    opacity: .36;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.68) 70%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.68) 70%, transparent 100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-paper-gradient-fallback { animation: none !important; }
+}
