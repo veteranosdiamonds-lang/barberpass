@@ -97,3 +97,22 @@ button { cursor:pointer; }
  .mobile-nav button { display:flex; min-width:0; flex:1; flex-direction:column; align-items:center; gap:5px; border-radius:9px; padding:8px 3px; color:#8f887d; font-size:9px; }
  .mobile-nav button.selected { background:rgba(199,163,106,.12); color:#e1c18c; }
 }
+
+
+/* Magic UI motion primitives — champagne gold, low motion, accessible pause. */
+.magic-bento-grid { grid-auto-rows: minmax(220px, auto); }
+.magic-bento-card { min-height: 220px; }
+.magic-marquee { --marquee-gap: 1rem; }
+.magic-marquee-track { animation: stylo-marquee var(--marquee-duration, 36s) linear infinite; will-change: transform; }
+.magic-marquee-reverse { animation-direction: reverse; }
+.magic-marquee-pause:hover .magic-marquee-track,
+.magic-marquee-pause:focus-within .magic-marquee-track { animation-play-state: paused; }
+@keyframes stylo-marquee { from { transform: translateX(0); } to { transform: translateX(calc(-50% - .5rem)); } }
+@media (max-width: 640px) {
+  .magic-bento-grid { grid-auto-rows: minmax(205px, auto); }
+  .magic-bento-card { min-height: 205px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .magic-marquee-track { animation: none !important; }
+  .magic-bento-card, .magic-bento-card * { transition-duration: .01ms !important; }
+}
