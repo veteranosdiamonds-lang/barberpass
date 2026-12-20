@@ -429,12 +429,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     radial-gradient(ellipse at 18% 28%, rgba(199,163,106,.16), transparent 43%),
     radial-gradient(ellipse at 74% 72%, rgba(143,109,62,.12), transparent 46%),
     linear-gradient(125deg, #10100e 8%, #17140f 52%, #10100e 92%);
-  background-size: 150% 150%;
+  transform: translate3d(-1.2%, -0.6%, 0) scale(1.03);
+  will-change: transform;
   animation: stylo-hero-atmosphere 18s ease-in-out infinite alternate;
 }
 @keyframes stylo-hero-atmosphere {
-  from { background-position: 0% 30%; }
-  to { background-position: 100% 70%; }
+  from { transform: translate3d(-1.2%, -0.6%, 0) scale(1.03); }
+  to { transform: translate3d(1.2%, 0.6%, 0) scale(1.03); }
 }
 .landing-hero-copy, .landing-hero-visual, .landing-vertical-note { position: relative; z-index: 1; }
 .landing-title-line { display: block; }
@@ -446,10 +447,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .liquid-metal-fallback {
   position: absolute; inset: 0;
   background: linear-gradient(115deg, #8f6d3e, #e5c58e 38%, #b28a50 66%, #f0d8aa);
-  background-size: 180% 180%;
-  animation: stylo-metal-fallback 7s ease-in-out infinite alternate;
+  background-size: cover;
 }
-@keyframes stylo-metal-fallback { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
 .landing-primary-content { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 13px; color: #17130d; }
 .landing-primary-content .lucide { color: #17130d; }
 .hero-object { position: absolute; z-index: 1; inset: 0; pointer-events: none; overflow: hidden; }
@@ -487,12 +486,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .lucide { stroke-width: 1.7 !important; color: var(--stylo-gold); }
 .landing-primary .lucide, .landing-mode-card .lucide { color: #17130d; }
 .landing-secondary .lucide, .landing-nav-cta .lucide, .landing-text-link .lucide { color: var(--stylo-champagne); }
-.shop-card { will-change: transform; }
 @media (max-width: 760px) {
   .hero-object-canvas { display: none; }
   .hero-object-fallback { width: 132px; opacity: .78; }
   .landing-hero::before { animation-duration: 26s; opacity: .82; }
-  .shop-card { will-change: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .landing-hero::before, .liquid-metal-fallback { animation: none !important; }
