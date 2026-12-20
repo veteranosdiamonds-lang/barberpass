@@ -18,7 +18,7 @@ export default function LiquidMetalButton({ children, onClick }: Props) {
   const [Shader, setShader] = useState<ComponentType<any> | null>(null);
 
   useEffect(() => {
-    const media = window.matchMedia("(min-width: 761px) and (prefers-reduced-motion: no-preference)");
+    const media = window.matchMedia("(prefers-reduced-motion: no-preference)");
     let active = true;
     let request = 0;
 
