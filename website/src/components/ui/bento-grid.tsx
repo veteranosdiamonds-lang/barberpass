@@ -1,4 +1,5 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import { motion } from "motion/react";
 import type { LucideIcon } from "lucide-react";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "../../lib/utils";
@@ -20,7 +21,7 @@ export function BentoGrid({ children, className, ...props }: BentoGridProps) {
 }
 export function BentoCard({ name, description, Icon, price, duration, className, ...props }: BentoCardProps) {
   return (
-    <article className={cn("magic-bento-card group flex flex-col gap-3 border-b border-white/10 py-6 last:border-b-0", className)} {...props}>
+    <motion.article className={cn("magic-bento-card group flex flex-col gap-3 border-b border-white/10 py-6 last:border-b-0", className)} initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} whileHover={{ y: -4 }} transition={{ type: "spring", stiffness: 320, damping: 25, mass: 0.8, bounce: 0.1 }} {...props}>
       <div className="flex items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
           <Icon aria-hidden="true" size={17} strokeWidth={1.7} className="shrink-0 text-[#c7a36a]" />
@@ -33,6 +34,6 @@ export function BentoCard({ name, description, Icon, price, duration, className,
         <span className="text-[9px] tracking-[.16em] text-[#b7ad9c]">DESDE</span>
         <div className="flex items-center gap-2 font-display text-xl font-semibold text-[#d7b77e]">{price}<ArrowUpRight size={15} aria-hidden="true" /></div>
       </div>
-    </article>
+    </motion.article>
   );
 }
