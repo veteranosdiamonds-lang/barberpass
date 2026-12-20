@@ -116,3 +116,58 @@ button { cursor:pointer; }
   .magic-marquee-track { animation: none !important; }
   .magic-bento-card, .magic-bento-card * { transition-duration: .01ms !important; }
 }
+
+
+/* STYLO redesign — Apple-inspired hierarchy, photography and whitespace;
+   original Stylo charcoal + champagne identity remains authoritative. */
+:root {
+  --background: 30 5% 6%; --foreground: 40 25% 92%;
+  --card: 30 5% 9%; --card-foreground: 40 25% 92%;
+  --primary: 38 47% 60%; --primary-foreground: 30 25% 10%;
+  --muted: 35 7% 15%; --muted-foreground: 35 10% 66%;
+  --border: 40 8% 22%; --input: 40 8% 22%; --ring: 38 47% 60%;
+  --radius: 1.1rem; font-family:"DM Sans",system-ui,sans-serif;
+}
+body { background:#10100e; color:#eee9df; font-family:"DM Sans",system-ui,sans-serif; }
+.font-display { font-family:"Manrope",system-ui,sans-serif; letter-spacing:-.035em; }
+.font-editorial { font-family:"Manrope",system-ui,sans-serif; letter-spacing:-.04em; }
+.editorial-title { font-family:"Manrope",system-ui,sans-serif; font-size:clamp(48px,7vw,88px); font-weight:600; line-height:.99; letter-spacing:-.055em; }
+.editorial-title em,.welcome-pro em { color:#d4b27b; font-family:"Playfair Display",Georgia,serif; font-weight:500; letter-spacing:-.035em; }
+.section-title { font-family:"Manrope",system-ui,sans-serif; font-size:clamp(28px,3vw,42px); font-weight:600; letter-spacing:-.045em; line-height:1.08; }
+.gate { background:#10100e; }
+.mode-card { min-height:450px; border:1px solid rgba(255,255,255,.12); border-radius:18px; background:#171612; transition:transform .28s ease,border-color .28s ease; }
+.mode-card:hover { transform:translateY(-3px); border-color:rgba(199,163,106,.65); }
+.mode-photo { opacity:.48; }
+.mode-card:hover .mode-photo { transform:scale(1.025); opacity:.56; }
+.sidebar { background:#0c0c0a; border-right-color:rgba(255,255,255,.09); }
+.side-link { border-radius:9px; }
+.side-link.active { background:rgba(199,163,106,.11); box-shadow:inset 2px 0 #c7a36a; }
+.topbar { min-height:76px; background:rgba(12,12,10,.88); border-bottom-color:rgba(255,255,255,.09); backdrop-filter:blur(20px); }
+.page-content { max-width:1600px; padding-top:42px; padding-bottom:64px; }
+.welcome-banner { min-height:390px; border:1px solid rgba(255,255,255,.12); border-radius:18px; background-color:#171612; background-image:linear-gradient(90deg,rgba(12,12,10,.96) 0%,rgba(12,12,10,.83) 48%,rgba(12,12,10,.28) 100%),url("https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=1800&q=85"); background-size:cover; background-position:center 44%; padding:clamp(28px,5vw,64px); }
+.banner-orbit { display:none; }
+.shop-card { border:1px solid rgba(255,255,255,.10); border-radius:17px; background:#171612; box-shadow:none; }
+.shop-card:hover { transform:translateY(-3px); border-color:rgba(199,163,106,.5); }
+.shop-image { height:220px; }
+.shop-image:after { background:linear-gradient(0deg,rgba(0,0,0,.35),transparent 48%); }
+.filter-chip { border-color:rgba(255,255,255,.14); border-radius:999px; padding:9px 15px; font-size:11px; }
+.filter-chip.selected,.filter-chip:hover { border-color:#c7a36a; background:rgba(199,163,106,.12); color:#ead4ad; }
+.status { border-radius:999px; padding:7px 11px; }
+.icon-button { border-radius:50%; border-color:rgba(255,255,255,.14); }
+.field-select { border-radius:9px; background:#171612; border-color:rgba(255,255,255,.16); }
+.field-select:focus { border-color:#c7a36a; box-shadow:0 0 0 3px rgba(199,163,106,.18); }
+.app-footer { border-top-color:rgba(255,255,255,.09); padding-top:24px; padding-bottom:24px; }
+.mobile-nav { background:rgba(12,12,10,.96); border-bottom-color:rgba(255,255,255,.09); }
+.mobile-nav button.selected { color:#e5c58e; background:rgba(199,163,106,.12); }
+.magic-bento-card { border-radius:16px; box-shadow:none; }
+.magic-bento-card:hover { transform:translateY(-3px); }
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { outline:2px solid #e5c58e; outline-offset:3px; }
+@media(min-width:761px) { .page-content { padding-left:clamp(28px,4.5vw,76px); padding-right:clamp(28px,4.5vw,76px); } }
+@media(max-width:760px) {
+  .page-content { padding-top:26px; padding-bottom:42px; }
+  .welcome-banner { min-height:380px; background-position:62% center; padding:28px 22px; }
+  .editorial-title { font-size:clamp(52px,14vw,72px); }
+  .mode-card { min-height:350px; }
+  .shop-image { height:205px; }
+}
+@media(prefers-reduced-motion:reduce) { .mode-card,.mode-photo,.shop-card,.magic-bento-card { transition:none!important; } }
