@@ -1,9 +1,9 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ComponentType } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import MotionDirector from "./components/motion/MotionDirector";
 import HeroObject from "./components/hero/HeroObject";
 import LiquidMetalButton from "./components/hero/LiquidMetalButton";
-import Silk from "./components/reactbits/Silk";
+
 import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Bell, CalendarDays, Check, ChevronDown, Clock3, Compass, CreditCard, Filter, LayoutDashboard, LogOut, MapPin, Menu, MoreHorizontal, Plus, Search, Scissors, Settings, ShieldCheck, Sparkles, Star, Users, Wallet, X } from "lucide-react";
 import { Button } from "./components/ui/button";
 import { Input } from "./components/ui/input";
@@ -13,6 +13,66 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from ".
 import { BentoCard, BentoGrid } from "./components/ui/bento-grid";
 import { Marquee } from "./components/ui/marquee";
 
+
+function supportsPaperWebGL() {
+  try {
+    const canvas = document.createElement("canvas");
+    return Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
+
+function HeroPaperGradient() {
+  const [Shader, setShader] = useState<ComponentType<any> | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    let request = 0;
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const loadShader = () => {
+      const currentRequest = ++request;
+      if (motionPreference.matches || !supportsPaperWebGL()) {
+        setShader(null);
+        return;
+      }
+
+      void import("@paper-design/shaders-react")
+        .then(({ MeshGradient }) => {
+          if (active && currentRequest === request) setShader(() => MeshGradient);
+        })
+        .catch(() => {
+          if (active && currentRequest === request) setShader(null);
+        });
+    };
+
+    loadShader();
+    motionPreference.addEventListener("change", loadShader);
+    return () => {
+      active = false;
+      motionPreference.removeEventListener("change", loadShader);
+    };
+  }, []);
+
+  return (
+    <div className="landing-paper-gradient" aria-hidden="true">
+      {Shader ? (
+        <Shader
+          colors={["#17130e", "#725735", "#c7a36a", "#30251a"]}
+          speed={0.16}
+          distortion={0.48}
+          swirl={0.34}
+          grainMixer={0.08}
+          grainOverlay={0.12}
+          style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
+        />
+      ) : (
+        <div className="landing-paper-gradient-fallback" />
+      )}
+    </div>
+  );
+}
 
 type Mode = "client" | "pro";
 const shops = [
@@ -41,7 +101,7 @@ function ModeGate({ onChoose }: { onChoose: (mode: Mode) => void }) {
     </header>
 
     <section className="landing-hero">
-      <div className="landing-silk-bg" aria-hidden="true"><Silk speed={0.28} scale={1.25} color="#9b7b4c" sheenColor="#e5c58e" noiseIntensity={0.55} sheen={0.42} depth={0.42} glow={0.2} ripple={0.45} wave={0.35} dpr={1} /></div>
+      <HeroPaperGradient />
       
       <div className="landing-hero-copy">
         <div className="eyebrow"><span/> UNA NUEVA CULTURA DEL CUIDADO PERSONAL</div>
