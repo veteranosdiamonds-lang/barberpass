@@ -21,6 +21,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        working-directory: website
+        run: npm install
+      - name: Build Stylo Web
+        working-directory: website
+        run: npm run build
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
@@ -28,7 +38,7 @@ jobs:
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
-          path: website
+          path: website/dist
       - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4
